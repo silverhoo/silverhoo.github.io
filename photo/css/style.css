@@ -10,7 +10,7 @@
   --soft: #b5b5b5;        /* 9.14:1 */
   --ink: #f2f2f2;         /* 16.73:1 */
   --side-photo: grayscale(1) brightness(0.72);
-  --top: 116px;          /* 장르 이름 넷이 세로로 들어가는 높이 */
+  --top: 116px;          /* 위 막대 두 줄(이름·보기·페이지, 그 아래 장르)과 장르 세모가 들어가는 높이 */
   --bottom: 76px;
   --ruler: 28px;
   --pad: clamp(16px, 2.9vw, 40px);
@@ -78,7 +78,8 @@ img { display: block; }
 }
 .skip:focus-visible { transform: none; }
 
-/* 글자 버튼은 보이는 크기를 그대로 두고 누르는 영역만 44px 넘게 넓힙니다(12px 글자에서 높이 16.8 + 28px, 가장 짧은 LIST의 너비 27 + 20px). */
+/* 글자 버튼은 보이는 크기를 그대로 두고 누르는 영역만 44px 넘게 넓힙니다(12px 글자에서 높이 16.8 + 28px, 가장 짧은 LIST의 너비 27 + 20px).
+   장르 단추도 같은 영역을 쓰도록 가로 한 줄에 놓습니다(12월 19일). */
 .hit { position: relative; transition: color 150ms ease, transform 160ms var(--ease-out); }
 .hit::before { content: ''; position: absolute; inset: -14px -10px; }
 .hit:active { transform: scale(0.97); }
@@ -110,10 +111,11 @@ img { display: block; }
   padding: 32px var(--pad) 0;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
-  grid-template-areas: 'left views right';
+  grid-template-rows: 18px 18px;
+  grid-template-areas: 'left views right' 'cats cats cats';
   align-items: start;
   align-content: start;
-  column-gap: 24px;
+  gap: 28px 24px; /* 두 줄의 누름 영역(위아래 14px씩)이 겹치지 않는 간격 */
   background: var(--bg);
 }
 .top-left { grid-area: left; display: flex; align-items: flex-start; gap: clamp(24px, 4.6vw, 64px); }
@@ -121,31 +123,16 @@ img { display: block; }
 .tagline { color: var(--soft); white-space: nowrap; }
 
 .views { grid-area: views; position: relative; display: flex; gap: 20px; } /* 버튼마다 양옆 10px씩 넓힌 누름 영역이 겹치지 않는 간격 */
-.views .tri {
-  top: calc(100% + 6px);
-  left: 0;
-  border-left: 5px solid transparent;
-  border-right: 5px solid transparent;
-  border-bottom: 7px solid var(--ink);
-}
 .views button, .cats button { color: var(--mute); }
+.views .tri, .cats .tri { top: calc(100% + 6px); left: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 7px solid var(--ink); }
 .views button[aria-pressed='true'], .cats button[aria-pressed='true'] { color: var(--ink); }
 
-.top-right { grid-area: right; justify-self: end; display: flex; gap: clamp(24px, 3.3vw, 48px); }
-.cats { position: relative; display: grid; justify-items: start; padding-left: 16px; }
-/* 장르 이름은 18px 간격으로 쌓여 있어서, 위아래로 넓힌 영역이 아래 이름에 덮이지 않게 줄 높이만큼만 둡니다. */
-.cats .hit::before { inset: 0 -10px; }
-.cats .tri {
-  top: 0;
-  left: 0;
-  border-top: 4px solid transparent;
-  border-bottom: 4px solid transparent;
-  border-left: 7px solid var(--ink);
-}
-.pages { display: flex; gap: 20px; }
+.top-right { display: contents; }
+.pages { grid-area: right; justify-self: end; display: flex; gap: 20px; }
+.cats { grid-area: cats; justify-self: end; position: relative; display: flex; gap: 20px; }
 .out { color: var(--soft); }
 .out[aria-current='page'] { color: var(--ink); }
-.cat-title { color: var(--ink); }
+.cat-title { color: var(--ink); text-transform: none; } /* 행사 이름은 적힌 대로(2025 STadium) 보입니다 */
 .out::after {
   content: '';
   position: absolute;
@@ -197,7 +184,7 @@ html[data-view='list'] .view-list {
   gap: var(--gap);
   will-change: transform;
 }
-.slide { position: relative; flex: none; overflow: hidden; background: var(--tile); }
+.slide { position: relative; flex: none; overflow: hidden; background-color: var(--tile); }
 .slide img {
   width: 100%;
   height: 100%;
@@ -208,6 +195,36 @@ html[data-view='list'] .view-list {
   -webkit-user-drag: none;
 }
 .slide.is-center img { filter: none; }
+
+/* 장르 끝 칸: 네 귀 모서리 안에 그 장르 전체 보기 링크와 다음 장르 단추를 둡니다.
+   가운데에 오면 옆 사진이 색을 찾는 것과 같은 시간(420ms)에 밝아지고, 다음 장르 이름이 오른쪽에서 들어옵니다. */
+.slide.end {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  padding: clamp(20px, 2.4vw, 32px);
+  background-color: transparent;
+  color: var(--mute);
+  transition: color 420ms ease;
+}
+.slide.end.is-center { color: var(--ink); }
+.end-link { display: grid; gap: 6px; }
+.end-head { color: var(--mute); }
+.end-next { display: grid; justify-items: start; gap: 6px; text-align: left; }
+.end-label { color: var(--mute); }
+.end-name {
+  font: 600 clamp(40px, 5.4vw, 80px)/0.9 var(--sans);
+  letter-spacing: -0.04em;
+  opacity: 0.4;
+  transform: translateX(24px);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.slide.end.is-center .end-name {
+  opacity: 1;
+  transform: none;
+  transition-duration: 420ms, 520ms;
+  transition-delay: 60ms;
+}
 
 /* 격자 */
 .view-grid { overflow-y: auto; overscroll-behavior: contain; scrollbar-color: var(--line) transparent; }
@@ -227,6 +244,8 @@ html[data-view='list'] .view-list {
   transition: filter 300ms ease, transform 500ms var(--ease-out);
 }
 .grid .is-current img { filter: none; }
+.grid-more { display: grid; place-content: center; justify-items: center; gap: 6px; aspect-ratio: 3 / 2; color: var(--soft); }
+.grid-more:focus-visible { outline-offset: -1px; }
 
 /* 목록: 왼쪽에 목록, 오른쪽에 고른 사진 */
 .view-list { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
@@ -255,6 +274,7 @@ html[data-view='list'] .view-list {
   border-left: 7px solid var(--ink);
 }
 .row:focus-visible { outline-offset: -1px; color: var(--ink); }
+.end-row { display: flex; gap: 16px; color: var(--soft); }
 .preview { position: relative; }
 .preview img {
   position: absolute;
@@ -272,6 +292,9 @@ html[data-view='list'] .view-list {
   html:not(.is-dragging) .slide:hover img { transform: scale(1.02); }
   .grid button:hover img { filter: none; transform: scale(1.03); }
   .row:hover { color: var(--ink); }
+  .grid-more:hover, .end-row:hover { color: var(--ink); }
+  .end-link:hover .end-more { text-decoration: underline; text-underline-offset: 4px; }
+  .end-next:hover .end-name { opacity: 1; }
 }
 
 /* 아래 막대 */
@@ -379,6 +402,7 @@ html[data-motion='off'] .tri-move { transition: none; }
 html[data-motion='off'] .slide img,
 html[data-motion='off'] .grid img { transform: none !important; }
 html[data-motion='off'] .intro-mark { animation: none; }
+html[data-motion='off'] .end-name { transform: none; transition-delay: 0s; }
 
 /* 태블릿 폭에서는 소개 글이 보기 버튼에 붙어 한 줄 글처럼 읽히므로 숨깁니다(들어가는 화면에는 남습니다). */
 @media (max-width: 960px) {
@@ -386,18 +410,20 @@ html[data-motion='off'] .intro-mark { animation: none; }
 }
 
 @media (max-width: 760px) {
-  :root { --top: 140px; --bottom: 84px; --ruler: 24px; --tick: 40px; --slide-share: 0.86; }
+  :root { --top: 148px; --bottom: 84px; --ruler: 24px; --tick: 40px; --slide-share: 0.86; }
   .label { font-size: 12px; }
+  /* 세 줄: 이름과 보기 / 페이지 / 장르. 장르 넷(글자 폭 317px)은 360px 폭에서도 한 줄에 들도록 폭 전체에 고르게 놓고,
+     단추마다 폭이 44px를 넘으므로 누르는 영역은 위아래로만 넓힙니다. */
   .top {
     padding-top: 18px;
     grid-template-columns: 1fr auto;
-    grid-template-areas: 'left out' 'views cats';
-    row-gap: 28px;
+    grid-template-rows: 18px 18px 18px;
+    grid-template-areas: 'left views' 'right right' 'cats cats';
   }
-  .views { justify-self: start; }
-  .top-right { display: contents; }
-  .cats { grid-area: cats; justify-self: end; }
-  .pages { grid-area: out; justify-self: end; gap: 16px; }
+  .pages { justify-self: start; }
+  .cats { justify-self: stretch; justify-content: space-between; gap: 8px; }
+  .cats button { white-space: nowrap; }
+  .cats .hit::before { inset: -14px 0; }
   .view-list { grid-template-columns: 1fr; }
   .preview { display: none; }
   .row { grid-template-columns: 2.2em 6.6em minmax(0, 1fr); column-gap: 12px; }
@@ -406,6 +432,9 @@ html[data-motion='off'] .intro-mark { animation: none; }
   .bottom { grid-template-columns: auto 1fr auto; column-gap: 8px; }
   .count { padding: 8px; }
   .now-meta { text-wrap: balance; }
+}
+@media (max-width: 370px) {
+  .cats button { letter-spacing: 0.02em; } /* 360px 폭에서도 장르 이름 사이가 10px 넘게 벌어지도록 */
 }
 
 /* Works와 About: 위 막대만 같이 쓰고 페이지 전체가 아래로 넘어갑니다. */
@@ -449,8 +478,8 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
   .works-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
-  .page { --top: 64px; }
-  .page .top { grid-template-areas: 'left out'; }
+  .page { --top: 96px; }
+  .page .top { grid-template-rows: 18px 18px; grid-template-areas: 'left left' 'right right'; }
   .works { gap: 48px; }
   .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8px; }
   .about { grid-template-columns: 1fr; }
