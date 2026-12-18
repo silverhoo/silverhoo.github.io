@@ -1,12 +1,16 @@
-/* Works: 장르마다 사진을 격자로 묶습니다(nadavkander.com/film의 배치만 따름). 행사는 행사 묶음마다 한 칸이고, 누르면 그 묶음이 열립니다. */
+/* Works: 장르마다 사진을 격자로 묶습니다(nadavkander.com/film의 배치만 따름). 행사는 행사 묶음마다 한 칸이고, 누르면 그 묶음이 열립니다.
+   events.html(main의 data-list="events")에서는 행사 묶음만 놓습니다. */
 (function () {
   'use strict';
 
-  const GENRES = Object.freeze(['LANDSCAPE', 'STILL LIFE', 'EVENT', 'PORTRAIT']); // js/app.js와 같은 순서
-  const KO = Object.freeze({ LANDSCAPE: '풍경', 'STILL LIFE': '정물', EVENT: '행사', PORTRAIT: '인물' });
+  const GENRES = Object.freeze(['EVENT', 'PORTRAIT', 'STILL LIFE', 'LANDSCAPE']); // js/app.js와 같은 순서
+  const KO = Object.freeze({ EVENT: '행사', PORTRAIT: '인물', 'STILL LIFE': '일상', LANDSCAPE: '풍경' });
   const photos = Object.freeze((window.PHOTOS || []).filter((p) => p && p.thumb && p.w > 0 && p.h > 0));
   const events = Object.freeze(window.EVENTS || []);
   const main = document.getElementById('works');
+  const slug = (name) => name.toLowerCase().replace(' ', '-'); // js/app.js의 주소 값과 같습니다
+  const photoHref = (p) => `./?genre=${slug(p.category)}&photo=${p.n}`; // 그 장르 전체 보기에서 이 사진부터 봅니다
+  const byDate = (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0); // 최근 것부터
 
   // 예: 2025.09.26–27, 2025.05.26–05.31, 2024.11.21
   function dateRange(list) {
@@ -41,9 +45,9 @@
     return link;
   }
 
-  // 행사 묶음의 대표 사진은 첫 화면에도 있는 사진 가운데 가장 최근 것입니다.
-  function eventItems() {
-    const grouped = events
+  // 행사 묶음의 대표 사진은 행사 페이지 밖(장르 전체 보기, Works)에도 보이는 사진 가운데 가장 최근 것입니다.
+  function eventGroups() {
+    return events
       .map((e) => ({ e, list: photos.filter((p) => p.event === e.id) }))
       .filter(({ list }) => list.length)
       .map(({ e, list }) => ({
@@ -51,21 +55,23 @@
         node: tile(`./?event=${encodeURIComponent(e.id)}`, list.find((p) => p.home !== false) || list[0],
           e.title, `${dateRange(list)} · ${list.length}장`),
       }));
+  }
+
+  function eventItems() {
     const single = photos
       .filter((p) => p.category === 'EVENT' && !p.event && p.home !== false)
-      .map((p) => ({ date: p.date, node: tile(`./?photo=${p.n}`, p, p.date, '') }));
-    return [...grouped, ...single].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      .map((p) => ({ date: p.date, node: tile(photoHref(p), p, p.date, '') }));
+    return [...eventGroups(), ...single].sort(byDate);
   }
 
   function genreItems(genre) {
     if (genre === 'EVENT') return eventItems();
     return photos
       .filter((p) => p.category === genre && p.home !== false)
-      .map((p) => ({ date: p.date, node: tile(`./?photo=${p.n}`, p, p.date, '') }));
+      .map((p) => ({ date: p.date, node: tile(photoHref(p), p, p.date, '') }));
   }
 
-  function section(genre) {
-    const items = genreItems(genre);
+  function section(genre, items) {
     if (!items.length) return null;
     const block = document.createElement('section');
     block.className = 'genre';
@@ -83,5 +89,7 @@
     return block;
   }
 
-  main.replaceChildren(...GENRES.map(section).filter(Boolean));
+  main.replaceChildren(...(main.dataset.list === 'events'
+    ? [section('EVENT', eventGroups().sort(byDate))]
+    : GENRES.map((genre) => section(genre, genreItems(genre)))).filter(Boolean));
 })();

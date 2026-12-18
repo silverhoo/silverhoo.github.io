@@ -1,13 +1,15 @@
-/* EUNHOO KIM — 사진 보기 세 가지(가로 줄, 격자, 목록). 라이브러리 없이 window.PHOTOS와 window.EVENTS만 읽습니다.
-   첫 화면은 장르끼리 묶은 사진을, ?event=id 주소는 그 행사 묶음의 사진만 놓습니다. */
+/* EUNHOO KIM — 사진 보기 세 가지(가로 줄, 격자, 목록). 라이브러리 없이 window.PHOTOS, window.EVENTS, window.HOME만 읽습니다.
+   첫 화면은 home.js에 적은 사진을 장르마다 놓고 장르 끝에 '더 보기'와 '다음' 칸을 둡니다.
+   ?genre=이름 주소는 그 장르의 사진 전부를, ?event=id 주소는 그 행사 묶음의 사진만 놓습니다. */
 (function () {
   'use strict';
 
   const PHOTOS = Object.freeze((window.PHOTOS || [])
     .filter((p) => p && p.src && p.thumb && p.w > 0 && p.h > 0)
     .map((p) => Object.freeze({ ...p })));
-  const KO_CATEGORY = Object.freeze({ LANDSCAPE: '풍경', 'STILL LIFE': '정물', EVENT: '행사', PORTRAIT: '인물' });
-  const GENRES = Object.freeze(['LANDSCAPE', 'STILL LIFE', 'EVENT', 'PORTRAIT']); // 첫 화면의 장르 순서(tools/make_photos.py의 CATEGORIES와 같습니다)
+  const KO_CATEGORY = Object.freeze({ EVENT: '행사', PORTRAIT: '인물', 'STILL LIFE': '일상', LANDSCAPE: '풍경' });
+  const GENRES = Object.freeze(['EVENT', 'PORTRAIT', 'STILL LIFE', 'LANDSCAPE']); // 모든 화면의 장르 순서(12월 19일 은후 님 요청, js/works.js와 같습니다)
+  const HOME = Object.freeze((window.HOME || []).map(Number));
   const EVENTS = Object.freeze((window.EVENTS || []).filter((e) => e && e.id && e.title && PHOTOS.some((p) => p.event === e.id)));
   const THUMB_EDGE = 720;        // tools/make_photos.py의 SMALL과 같아야 합니다
   const COMMIT_PX = 48;          // 이만큼 끌거나 굴리면 다음 사진으로 넘어갑니다
@@ -25,6 +27,8 @@
   const VIEWS = Object.freeze(['slider', 'grid', 'list']); // 첫째가 기본 보기이고, 주소에는 기본이 아닐 때만 씁니다
   const INTRO_FAILSAFE = 4000;
   const INTRO_HOLD = 300;
+  const END_SHARE = 0.34;        // 장르 끝 칸의 폭(화면 폭에 대한 비율)
+  const END_MIN = 260;           // 장르 끝 칸의 가장 좁은 폭(px)
 
   const root = document.documentElement;
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -54,8 +58,10 @@
     taglines: Array.from(document.querySelectorAll('[data-tagline]')),
   });
 
-  let photos = PHOTOS;
+  let photos = PHOTOS;    // 지금 놓인 칸. 첫 화면에서는 사진 사이에 장르 끝 칸({ end: 장르 })이 섞입니다
+  let shots = 0;          // 그 가운데 사진의 수
   let eventId = '';       // 행사 묶음 하나만 볼 때 그 id
+  let genreName = '';     // 장르 전체 보기일 때 그 장르
   let view = 'slider';
   let slides = [];
   let geo = Object.freeze({ vw: 0, centers: [], minX: 0, maxX: 0, tick: 56 });
@@ -86,6 +92,9 @@
   const metaLine = (p) => [p.time, p.exposure].filter(Boolean).join(' · ');
   const gearLine = (p) => p.lens || p.body || '';
   const targetFor = (i) => geo.vw / 2 - (geo.centers[i] || 0);
+  const slug = (name) => name.toLowerCase().replace(' ', '-'); // 주소에 쓰는 장르 이름: still-life
+  const ordinal = (i) => photos.slice(0, i + 1).filter((p) => !p.end).length; // 장르 끝 칸은 세지 않습니다
+  const endNote = (p) => `더 보기 ${p.total}장${p.next ? ` · 다음: ${KO_CATEGORY[p.next]}` : ''}`;
 
   /* ---------- 만들기 ---------- */
 
@@ -111,12 +120,17 @@
 
   function buildSlides() {
     slides = photos.map((p, i) => {
-      const figure = document.createElement('figure');
-      figure.className = 'slide';
+      const figure = document.createElement(p.end ? 'div' : 'figure');
+      figure.className = p.end ? 'slide end bracket' : 'slide';
       figure.dataset.i = String(i);
       figure.setAttribute('role', 'group');
       figure.setAttribute('aria-roledescription', 'slide');
-      figure.setAttribute('aria-label', `${i + 1} / ${photos.length}`);
+      figure.setAttribute('aria-label', p.end ? `${KO_CATEGORY[p.end]} 끝` : `${ordinal(i)} / ${shots}`);
+      if (p.end) {
+        figure.append(moreLink(p, 'end-link hit'));
+        if (p.next) figure.append(nextButton(p.next));
+        return figure;
+      }
       const isStart = i === index; // 처음 보일 사진(주소가 고른 사진)만 먼저, 높은 우선순위로 받습니다
       const image = makeImage(p, { eager: isStart, alt: altText(p) });
       if (isStart) image.fetchPriority = 'high';
@@ -125,6 +139,27 @@
     });
     el.strip.replaceChildren(...slides);
     centerIndex = -1;
+  }
+
+  // 장르 끝 칸: 그 장르의 사진 전부를 보는 링크입니다. 가로 줄, 격자, 목록에서 같이 씁니다.
+  function moreLink(p, className) {
+    const link = document.createElement('a');
+    link.className = className;
+    link.href = `?genre=${slug(p.end)}`;
+    link.setAttribute('aria-label', `${KO_CATEGORY[p.end]} 사진 ${p.total}장 모두 보기`);
+    link.append(cell('end-head', p.end), cell('end-more', `더 보기 ${p.total}장`));
+    return link;
+  }
+
+  // 다음 장르의 첫 사진으로 넘기는 단추입니다. 줄을 저절로 옮기지 않고, 누를 때만 넘어갑니다.
+  function nextButton(name) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'end-next hit';
+    button.dataset.next = name;
+    button.setAttribute('aria-label', `다음: ${KO_CATEGORY[name]}`);
+    button.append(cell('end-label label', '다음:'), cell('end-name', KO_CATEGORY[name]));
+    return button;
   }
 
   function pickButton(i, label) {
@@ -138,12 +173,16 @@
   function buildGrid() {
     el.grid.replaceChildren(...photos.map((p, i) => {
       const item = document.createElement('li');
+      if (p.end) {
+        item.append(moreLink(p, 'grid-more bracket label'));
+        return item;
+      }
       const button = pickButton(i, altText(p));
       button.append(makeImage(p, { eager: false, alt: '' }));
       item.append(button);
       return item;
     }));
-    el.grid.querySelectorAll('img').forEach((image, i) => fillSource(image, photos[i], false));
+    el.grid.querySelectorAll('button[data-i]').forEach((b) => fillSource(b.firstChild, photos[Number(b.dataset.i)], false));
     markCurrent(el.grid, centerIndex);
   }
 
@@ -157,10 +196,14 @@
   function buildList() {
     el.list.replaceChildren(...photos.map((p, i) => {
       const item = document.createElement('li');
+      if (p.end) {
+        item.append(moreLink(p, 'row label end-row'));
+        return item;
+      }
       const button = pickButton(i, `${altText(p)}, ${metaLine(p)}`);
       button.className = 'row label';
       button.append(
-        cell('num', `${pad(i + 1)}.`),
+        cell('num', `${pad(ordinal(i))}.`),
         cell('date', p.date),
         cell('time', p.time),
         cell('exp', p.exposure),
@@ -171,11 +214,21 @@
     }));
   }
 
-  // 첫 화면은 장르끼리 묶고 장르 안에서는 최근 사진부터 놓습니다(12월 18일 은후 님 요청). ALL 단추는 두지 않습니다.
-  // 행사 묶음에서만 보이는 사진(home: false)은 첫 화면에 넣지 않습니다.
+  // 장르 전체 보기: 행사 묶음에서만 보이는 사진(home: false)을 빼고 그 장르의 사진을 최근 것부터 놓습니다.
+  function genrePhotos(name) {
+    return PHOTOS.filter((p) => p.category === name && p.home !== false);
+  }
+
+  // 첫 화면은 home.js에 적은 사진만 장르 순서대로, 장르 안에서는 적은 순서대로 놓습니다(12월 19일 요청). ALL 단추는 두지 않습니다.
+  // 장르마다 마지막 사진 뒤에 끝 칸({ end, next, total })을 둡니다. home.js가 비었으면 예전처럼 사진을 다 놓습니다.
   function homePhotos() {
-    const rank = (p) => (GENRES.includes(p.category) ? GENRES.indexOf(p.category) : GENRES.length);
-    return PHOTOS.filter((p) => p.home !== false).sort((a, b) => rank(a) - rank(b)); // 같은 장르 안에서는 PHOTOS의 날짜 순서가 그대로 남습니다
+    const shown = PHOTOS.filter((p) => p.home !== false);
+    const picked = HOME.length ? HOME.map((n) => shown.find((p) => p.n === n)).filter(Boolean) : shown;
+    const genres = GENRES.filter((name) => picked.some((p) => p.category === name));
+    return genres.flatMap((name, g) => [
+      ...picked.filter((p) => p.category === name),
+      Object.freeze({ end: name, category: name, next: genres[g + 1] || '', total: genrePhotos(name).length }),
+    ]);
   }
 
   // 행사 묶음은 찍은 순서대로 봅니다.
@@ -183,11 +236,11 @@
     return PHOTOS.filter((p) => p.event === id).reverse();
   }
 
-  // 장르 이름을 누르면 그 장르의 첫 사진으로 갑니다. 행사 묶음에서는 장르 대신 행사 이름을 둡니다.
+  // 장르 이름을 누르면 그 장르의 첫 사진으로 갑니다. 행사 묶음과 장르 전체 보기에서는 단추 대신 그 이름을 둡니다.
   function buildCats() {
     const event = EVENTS.find((e) => e.id === eventId);
-    if (event) {
-      el.cats.replaceChildren(cell('cat-title', event.title));
+    if (event || genreName) {
+      el.cats.replaceChildren(cell('cat-title', event ? event.title : `${genreName}(${shots})`));
       return;
     }
     const buttons = GENRES.filter((name) => photos.some((p) => p.category === name)).map((name) => {
@@ -196,7 +249,7 @@
       button.className = 'hit';
       button.dataset.cat = name;
       button.setAttribute('aria-pressed', 'false');
-      button.textContent = `${name}(${photos.filter((p) => p.category === name).length})`;
+      button.textContent = `${name}(${photos.filter((p) => p.category === name && !p.end).length})`;
       return button;
     });
     const tri = document.createElement('span');
@@ -223,20 +276,31 @@
     const params = new URLSearchParams(window.location.search);
     const wanted = (key) => (params.get(key) || '').toLowerCase();
     const event = EVENTS.find((e) => e.id === wanted('event'));
+    const genre = event ? '' : GENRES.find((name) => slug(name) === wanted('genre'));
     return Object.freeze({
       view: VIEWS.includes(wanted('view')) ? wanted('view') : VIEWS[0],
       event: event ? event.id : '',
+      genre: genre || '',
       photo: Number(wanted('photo')) || 0,
     });
+  }
+
+  // 예전 주소(?photo=번호)의 사진이 첫 화면에 없으면, 그 사진이 든 장르 전체 보기나 행사 묶음을 엽니다.
+  function placeOf(address) {
+    const p = PHOTOS.find((q) => q.n === address.photo);
+    if (!p || address.event || address.genre || homePhotos().includes(p)) return address;
+    if (p.home !== false) return Object.freeze({ ...address, genre: p.category });
+    return EVENTS.some((e) => e.id === p.event) ? Object.freeze({ ...address, event: p.event }) : address;
   }
 
   // 방문 기록은 쌓지 않고 지금 주소를 고쳐 씁니다. 이 사이트가 쓰지 않는 다른 값은 그대로 둡니다.
   function writeAddress() {
     const params = new URLSearchParams(window.location.search);
-    ['view', 'filter', 'event', 'photo'].forEach((key) => params.delete(key)); // filter는 예전 주소에 남은 값입니다
+    ['view', 'filter', 'event', 'genre', 'photo'].forEach((key) => params.delete(key)); // filter는 예전 주소에 남은 값입니다
     if (view !== VIEWS[0]) params.set('view', view);
     if (eventId) params.set('event', eventId);
-    if (index > 0 && photos[index]) params.set('photo', String(photos[index].n));
+    if (genreName) params.set('genre', slug(genreName));
+    if (index > 0 && photos[index] && photos[index].n) params.set('photo', String(photos[index].n));
     const query = params.toString();
     const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
     if (next === `${window.location.pathname}${window.location.search}${window.location.hash}`) return;
@@ -255,6 +319,10 @@
     const share = cssNumber(el.slider, '--slide-share') || 0.8;
     const gap = parseFloat(getComputedStyle(el.strip).columnGap) || 0;
     const sizes = photos.map((p) => {
+      if (p.end) {
+        const width = Math.min(vw * share, Math.max(END_MIN, vw * END_SHARE));
+        return Object.freeze({ width, height: Math.min(vh, width * 1.25) });
+      }
       const ratio = p.w / p.h;
       const height = Math.min(vh, (vw * share) / ratio);
       return Object.freeze({ width: height * ratio, height });
@@ -268,7 +336,7 @@
     slides.forEach((slide, i) => {
       slide.style.width = `${sizes[i].width}px`;
       slide.style.height = `${sizes[i].height}px`;
-      slide.firstChild.sizes = `${Math.ceil(sizes[i].width)}px`;
+      if (!photos[i].end) slide.firstChild.sizes = `${Math.ceil(sizes[i].width)}px`;
     });
     const last = Math.max(0, centers.length - 1);
     geo = Object.freeze({
@@ -300,8 +368,8 @@
     const catTri = el.cats.querySelector('.tri');
     const activeCat = el.cats.querySelector('button[aria-pressed="true"]');
     if (catTri && activeCat) {
-      const top = activeCat.offsetTop + activeCat.offsetHeight / 2 - catTri.offsetHeight / 2;
-      catTri.style.transform = `translateY(${top}px)`;
+      const left = activeCat.offsetLeft + activeCat.offsetWidth / 2 - catTri.offsetWidth / 2;
+      catTri.style.transform = `translateX(${left}px)`;
     }
   }
 
@@ -353,7 +421,10 @@
   function setCenter(i) {
     if (slides[centerIndex]) slides[centerIndex].classList.remove('is-center');
     if (slides[i]) slides[i].classList.add('is-center');
-    slides.slice(Math.max(0, i - PRELOAD), i + PRELOAD + 1).forEach((s) => { s.firstChild.loading = 'eager'; });
+    slides.slice(Math.max(0, i - PRELOAD), i + PRELOAD + 1).forEach((s) => {
+      const image = s.querySelector('img');
+      if (image) image.loading = 'eager';
+    });
     markCurrent(el.grid, i);
     markCurrent(el.list, i);
     centerIndex = i;
@@ -378,15 +449,15 @@
   function showInfo(i) {
     const p = photos[i];
     if (!p) return;
-    el.nowTitle.textContent = p.date;
-    el.nowMeta.textContent = metaLine(p);
-    el.count.textContent = `${pad(i + 1)}/${pad(photos.length)}`;
+    el.nowTitle.textContent = p.end ? `${p.end} — ${KO_CATEGORY[p.end]}` : p.date;
+    el.nowMeta.textContent = p.end ? endNote(p) : metaLine(p);
+    el.count.textContent = `${pad(ordinal(i))}/${pad(shots)}`;
   }
 
   function showPreview(i) {
     const p = photos[i];
     // 좁은 화면에서는 CSS가 미리보기를 숨기므로 큰 사진을 받지 않습니다.
-    if (!p || i === previewIndex || el.preview.offsetParent === null) return;
+    if (!p || p.end || i === previewIndex || el.preview.offsetParent === null) return;
     previewIndex = i;
     const [a, b] = el.previewImgs;
     const shown = a.classList.contains('is-shown') ? a : b;
@@ -421,7 +492,9 @@
     const p = photos[index];
     if (!p || index === announced) return;
     announced = index;
-    el.live.textContent = `${index + 1} / ${photos.length}. ${altText(p)}. ${metaLine(p)}`;
+    el.live.textContent = p.end
+      ? `${KO_CATEGORY[p.end]} 끝. ${endNote(p)}`
+      : `${ordinal(index)} / ${shots}. ${altText(p)}. ${metaLine(p)}`;
     writeAddress();
   }
 
@@ -477,6 +550,7 @@
 
   function onPointerDown(e) {
     if (drag || view !== 'slider' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (e.target.closest('a, button')) return; // 장르 끝 칸의 링크·단추는 붙잡지 않아야 눌립니다
     stopMotion();
     cancelWheel();
     velocity = 0;
@@ -576,20 +650,24 @@
     writeAddress();
   }
 
-  // id가 있으면 그 행사 묶음을, 없으면 첫 화면의 사진을 놓습니다. photoNumber는 사진 번호(p.n)이고, 없으면 첫 사진에서 시작합니다.
-  function setCollection(id, photoNumber = 0) {
-    eventId = id;
-    photos = id ? eventPhotos(id) : homePhotos();
-    if (id) document.title = `${EVENTS.find((e) => e.id === id).title} — EUNHOO KIM`;
+  // event가 있으면 그 행사 묶음을, genre가 있으면 그 장르의 사진 전부를, 둘 다 없으면 첫 화면의 사진을 놓습니다.
+  // photo는 사진 번호(p.n)이고, 없으면 첫 사진에서 시작합니다.
+  function setCollection({ event, genre, photo }) {
+    eventId = event;
+    genreName = genre;
+    photos = event ? eventPhotos(event) : genre ? genrePhotos(genre) : homePhotos();
+    shots = photos.filter((p) => !p.end).length;
+    if (event) document.title = `${EVENTS.find((e) => e.id === event).title} — EUNHOO KIM`;
+    if (genre) document.title = `${genre} — EUNHOO KIM`;
     buildCats();
-    index = Math.max(0, photos.findIndex((p) => p.n === photoNumber));
+    index = Math.max(0, photos.findIndex((p) => p.n === photo));
     previewIndex = -1;
     announced = -1;
     buildSlides();
     buildList();
     el.grid.replaceChildren(); // 격자는 처음 열 때 만듭니다: 숨은 격자 사진이 첫 화면 사진보다 먼저 받아지지 않게 합니다
     layout();
-    slides.forEach((slide, i) => fillSource(slide.firstChild, photos[i], true));
+    slides.forEach((slide, i) => { if (!photos[i].end) fillSource(slide.firstChild, photos[i], true); });
     if (view === 'grid') buildGrid();
     if (view === 'list') showPreview(index);
     markGenre(index);
@@ -655,7 +733,7 @@
     if (e.pointerType !== 'mouse' || !finePointer.matches) return;
     cursorX = e.clientX;
     cursorY = e.clientY;
-    const onStrip = view === 'slider' && el.slider.contains(e.target);
+    const onStrip = view === 'slider' && el.slider.contains(e.target) && !e.target.closest('a, button');
     const onTile = view === 'grid' && Boolean(e.target.closest('.grid button'));
     setCursor(onStrip ? 'Drag' : onTile ? 'View' : '');
     if (!cursorRaf) cursorRaf = requestAnimationFrame(drawCursor);
@@ -664,7 +742,7 @@
   /* ---------- 들어가는 화면 ---------- */
 
   function runIntro() {
-    const watched = slides.slice(index, index + 1).map((s) => s.firstChild); // 처음 보일 사진 한 장만 기다립니다
+    const watched = slides.slice(index, index + 1).map((s) => s.querySelector('img')).filter(Boolean); // 처음 보일 사진 한 장만 기다립니다
     let shown = 0;
     let finished = false;
     const finish = () => {
@@ -711,6 +789,16 @@
       const button = e.target.closest('button[data-cat]');
       if (button) jumpToGenre(button.dataset.cat);
     });
+    el.strip.addEventListener('click', (e) => {
+      const button = e.target.closest('button[data-next]');
+      if (button) jumpToGenre(button.dataset.next);
+    });
+    // 탭 키로 장르 끝 칸의 링크·단추에 오면 그 칸을 가운데로 옮깁니다. 브라우저가 숨은 가로 스크롤을 만들면 되돌립니다.
+    el.strip.addEventListener('focusin', (e) => {
+      el.slider.scrollLeft = 0;
+      const item = e.target.closest('[data-i]');
+      if (item && Number(item.dataset.i) !== index) moveTo(Number(item.dataset.i), SPRING_STEP, 0);
+    });
     el.motion.addEventListener('click', () => setMotion(!motionOn));
     reduceQuery.addEventListener('change', (e) => setMotion(!e.matches));
     openFrom(el.grid);
@@ -734,7 +822,7 @@
     bind();
     el.sections.forEach((s) => { s.inert = s.dataset.view !== view; });
     const address = readAddress();
-    setCollection(address.event, address.photo);
+    setCollection(placeOf(address));
     setView(address.view);
     requestAnimationFrame(() => root.classList.add('is-ready'));
     runIntro();
