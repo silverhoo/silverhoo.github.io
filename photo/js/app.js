@@ -5,7 +5,7 @@
   const PHOTOS = Object.freeze((window.PHOTOS || [])
     .filter((p) => p && p.src && p.thumb && p.w > 0 && p.h > 0)
     .map((p) => Object.freeze({ ...p })));
-  const KO_CATEGORY = Object.freeze({ LANDSCAPE: '풍경', 'STILL LIFE': '정물', EVENT: '행사' });
+  const KO_CATEGORY = Object.freeze({ LANDSCAPE: '풍경', 'STILL LIFE': '정물', EVENT: '행사', PORTRAIT: '인물' });
   const THUMB_EDGE = 720;        // tools/make_photos.py의 SMALL과 같아야 합니다
   const COMMIT_PX = 48;          // 이만큼 끌거나 굴리면 다음 사진으로 넘어갑니다
   const CLICK_SLOP = 6;          // 이보다 덜 움직였으면 끌기가 아니라 누르기입니다
