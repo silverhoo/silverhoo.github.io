@@ -5,7 +5,7 @@
   const PHOTOS = Object.freeze((window.PHOTOS || [])
     .filter((p) => p && p.src && p.thumb && p.w > 0 && p.h > 0)
     .map((p) => Object.freeze({ ...p })));
-  const KO_CATEGORY = Object.freeze({ LANDSCAPE: '풍경' });
+  const KO_CATEGORY = Object.freeze({ LANDSCAPE: '풍경', 'STILL LIFE': '정물', EVENT: '행사' });
   const THUMB_EDGE = 720;        // tools/make_photos.py의 SMALL과 같아야 합니다
   const COMMIT_PX = 48;          // 이만큼 끌거나 굴리면 다음 사진으로 넘어갑니다
   const CLICK_SLOP = 6;          // 이보다 덜 움직였으면 끌기가 아니라 누르기입니다
@@ -168,9 +168,10 @@
     }));
   }
 
+  // 분류별 단추는 은후 님이 나중에 하기로 해서(12월 18일), 분류가 둘 이상이면 ALL 하나만 둡니다.
   function categoryOptions() {
     const names = [...new Set(PHOTOS.map((p) => p.category))];
-    return names.length > 1 ? ['ALL', ...names] : names;
+    return names.length > 1 ? ['ALL'] : names;
   }
 
   function buildCats() {
