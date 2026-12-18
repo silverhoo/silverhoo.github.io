@@ -1,4 +1,5 @@
-/* EUNHOO KIM — 사진 보기 세 가지(가로 줄, 격자, 목록). 라이브러리 없이 window.PHOTOS만 읽습니다. */
+/* EUNHOO KIM — 사진 보기 세 가지(가로 줄, 격자, 목록). 라이브러리 없이 window.PHOTOS와 window.EVENTS만 읽습니다.
+   첫 화면은 장르끼리 묶은 사진을, ?event=id 주소는 그 행사 묶음의 사진만 놓습니다. */
 (function () {
   'use strict';
 
@@ -6,6 +7,8 @@
     .filter((p) => p && p.src && p.thumb && p.w > 0 && p.h > 0)
     .map((p) => Object.freeze({ ...p })));
   const KO_CATEGORY = Object.freeze({ LANDSCAPE: '풍경', 'STILL LIFE': '정물', EVENT: '행사', PORTRAIT: '인물' });
+  const GENRES = Object.freeze(['LANDSCAPE', 'STILL LIFE', 'EVENT', 'PORTRAIT']); // 첫 화면의 장르 순서(tools/make_photos.py의 CATEGORIES와 같습니다)
+  const EVENTS = Object.freeze((window.EVENTS || []).filter((e) => e && e.id && e.title && PHOTOS.some((p) => p.event === e.id)));
   const THUMB_EDGE = 720;        // tools/make_photos.py의 SMALL과 같아야 합니다
   const COMMIT_PX = 48;          // 이만큼 끌거나 굴리면 다음 사진으로 넘어갑니다
   const CLICK_SLOP = 6;          // 이보다 덜 움직였으면 끌기가 아니라 누르기입니다
@@ -52,7 +55,7 @@
   });
 
   let photos = PHOTOS;
-  let category = '';
+  let eventId = '';       // 행사 묶음 하나만 볼 때 그 id
   let view = 'slider';
   let slides = [];
   let geo = Object.freeze({ vw: 0, centers: [], minX: 0, maxX: 0, tick: 56 });
@@ -168,20 +171,32 @@
     }));
   }
 
-  // 분류별 단추는 은후 님이 나중에 하기로 해서(12월 18일), 분류가 둘 이상이면 ALL 하나만 둡니다.
-  function categoryOptions() {
-    const names = [...new Set(PHOTOS.map((p) => p.category))];
-    return names.length > 1 ? ['ALL'] : names;
+  // 첫 화면은 장르끼리 묶고 장르 안에서는 최근 사진부터 놓습니다(12월 18일 은후 님 요청). ALL 단추는 두지 않습니다.
+  // 행사 묶음에서만 보이는 사진(home: false)은 첫 화면에 넣지 않습니다.
+  function homePhotos() {
+    const rank = (p) => (GENRES.includes(p.category) ? GENRES.indexOf(p.category) : GENRES.length);
+    return PHOTOS.filter((p) => p.home !== false).sort((a, b) => rank(a) - rank(b)); // 같은 장르 안에서는 PHOTOS의 날짜 순서가 그대로 남습니다
   }
 
+  // 행사 묶음은 찍은 순서대로 봅니다.
+  function eventPhotos(id) {
+    return PHOTOS.filter((p) => p.event === id).reverse();
+  }
+
+  // 장르 이름을 누르면 그 장르의 첫 사진으로 갑니다. 행사 묶음에서는 장르 대신 행사 이름을 둡니다.
   function buildCats() {
-    const buttons = categoryOptions().map((name) => {
+    const event = EVENTS.find((e) => e.id === eventId);
+    if (event) {
+      el.cats.replaceChildren(cell('cat-title', event.title));
+      return;
+    }
+    const buttons = GENRES.filter((name) => photos.some((p) => p.category === name)).map((name) => {
       const button = document.createElement('button');
-      const n = name === 'ALL' ? PHOTOS.length : PHOTOS.filter((p) => p.category === name).length;
       button.type = 'button';
       button.className = 'hit';
       button.dataset.cat = name;
-      button.textContent = `${name}(${n})`;
+      button.setAttribute('aria-pressed', 'false');
+      button.textContent = `${name}(${photos.filter((p) => p.category === name).length})`;
       return button;
     });
     const tri = document.createElement('span');
@@ -207,10 +222,10 @@
   function readAddress() {
     const params = new URLSearchParams(window.location.search);
     const wanted = (key) => (params.get(key) || '').toLowerCase();
-    const options = categoryOptions();
+    const event = EVENTS.find((e) => e.id === wanted('event'));
     return Object.freeze({
       view: VIEWS.includes(wanted('view')) ? wanted('view') : VIEWS[0],
-      category: options.find((name) => name.toLowerCase() === wanted('filter')) || options[0],
+      event: event ? event.id : '',
       photo: Number(wanted('photo')) || 0,
     });
   }
@@ -218,9 +233,9 @@
   // 방문 기록은 쌓지 않고 지금 주소를 고쳐 씁니다. 이 사이트가 쓰지 않는 다른 값은 그대로 둡니다.
   function writeAddress() {
     const params = new URLSearchParams(window.location.search);
-    ['view', 'filter', 'photo'].forEach((key) => params.delete(key));
+    ['view', 'filter', 'event', 'photo'].forEach((key) => params.delete(key)); // filter는 예전 주소에 남은 값입니다
     if (view !== VIEWS[0]) params.set('view', view);
-    if (category !== categoryOptions()[0]) params.set('filter', category.toLowerCase());
+    if (eventId) params.set('event', eventId);
     if (index > 0 && photos[index]) params.set('photo', String(photos[index].n));
     const query = params.toString();
     const next = `${window.location.pathname}${query ? `?${query}` : ''}${window.location.hash}`;
@@ -343,6 +358,21 @@
     markCurrent(el.list, i);
     centerIndex = i;
     showInfo(i);
+    markGenre(i);
+  }
+
+  // 가운데 사진의 장르 이름을 밝힙니다.
+  function markGenre(i) {
+    const p = photos[i];
+    if (!p || eventId) return;
+    let changed = false;
+    el.cats.querySelectorAll('button[data-cat]').forEach((b) => {
+      const on = String(b.dataset.cat === p.category);
+      if (b.getAttribute('aria-pressed') === on) return;
+      b.setAttribute('aria-pressed', on);
+      changed = true;
+    });
+    if (changed) placeTriangles();
   }
 
   function showInfo(i) {
@@ -546,11 +576,12 @@
     writeAddress();
   }
 
-  // photoNumber는 사진의 번호(p.n)입니다. 이 분류에 없으면 첫 사진에서 시작합니다.
-  function setCategory(name, photoNumber = 0) {
-    category = name;
-    photos = name === 'ALL' ? PHOTOS : PHOTOS.filter((p) => p.category === name);
-    el.cats.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === name)));
+  // id가 있으면 그 행사 묶음을, 없으면 첫 화면의 사진을 놓습니다. photoNumber는 사진 번호(p.n)이고, 없으면 첫 사진에서 시작합니다.
+  function setCollection(id, photoNumber = 0) {
+    eventId = id;
+    photos = id ? eventPhotos(id) : homePhotos();
+    if (id) document.title = `${EVENTS.find((e) => e.id === id).title} — EUNHOO KIM`;
+    buildCats();
     index = Math.max(0, photos.findIndex((p) => p.n === photoNumber));
     previewIndex = -1;
     announced = -1;
@@ -561,7 +592,22 @@
     slides.forEach((slide, i) => fillSource(slide.firstChild, photos[i], true));
     if (view === 'grid') buildGrid();
     if (view === 'list') showPreview(index);
+    markGenre(index);
     placeTriangles();
+    writeAddress();
+  }
+
+  function jumpToGenre(name) {
+    const i = photos.findIndex((p) => p.category === name);
+    if (i < 0) return;
+    if (view === 'slider') {
+      moveTo(i, SPRING_STEP, 0);
+      return;
+    }
+    jump(i);
+    const node = (view === 'grid' ? el.grid : el.list).querySelector(`[data-i="${i}"]`);
+    if (node) node.scrollIntoView({ block: 'start' });
+    if (view === 'list') showPreview(i);
     writeAddress();
   }
 
@@ -663,7 +709,7 @@
     el.viewButtons.forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
     el.cats.addEventListener('click', (e) => {
       const button = e.target.closest('button[data-cat]');
-      if (button && button.dataset.cat !== category) setCategory(button.dataset.cat);
+      if (button) jumpToGenre(button.dataset.cat);
     });
     el.motion.addEventListener('click', () => setMotion(!motionOn));
     reduceQuery.addEventListener('change', (e) => setMotion(!e.matches));
@@ -685,11 +731,10 @@
     }
     setMotion(motionOn);
     writeTaglines();
-    buildCats();
     bind();
     el.sections.forEach((s) => { s.inert = s.dataset.view !== view; });
     const address = readAddress();
-    setCategory(address.category, address.photo);
+    setCollection(address.event, address.photo);
     setView(address.view);
     requestAnimationFrame(() => root.classList.add('is-ready'));
     runIntro();

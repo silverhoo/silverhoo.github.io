@@ -1,45 +1,6 @@
 // tools/make_photos.py가 만든 파일입니다. 사진을 바꾸면 스크립트를 다시 돌립니다.
 window.PHOTOS = [
  {
-  "n": 65,
-  "src": "img/l/65.jpg",
-  "thumb": "img/s/65.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "EVENT",
-  "date": "2026.12.11",
-  "time": "13:28",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "19.3MM · F/11 · 1/2S"
- },
- {
-  "n": 64,
-  "src": "img/l/64.jpg",
-  "thumb": "img/s/64.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "EVENT",
-  "date": "2026.12.11",
-  "time": "12:55",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "20.7MM · F/4.5 · 1/160S"
- },
- {
-  "n": 63,
-  "src": "img/l/63.jpg",
-  "thumb": "img/s/63.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "EVENT",
-  "date": "2026.12.11",
-  "time": "12:45",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "14.4MM · F/4 · 1/60S"
- },
- {
   "n": 62,
   "src": "img/l/62.jpg",
   "thumb": "img/s/62.jpg",
@@ -50,7 +11,8 @@ window.PHOTOS = [
   "time": "12:41",
   "lens": "8.2-25.6 mm",
   "body": "Canon PowerShot V1",
-  "exposure": "17.5MM · F/4 · 1/40S"
+  "exposure": "17.5MM · F/4 · 1/40S",
+  "event": "2026-sight"
  },
  {
   "n": 61,
@@ -66,97 +28,6 @@ window.PHOTOS = [
   "exposure": "21.3MM · F/4.5 · 1/320S"
  },
  {
-  "n": 60,
-  "src": "img/l/60.jpg",
-  "thumb": "img/s/60.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "LANDSCAPE",
-  "date": "2026.08.17",
-  "time": "20:50",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "25.6MM · F/4.5 · 1/5S"
- },
- {
-  "n": 59,
-  "src": "img/l/59.jpg",
-  "thumb": "img/s/59.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "LANDSCAPE",
-  "date": "2026.08.17",
-  "time": "18:59",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "25.6MM · F/4.5 · 1/50S"
- },
- {
-  "n": 58,
-  "src": "img/l/58.jpg",
-  "thumb": "img/s/58.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "STILL LIFE",
-  "date": "2026.08.02",
-  "time": "14:00",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "13.9MM · F/3.5 · 1/40S"
- },
- {
-  "n": 57,
-  "src": "img/l/57.jpg",
-  "thumb": "img/s/57.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "STILL LIFE",
-  "date": "2026.07.25",
-  "time": "16:14",
-  "lens": "8.2-25.6 mm",
-  "body": "Canon PowerShot V1",
-  "exposure": "12.1MM · F/3.5 · 1/40S"
- },
- {
-  "n": 56,
-  "src": "img/l/56.jpg",
-  "thumb": "img/s/56.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "STILL LIFE",
-  "date": "2026.07.09",
-  "time": "15:35",
-  "lens": "TTARTISAN 75F2 L",
-  "body": "DC-S9",
-  "exposure": "75MM · F/8 · 1/125S"
- },
- {
-  "n": 55,
-  "src": "img/l/55.jpg",
-  "thumb": "img/s/55.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "EVENT",
-  "date": "2026.05.20",
-  "time": "12:48",
-  "lens": "LUMIX S 18-40/F4.5-6.3",
-  "body": "DC-S9",
-  "exposure": "20MM · F/4.6 · 1/80S"
- },
- {
-  "n": 54,
-  "src": "img/l/54.jpg",
-  "thumb": "img/s/54.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "EVENT",
-  "date": "2026.05.18",
-  "time": "14:04",
-  "lens": "LUMIX S 18-40/F4.5-6.3",
-  "body": "DC-S9",
-  "exposure": "40MM · F/6.3 · 1/125S"
- },
- {
   "n": 83,
   "src": "img/l/83.jpg",
   "thumb": "img/s/83.jpg",
@@ -167,20 +38,8 @@ window.PHOTOS = [
   "time": "21:36",
   "lens": "45mm F2.8 DG DN | Contemporary 019",
   "body": "DC-S9",
-  "exposure": "45MM · F/2.8 · 1/125S"
- },
- {
-  "n": 82,
-  "src": "img/l/82.jpg",
-  "thumb": "img/s/82.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "EVENT",
-  "date": "2025.11.27",
-  "time": "21:32",
-  "lens": "LUMIX S 18-40/F4.5-6.3",
-  "body": "DC-S9",
-  "exposure": "40MM · F/6.3 · 1/60S"
+  "exposure": "45MM · F/2.8 · 1/125S",
+  "event": "2025-esc"
  },
  {
   "n": 81,
@@ -193,7 +52,8 @@ window.PHOTOS = [
   "time": "19:41",
   "lens": "NIKKOR Z 24-120mm f/4 S",
   "body": "NIKON Z6_3",
-  "exposure": "110MM · F/4 · 1/125S"
+  "exposure": "110MM · F/4 · 1/125S",
+  "event": "2025-autumn"
  },
  {
   "n": 28,
@@ -261,19 +121,6 @@ window.PHOTOS = [
   "exposure": "24MM · F/8 · 1/125S"
  },
  {
-  "n": 23,
-  "src": "img/l/23.jpg",
-  "thumb": "img/s/23.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "LANDSCAPE",
-  "date": "2025.06.01",
-  "time": "15:01",
-  "lens": "NIKKOR Z 24-120mm f/4 S",
-  "body": "NIKON Z6_3",
-  "exposure": "24MM · F/8 · 1/125S"
- },
- {
   "n": 80,
   "src": "img/l/80.jpg",
   "thumb": "img/s/80.jpg",
@@ -284,20 +131,8 @@ window.PHOTOS = [
   "time": "21:17",
   "lens": "NIKKOR Z 24-120mm f/4 S",
   "body": "NIKON Z 6",
-  "exposure": "27.5MM · F/4 · 1/500S"
- },
- {
-  "n": 79,
-  "src": "img/l/79.jpg",
-  "thumb": "img/s/79.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "PORTRAIT",
-  "date": "2025.05.21",
-  "time": "22:04",
-  "lens": "",
-  "body": "",
-  "exposure": ""
+  "exposure": "27.5MM · F/4 · 1/500S",
+  "event": "2025-universe"
  },
  {
   "n": 22,
@@ -378,45 +213,6 @@ window.PHOTOS = [
   "exposure": "70MM · F/4 · 1/500S"
  },
  {
-  "n": 75,
-  "src": "img/l/75.jpg",
-  "thumb": "img/s/75.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "PORTRAIT",
-  "date": "2025.03.22",
-  "time": "17:21",
-  "lens": "FE 20-70mm F4 G",
-  "body": "ILCE-7CM2",
-  "exposure": "28MM · F/7.1 · 1/80S"
- },
- {
-  "n": 74,
-  "src": "img/l/74.jpg",
-  "thumb": "img/s/74.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "PORTRAIT",
-  "date": "2025.03.22",
-  "time": "15:20",
-  "lens": "FE 40mm F2.5 G",
-  "body": "ILCE-7CM2",
-  "exposure": "40MM · F/8 · 1/160S"
- },
- {
-  "n": 73,
-  "src": "img/l/73.jpg",
-  "thumb": "img/s/73.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "PORTRAIT",
-  "date": "2025.03.22",
-  "time": "14:10",
-  "lens": "FE 40mm F2.5 G",
-  "body": "ILCE-7CM2",
-  "exposure": "40MM · F/2.5 · 1/160S"
- },
- {
   "n": 15,
   "src": "img/l/15.jpg",
   "thumb": "img/s/15.jpg",
@@ -464,19 +260,6 @@ window.PHOTOS = [
   "category": "LANDSCAPE",
   "date": "2025.01.31",
   "time": "17:56",
-  "lens": "",
-  "body": "",
-  "exposure": ""
- },
- {
-  "n": 50,
-  "src": "img/l/50.jpg",
-  "thumb": "img/s/50.jpg",
-  "w": 2000,
-  "h": 1346,
-  "category": "LANDSCAPE",
-  "date": "2025.01.28",
-  "time": "12:45",
   "lens": "",
   "body": "",
   "exposure": ""
@@ -612,19 +395,6 @@ window.PHOTOS = [
   "exposure": "20MM · F/11 · 1/160S"
  },
  {
-  "n": 3,
-  "src": "img/l/03.jpg",
-  "thumb": "img/s/03.jpg",
-  "w": 2000,
-  "h": 1000,
-  "category": "LANDSCAPE",
-  "date": "2024.12.29",
-  "time": "07:49",
-  "lens": "FE 20-70mm F4 G",
-  "body": "ILCE-7CM2",
-  "exposure": "25MM · F/16 · 1/30S"
- },
- {
   "n": 2,
   "src": "img/l/02.jpg",
   "thumb": "img/s/02.jpg",
@@ -687,7 +457,8 @@ window.PHOTOS = [
   "time": "22:38",
   "lens": "18-50mm F2.8 DC DN | Contemporary 021",
   "body": "Canon EOS R7",
-  "exposure": "32MM · F/3.2 · 1/1000S"
+  "exposure": "32MM · F/3.2 · 1/1000S",
+  "event": "2024-nandong"
  },
  {
   "n": 70,
@@ -700,7 +471,8 @@ window.PHOTOS = [
   "time": "21:57",
   "lens": "18-50mm F2.8 DC DN | Contemporary 021",
   "body": "Canon EOS R7",
-  "exposure": "18MM · F/3.5 · 1/1000S"
+  "exposure": "18MM · F/3.5 · 1/1000S",
+  "event": "2024-nandong"
  },
  {
   "n": 69,
@@ -713,7 +485,8 @@ window.PHOTOS = [
   "time": "21:03",
   "lens": "18-50mm F2.8 DC DN | Contemporary 021",
   "body": "Canon EOS R7",
-  "exposure": "18MM · F/2.8 · 1/400S"
+  "exposure": "18MM · F/2.8 · 1/400S",
+  "event": "2024-nandong"
  },
  {
   "n": 68,
@@ -742,32 +515,6 @@ window.PHOTOS = [
   "exposure": "1/125S"
  },
  {
-  "n": 67,
-  "src": "img/l/67.jpg",
-  "thumb": "img/s/67.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.07.21",
-  "time": "17:50",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/250S"
- },
- {
-  "n": 66,
-  "src": "img/l/66.jpg",
-  "thumb": "img/s/66.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "PORTRAIT",
-  "date": "2024.07.21",
-  "time": "15:47",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/320S"
- },
- {
   "n": 1,
   "src": "img/l/01.jpg",
   "thumb": "img/s/01.jpg",
@@ -779,45 +526,6 @@ window.PHOTOS = [
   "lens": "",
   "body": "Canon EOS R7",
   "exposure": "1/400S"
- },
- {
-  "n": 45,
-  "src": "img/l/45.jpg",
-  "thumb": "img/s/45.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "STILL LIFE",
-  "date": "2024.07.19",
-  "time": "13:37",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/1600S"
- },
- {
-  "n": 44,
-  "src": "img/l/44.jpg",
-  "thumb": "img/s/44.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.06.16",
-  "time": "21:18",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/200S"
- },
- {
-  "n": 43,
-  "src": "img/l/43.jpg",
-  "thumb": "img/s/43.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.06.16",
-  "time": "21:17",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/200S"
  },
  {
   "n": 42,
@@ -846,32 +554,6 @@ window.PHOTOS = [
   "exposure": "1/250S"
  },
  {
-  "n": 40,
-  "src": "img/l/40.jpg",
-  "thumb": "img/s/40.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.06.01",
-  "time": "17:00",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/80S"
- },
- {
-  "n": 39,
-  "src": "img/l/39.jpg",
-  "thumb": "img/s/39.jpg",
-  "w": 2000,
-  "h": 1333,
-  "category": "STILL LIFE",
-  "date": "2024.05.30",
-  "time": "21:58",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/100S"
- },
- {
   "n": 38,
   "src": "img/l/38.jpg",
   "thumb": "img/s/38.jpg",
@@ -898,19 +580,6 @@ window.PHOTOS = [
   "exposure": "1/100S"
  },
  {
-  "n": 36,
-  "src": "img/l/36.jpg",
-  "thumb": "img/s/36.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.05.30",
-  "time": "11:55",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/100S"
- },
- {
   "n": 35,
   "src": "img/l/35.jpg",
   "thumb": "img/s/35.jpg",
@@ -924,45 +593,6 @@ window.PHOTOS = [
   "exposure": "1/100S"
  },
  {
-  "n": 34,
-  "src": "img/l/34.jpg",
-  "thumb": "img/s/34.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.05.30",
-  "time": "11:34",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/100S"
- },
- {
-  "n": 33,
-  "src": "img/l/33.jpg",
-  "thumb": "img/s/33.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.05.30",
-  "time": "11:33",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/80S"
- },
- {
-  "n": 32,
-  "src": "img/l/32.jpg",
-  "thumb": "img/s/32.jpg",
-  "w": 1333,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.05.30",
-  "time": "11:05",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/80S"
- },
- {
   "n": 31,
   "src": "img/l/31.jpg",
   "thumb": "img/s/31.jpg",
@@ -974,19 +604,6 @@ window.PHOTOS = [
   "lens": "",
   "body": "Canon EOS R7",
   "exposure": "1/80S"
- },
- {
-  "n": 30,
-  "src": "img/l/30.jpg",
-  "thumb": "img/s/30.jpg",
-  "w": 1250,
-  "h": 2000,
-  "category": "STILL LIFE",
-  "date": "2024.05.29",
-  "time": "16:23",
-  "lens": "",
-  "body": "Canon EOS R7",
-  "exposure": "1/125S"
  },
  {
   "n": 29,
