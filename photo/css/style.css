@@ -10,7 +10,7 @@
   --soft: #b5b5b5;        /* 9.14:1 */
   --ink: #f2f2f2;         /* 16.73:1 */
   --side-photo: grayscale(1) brightness(0.72);
-  --top: 100px;
+  --top: 116px;          /* 장르 이름 넷이 세로로 들어가는 높이 */
   --bottom: 76px;
   --ruler: 28px;
   --pad: clamp(16px, 2.9vw, 40px);
@@ -133,6 +133,8 @@ img { display: block; }
 
 .top-right { grid-area: right; justify-self: end; display: flex; gap: clamp(24px, 3.3vw, 48px); }
 .cats { position: relative; display: grid; justify-items: start; padding-left: 16px; }
+/* 장르 이름은 18px 간격으로 쌓여 있어서, 위아래로 넓힌 영역이 아래 이름에 덮이지 않게 줄 높이만큼만 둡니다. */
+.cats .hit::before { inset: 0 -10px; }
 .cats .tri {
   top: 0;
   left: 0;
@@ -140,7 +142,10 @@ img { display: block; }
   border-bottom: 4px solid transparent;
   border-left: 7px solid var(--ink);
 }
+.pages { display: flex; gap: 20px; }
 .out { color: var(--soft); }
+.out[aria-current='page'] { color: var(--ink); }
+.cat-title { color: var(--ink); }
 .out::after {
   content: '';
   position: absolute;
@@ -381,7 +386,7 @@ html[data-motion='off'] .intro-mark { animation: none; }
 }
 
 @media (max-width: 760px) {
-  :root { --top: 108px; --bottom: 84px; --ruler: 24px; --tick: 40px; --slide-share: 0.86; }
+  :root { --top: 140px; --bottom: 84px; --ruler: 24px; --tick: 40px; --slide-share: 0.86; }
   .label { font-size: 12px; }
   .top {
     padding-top: 18px;
@@ -392,7 +397,7 @@ html[data-motion='off'] .intro-mark { animation: none; }
   .views { justify-self: start; }
   .top-right { display: contents; }
   .cats { grid-area: cats; justify-self: end; }
-  .out { grid-area: out; justify-self: end; }
+  .pages { grid-area: out; justify-self: end; gap: 16px; }
   .view-list { grid-template-columns: 1fr; }
   .preview { display: none; }
   .row { grid-template-columns: 2.2em 6.6em minmax(0, 1fr); column-gap: 12px; }
@@ -401,4 +406,53 @@ html[data-motion='off'] .intro-mark { animation: none; }
   .bottom { grid-template-columns: auto 1fr auto; column-gap: 8px; }
   .count { padding: 8px; }
   .now-meta { text-wrap: balance; }
+}
+
+/* Works와 About: 위 막대만 같이 쓰고 페이지 전체가 아래로 넘어갑니다. */
+body.page { height: auto; min-height: 100%; overflow: visible; }
+.page { --top: 96px; }
+.works, .about { padding: calc(var(--top) + 8px) var(--pad) 96px; }
+.works { display: grid; gap: 64px; }
+.genre-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.genre-head span { color: var(--mute); }
+.works-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 12px; }
+.work { display: block; }
+.work img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--tile); transition: opacity 200ms ease; }
+.work-cap { display: grid; gap: 2px; margin-top: 8px; color: var(--soft); text-transform: none; }
+.work-note { color: var(--mute); }
+.work:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .work:hover img { opacity: 0.82; }
+  .work:hover .work-cap { color: var(--ink); }
+}
+
+.about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px 48px; max-width: 1280px; }
+.about-name { margin: 0; font: 600 clamp(30px, 4.2vw, 56px)/1 var(--sans); letter-spacing: -0.035em; }
+.about-name span { display: block; margin-top: 12px; color: var(--soft); font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.cv { display: grid; gap: 48px; }
+.cv h2 { margin: 0 0 14px; color: var(--mute); }
+.cv-lead { margin: 0 0 14px; color: var(--soft); }
+.cv ul { display: grid; gap: 10px; }
+.cv li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); column-gap: 20px; }
+.cv .when { color: var(--mute); font-variant-numeric: tabular-nums; }
+.cv .what small { display: block; color: var(--mute); font-size: 13px; }
+.cv a { text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--mute); }
+
+@media (max-width: 1024px) {
+  .works-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .page { --top: 64px; }
+  .page .top { grid-template-areas: 'left out'; }
+  .works { gap: 48px; }
+  .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8px; }
+  .about { grid-template-columns: 1fr; }
+  .cv li { grid-template-columns: 1fr; row-gap: 2px; }
 }
