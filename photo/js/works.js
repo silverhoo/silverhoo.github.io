@@ -45,16 +45,20 @@
     return link;
   }
 
-  // 행사 묶음의 대표 사진은 행사 페이지 밖(장르 전체 보기, Works)에도 보이는 사진 가운데 가장 최근 것입니다.
+  // 행사 묶음의 대표 사진은 행사 페이지 밖(장르 전체 보기, Works)에도 보이는 사진 가운데 가장 최근 것이고,
+  // 그런 사진이 없으면 가장 최근 사진입니다. 그 행사의 last(js/events.js)에 적은 사진은 대표로 쓰지 않습니다.
   function eventGroups() {
     return events
       .map((e) => ({ e, list: photos.filter((p) => p.event === e.id) }))
       .filter(({ list }) => list.length)
-      .map(({ e, list }) => ({
-        date: list[0].date,
-        node: tile(`./?event=${encodeURIComponent(e.id)}`, list.find((p) => p.home !== false) || list[0],
-          e.title, `${dateRange(list)} · ${list.length}장`),
-      }));
+      .map(({ e, list }) => {
+        const own = list.filter((p) => !(e.last || []).includes(p.n));
+        return {
+          date: list[0].date,
+          node: tile(`./?event=${encodeURIComponent(e.id)}`, own.find((p) => p.home !== false) || own[0] || list[0],
+            e.title, `${dateRange(list)} · ${list.length}장`),
+        };
+      });
   }
 
   function eventItems() {

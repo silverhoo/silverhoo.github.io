@@ -232,8 +232,11 @@
   }
 
   // 행사 묶음은 찍은 순서대로 봅니다.
+  // 찍은 순서로 놓고, 그 행사의 last(js/events.js)에 적은 사진은 맨 뒤로 보냅니다.
   function eventPhotos(id) {
-    return PHOTOS.filter((p) => p.event === id).reverse();
+    const last = (EVENTS.find((e) => e.id === id) || {}).last || [];
+    const list = PHOTOS.filter((p) => p.event === id).reverse();
+    return [...list.filter((p) => !last.includes(p.n)), ...list.filter((p) => last.includes(p.n))];
   }
 
   // 장르 이름을 누르면 그 장르의 첫 사진으로 갑니다. 행사 묶음과 장르 전체 보기에서는 단추 대신 그 이름을 둡니다.
