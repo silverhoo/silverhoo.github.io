@@ -466,6 +466,7 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
 .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 40px 48px; max-width: 1280px; }
 .about-name { margin: 0; font: 600 clamp(30px, 4.2vw, 56px)/1 var(--sans); letter-spacing: -0.035em; }
 .about-name span { display: block; margin-top: 12px; color: var(--soft); font-size: 15px; font-weight: 400; letter-spacing: 0; }
+.about-photo { width: 100%; max-width: 360px; height: auto; margin-top: 32px; background: var(--tile); }
 .cv { display: grid; gap: 48px; }
 .cv h2 { margin: 0 0 14px; color: var(--mute); }
 .cv-lead { margin: 0 0 14px; color: var(--soft); }
@@ -484,5 +485,6 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
   .works { gap: 48px; }
   .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8px; }
   .about { grid-template-columns: 1fr; }
+  .about-photo { max-width: 220px; margin-top: 24px; } /* 휴대폰에서 사진이 경력 목록을 한 화면 넘게 밀어내지 않도록 */
   .cv li { grid-template-columns: 1fr; row-gap: 2px; }
 }
