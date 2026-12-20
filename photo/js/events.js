@@ -10,7 +10,6 @@ window.EVENTS = [
   { id: '2026-design-ws', title: '2026 디자인 새내기 워크숍', first: 395 },
   { id: '2026-gaechong-2', title: '2026 2학기 디자인 개총', first: 388 },
   { id: '2026-design-expo', title: '2026 1학기 디자인 전시회', first: 385 },
-  { id: '2026-group', title: '2026 단체사진', first: 375 }, // 디자인학과 단체사진(4월 2일)과 경영 전체(4월 8일) 폴더를 합쳤습니다.
   { id: '2026-gaechong-1', title: '2026 1학기 개총', first: 372 }, // 폴더 이름은 '개총'이고, '1학기'는 찍은 날(3월 12일)을 보고 붙였습니다.
   { id: '2025-esc', title: '2025 ESC', first: 213 },
   { id: '2025-bts', title: '2025 BTS 워크숍', first: 371 },
@@ -22,7 +21,6 @@ window.EVENTS = [
   { id: '2025-elba-0918', title: '2025 울산콘텐츠코리아랩 홍보 서포터즈 2기 발대식', first: 244 },
   { id: '2025-realthon', title: '2025 리얼톤', first: 360 },
   { id: '2025-elba-0814', title: '2025 울산콘텐츠코리아랩 홍보 서포터즈 1기 발대식', first: 235 },
-  { id: '2025-chonghak', title: '2025 총학 종총', first: 353 },
   { id: '2025-universe', title: '2025 UNIVERSE 봄축제', first: 80 },
   { id: '2025-pianista', title: '2025 피아니스타', first: 342 },
   { id: '2025-epidemic', title: '2025 에피데믹', first: 339 },
@@ -46,6 +44,5 @@ window.EVENTS = [
   { id: '2024-meltingpoint-0522', title: '2024 멜팅포인트 공연', first: 268 },
   { id: '2024-czardas-0516', title: '2024 1학기 차르다시', first: 264 },
   { id: '2024-sports', title: '2024 체육대회', first: 258 },
-  { id: '2024-epidemic', title: '2024 에피데믹', first: 254 }, // 폴더 이름에 디제잉, 에피데믹, 체육대회가 함께 적혀 있어, 5월 14일 저녁의 비트박스 공연을 에피데믹으로 보았습니다.
   { id: '2024-sudam', title: '2024 수담 단체사진', first: 250 },
 ];
