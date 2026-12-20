@@ -1,5 +1,5 @@
-/* Works: 장르마다 사진을 격자로 묶습니다(nadavkander.com/film의 배치만 따름). 행사는 행사 묶음마다 한 칸이고, 누르면 그 묶음이 열립니다.
-   events.html(main의 data-list="events")에서는 행사 묶음만 놓습니다. */
+/* Works: 행사를 뺀 장르마다 사진을 격자로 묶습니다(nadavkander.com/film의 배치만 따름).
+   행사 사진은 events.html(main의 data-list="events")에만 행사 묶음마다 한 칸씩 놓고, 누르면 그 묶음이 열립니다. */
 (function () {
   'use strict';
 
@@ -45,31 +45,23 @@
     return link;
   }
 
-  // 행사 묶음의 대표 사진은 행사 페이지 밖(장르 전체 보기, Works)에도 보이는 사진 가운데 가장 최근 것이고,
-  // 그런 사진이 없으면 가장 최근 사진입니다. 그 행사의 last(js/events.js)에 적은 사진은 대표로 쓰지 않습니다.
+  // 행사 묶음의 대표 사진은 그 행사의 first(js/events.js)에 적은 사진입니다. first가 없으면 장르 전체 보기에도
+  // 보이는 사진 가운데 가장 최근 것, 그런 사진도 없으면 가장 최근 사진이고, last에 적은 사진은 대표로 쓰지 않습니다.
   function eventGroups() {
     return events
       .map((e) => ({ e, list: photos.filter((p) => p.event === e.id) }))
       .filter(({ list }) => list.length)
       .map(({ e, list }) => {
         const own = list.filter((p) => !(e.last || []).includes(p.n));
+        const cover = list.find((p) => p.n === e.first) || own.find((p) => p.home !== false) || own[0] || list[0];
         return {
           date: list[0].date,
-          node: tile(`./?event=${encodeURIComponent(e.id)}`, own.find((p) => p.home !== false) || own[0] || list[0],
-            e.title, `${dateRange(list)} · ${list.length}장`),
+          node: tile(`./?event=${encodeURIComponent(e.id)}`, cover, e.title, `${dateRange(list)} · ${list.length}장`),
         };
       });
   }
 
-  function eventItems() {
-    const single = photos
-      .filter((p) => p.category === 'EVENT' && !p.event && p.home !== false)
-      .map((p) => ({ date: p.date, node: tile(photoHref(p), p, p.date, '') }));
-    return [...eventGroups(), ...single].sort(byDate);
-  }
-
   function genreItems(genre) {
-    if (genre === 'EVENT') return eventItems();
     return photos
       .filter((p) => p.category === genre && p.home !== false)
       .map((p) => ({ date: p.date, node: tile(photoHref(p), p, p.date, '') }));
@@ -93,7 +85,8 @@
     return block;
   }
 
+  // 행사 사진은 Events에만 놓아 Works와 겹치지 않게 합니다(12월 20일 은후 님 요청).
   main.replaceChildren(...(main.dataset.list === 'events'
     ? [section('EVENT', eventGroups().sort(byDate))]
-    : GENRES.map((genre) => section(genre, genreItems(genre)))).filter(Boolean));
+    : GENRES.filter((genre) => genre !== 'EVENT').map((genre) => section(genre, genreItems(genre)))).filter(Boolean));
 })();
