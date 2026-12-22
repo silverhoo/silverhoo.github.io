@@ -1,6 +1,6 @@
 /* 조리개와 노이즈. 네 페이지가 같이 씁니다.
-   사진(.print) 위에 마우스가 오면 그 사진을 찍은 조리개 값(data-f)에 맞춰 일곱 날 조리개가 열리고, 열린 안쪽에만 노이즈 없는 원래 색이 보입니다.
-   노이즈는 마우스나 화면이 움직일 때만 한 장씩 바뀌고, 멈추면 사진처럼 서 있습니다. */
+   사진(.print)은 마우스 없이도 흑백으로 다 보입니다. 마우스가 오면 그 사진을 찍은 조리개 값(data-f)에 맞춰 일곱 날 조리개가 열리고, 열린 안쪽에만 원래 색이 보입니다.
+   노이즈는 늘 깔려 있지 않고, 성긴 점 한 무리가 가끔 아무 데나 약하게 떴다 사라집니다. */
 (function () {
   'use strict';
 
@@ -17,14 +17,17 @@
   const FOLLOW_S = 0.045;       // 조리개가 마우스를 따라잡는 시간(초)
   const FLOOD_MS = 620;         // 사진 한 장을 활짝 열거나 닫는 시간
   const REVEAL_MS = 900;        // 들어가는 화면이 열리는 시간
-  const GRAIN_MS = 83;          // 노이즈를 바꾸는 가장 짧은 간격(초당 12장)
-  const GRAIN_TILE = 192;       // css/style.css의 노이즈 한 칸과 같아야 합니다
+  const POP_GAP = [1200, 3200]; // 노이즈가 뜨는 간격(ms). POP_MS보다 길어 한 번에 한 무리만 뜹니다
+  const POP_MS = [240, 420];    // 떠 있는 시간
+  const POP_SIZE = [140, 320];  // 한 무리의 폭과 높이(px)
+  const POP_PEAK = [45, 75];    // 처음 뜰 때의 진하기(%)
 
   const root = document.documentElement;
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const calm = () => (root.dataset.motion ? root.dataset.motion === 'off' : reduceQuery.matches); // Motion 단추가 있는 첫 화면은 단추를, 나머지는 기기 설정을 따릅니다
   const clamp = (value, lo, hi) => Math.min(hi, Math.max(lo, value));
+  const between = ([lo, hi]) => Math.round(lo + Math.random() * (hi - lo));
   const easeInOut = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - ((2 - 2 * t) ** 3) / 2);
   const add = (tag, className, parent) => {
     const node = tag === 'path' || tag === 'svg' ? document.createElementNS('http://www.w3.org/2000/svg', tag) : document.createElement(tag);
@@ -38,11 +41,10 @@
   const shade = add('path', 'iris-shade', svg);
   const blades = add('path', 'iris-blades', svg);
   const edge = add('path', 'iris-edge', svg);
-  const lamp = add('div', 'lamp', document.querySelector('.view-grid') || document.body); // 격자 안에 두어야 '더 보기' 글이 그 위에 놓입니다
   const label = add('div', 'cursor label bracket', document.body);
   const act = add('span', 'cursor-act', label);
   const fnum = add('span', 'cursor-f', label);
-  [grain, svg, lamp, label].forEach((node) => node.setAttribute('aria-hidden', 'true'));
+  [grain, svg, label].forEach((node) => node.setAttribute('aria-hidden', 'true'));
   const color = new Image(); // 열린 안쪽에 보이는 원래 사진. 지금 마우스가 있는 사진 안에만 한 장 둡니다
   color.className = 'print-color';
   color.alt = '';
@@ -60,7 +62,6 @@
   let revealing = false; // 들어가는 화면이 열리는 중
   let raf = 0;
   let last = 0;
-  let grainAt = 0;
 
   /* ---------- 모양 ---------- */
 
@@ -126,6 +127,7 @@
   // 활짝 열린(색을 켠) 사진 위에서는 더 열 것이 없습니다.
   const opened = (node) => root.dataset.color === 'on' && !node.matches('.slide:not(.is-center)');
 
+  // 마우스가 움직이거나, 사진 줄이나 화면이 움직여 마우스 밑의 사진이 바뀔 때 부릅니다.
   function aim() {
     if (flooding || revealing || !pointer || !finePointer.matches) return;
     const hit = document.elementFromPoint(pointer.x, pointer.y);
@@ -190,7 +192,6 @@
       x += (pointer.x - x) * share;
       y += (pointer.y - y) * share;
       moving = Math.hypot(pointer.x - x, pointer.y - y) > 0.3;
-      lamp.style.background = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, var(--lamp))`;
     }
     moving = (flooding ? flood(now) : step(dt)) || moving;
     let [right, bottom] = [root.clientWidth, root.clientHeight]; // 이름표가 넘지 않을 끝
@@ -211,13 +212,14 @@
     raf = moving ? requestAnimationFrame(frame) : 0;
   }
 
-  function shiftGrain() {
-    const now = performance.now();
-    if (calm() || now - grainAt < GRAIN_MS) return;
-    grainAt = now;
-    const [dx, dy] = [Math.random(), Math.random()].map((n) => -Math.floor(n * GRAIN_TILE));
-    grain.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
-    if (print) print.style.setProperty('--shift', `${dx}px ${dy}px`); // 마우스가 있는 사진은 필름처럼 같이 흔들립니다
+  // 성긴 점 한 무리가 톡 떴다가, 필름 세 장이 지나듯 점 자리를 바꾸며 흐려집니다. 움직임을 끄거나 색을 켜면 뜨지 않습니다.
+  function pop() {
+    setTimeout(pop, between(POP_GAP));
+    if (calm() || root.dataset.color === 'on') return;
+    const [w, h] = [between(POP_SIZE), between(POP_SIZE)];
+    const peak = between(POP_PEAK) / 100;
+    grain.style.cssText = `width:${w}px;height:${h}px;left:${between([0, root.clientWidth]) - (w >> 1)}px;top:${between([0, root.clientHeight]) - (h >> 1)}px`;
+    grain.animate([1, 0.65, 0.35, 0].map((share) => ({ opacity: peak * share, backgroundPosition: `${between([0, w])}px ${between([0, h])}px`, easing: 'step-end' })), between(POP_MS));
   }
 
   /* ---------- 다른 스크립트가 부르는 것 ---------- */
@@ -229,12 +231,6 @@
     if (found) node.dataset.f = found[1];
     else delete node.dataset.f;
     return node;
-  }
-
-  // 사진 줄이나 화면이 움직여 마우스 밑의 사진이 바뀔 때 부릅니다.
-  function track() {
-    shiftGrain();
-    aim();
   }
 
   // 사진 한 장을 활짝 엽니다(open) 또는 닫습니다. 마우스가 그 위에 있으면 그 자리에서, 아니면 사진 가운데에서 움직입니다.
@@ -287,17 +283,16 @@
     if (e.pointerType !== 'mouse') return;
     if (!pointer) [x, y] = [e.clientX, e.clientY];
     pointer = { x: e.clientX, y: e.clientY };
-    root.classList.add('has-pointer');
-    track();
+    aim();
   });
   root.addEventListener('mouseleave', () => {
     pointer = null;
     under = null;
     label.classList.remove('is-on');
-    root.classList.remove('has-pointer');
     wake();
   });
-  document.addEventListener('scroll', track, { capture: true, passive: true });
+  document.addEventListener('scroll', aim, { capture: true, passive: true });
+  setTimeout(pop, between(POP_GAP));
 
-  window.IRIS = Object.freeze({ mark, track, toggle, reveal });
+  window.IRIS = Object.freeze({ mark, track: aim, toggle, reveal });
 })();
