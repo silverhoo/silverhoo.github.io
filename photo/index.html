@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-view="slider" data-color="off">
+<html lang="ko" data-view="slider">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,7 @@
   <meta property="og:description" content="EUNHOO KIM의 사진(2024–2026). 행사, 인물, 일상, 풍경.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3Epath%7Bfill:%23121212%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23f2f2f2%7D%7D%3C/style%3E%3Cpath d='M3 2l11 6-11 6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=2">
   <script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
@@ -67,7 +67,7 @@
       <p class="now-meta label" id="nowMeta"></p>
     </div>
     <div class="toggles">
-      <button class="toggle hit label" id="colorToggle" type="button" aria-pressed="false">Color:[Off]</button>
+      <button class="toggle hit label" id="colorToggle" type="button" aria-pressed="true">Color:[On]</button>
       <button class="toggle hit label" id="motionToggle" type="button">Motion:[On]</button>
     </div>
   </div>
@@ -78,10 +78,12 @@
     <span class="ruler-mark"></span>
   </div>
 
+  <!-- 스크립트나 스타일을 고치면 네 페이지에서 그 주소의 v를 하나 올립니다. 새로 고쳤을 때 새 페이지에 옛 파일이 섞이지 않습니다. -->
   <script src="js/photos.js"></script>
   <script src="js/events.js"></script>
   <script src="js/home.js"></script>
-  <script src="js/iris.js"></script>
-  <script src="js/app.js"></script>
+  <script src="js/iris.js?v=2"></script>
+  <script src="js/color.js"></script>
+  <script src="js/app.js?v=2"></script>
 </body>
 </html>
