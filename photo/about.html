@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>About — EUNHOO KIM</title>
   <meta name="description" content="EUNHOO KIM(김은후)이 찍은 행사와 공연, 의뢰받아 찍은 일.">
-  <meta name="theme-color" content="#121212">
+  <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3Epath%7Bfill:%23121212%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23f2f2f2%7D%7D%3C/style%3E%3Cpath d='M3 2l11 6-11 6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
   <link rel="stylesheet" href="css/style.css">
@@ -27,9 +27,9 @@
   </header>
 
   <main class="about">
-    <div>
+    <div class="about-me">
       <h1 class="about-name">EUNHOO KIM<span>김은후</span></h1>
-      <img class="about-photo" src="img/about.jpg" width="1000" height="1500" alt="김은후 흑백 프로필 사진">
+      <div class="about-photo print"><img src="img/about.jpg" width="1000" height="1500" alt="김은후 흑백 프로필 사진"></div>
     </div>
 
     <div class="cv">
@@ -66,6 +66,26 @@
         </ul>
       </section>
     </div>
+
+    <figure class="lens">
+      <figcaption class="label bracket" id="lensRead">f/4</figcaption>
+      <div id="lens" role="img" aria-label="눕혀 놓은 카메라의 선 그림. 렌즈에 가까이 가면 조리개가 열리고 옆의 프로필 사진이 밝아집니다."></div>
+    </figure>
   </main>
+  <script src="js/hairline.js"></script>
+  <script src="js/stage.js"></script>
+  <script src="js/lens.js"></script>
+  <script src="js/iris.js"></script>
+  <script>
+    // 선 그림의 조리개를 여는 만큼 프로필 사진을 밝게, 조이는 만큼 어둡게 합니다.
+    (function () {
+      const LIGHT = { 'f/1.4': 1.22, 'f/2': 1.12, 'f/2.8': 1.02, 'f/4': 0.92, 'f/5.6': 0.76, 'f/8': 0.6, 'f/11': 0.44, 'f/16': 0.3 };
+      const photo = document.querySelector('.about-photo');
+      mountLens(document.getElementById('lens'), (value) => {
+        document.getElementById('lensRead').textContent = value;
+        photo.style.setProperty('--light', LIGHT[value]);
+      });
+    })();
+  </script>
 </body>
 </html>
