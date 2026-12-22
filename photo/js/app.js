@@ -50,7 +50,6 @@
     nowTitle: byId('nowTitle'),
     nowMeta: byId('nowMeta'),
     live: byId('live'),
-    color: byId('colorToggle'),
     motion: byId('motionToggle'),
     ticks: byId('ticks'),
     majors: byId('majors'),
@@ -613,7 +612,7 @@
     const tapped = moved < CLICK_SLOP && e.type === 'pointerup' ? tappedSlide(e) : -1;
     const centred = tapped >= 0 && tapped === startIndex && tapped === index && !photos[tapped].end;
     if (tapped >= 0) moveTo(tapped, SPRING_STEP, 0);
-    if (centred) toggleColor(); // 가운데 사진을 누르면 색이 켜지고, 다시 누르면 꺼집니다
+    if (centred) COLOR.toggle(); // 가운데 사진을 누르면 색이 꺼지고, 다시 누르면 켜집니다
     else if (tapped < 0) release(from, startIndex, moved < CLICK_SLOP ? 0 : releaseVelocity(samples, e.timeStamp));
   }
 
@@ -710,14 +709,6 @@
     el.motion.textContent = `Motion:[${on ? 'On' : 'Off'}]`;
   }
 
-  // 흑백이 기본이고, 켜면 가운데 사진과 격자·목록이 원래 색으로 보입니다.
-  function toggleColor() {
-    const on = root.dataset.color !== 'on';
-    root.dataset.color = on ? 'on' : 'off';
-    el.color.textContent = `Color:[${on ? 'On' : 'Off'}]`;
-    el.color.setAttribute('aria-pressed', String(on));
-  }
-
   function openFrom(container) {
     container.addEventListener('click', (e) => {
       const button = e.target.closest('button[data-i]');
@@ -798,7 +789,6 @@
       const item = e.target.closest('[data-i]');
       if (item && Number(item.dataset.i) !== index) moveTo(Number(item.dataset.i), SPRING_STEP, 0);
     });
-    el.color.addEventListener('click', toggleColor);
     el.motion.addEventListener('click', () => setMotion(!motionOn));
     reduceQuery.addEventListener('change', (e) => setMotion(!e.matches));
     openFrom(el.grid);

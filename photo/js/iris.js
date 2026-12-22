@@ -65,10 +65,10 @@
     requestAnimationFrame(open);
   }
 
-  // 성긴 점 한 무리가 톡 떴다가, 필름 세 장이 지나듯 점 자리를 바꾸며 흐려집니다. 움직임을 끄거나 색을 켜면 뜨지 않습니다.
+  // 성긴 점 한 무리가 톡 떴다가, 필름 세 장이 지나듯 점 자리를 바꾸며 흐려집니다. 움직임을 끄면 뜨지 않습니다.
   function pop() {
     setTimeout(pop, between(POP_GAP));
-    if (calm() || root.dataset.color === 'on') return;
+    if (calm()) return;
     const [w, h] = [between(POP_SIZE), between(POP_SIZE)];
     const peak = between(POP_PEAK) / 100;
     grain.style.cssText = `width:${w}px;height:${h}px;left:${between([0, root.clientWidth]) - (w >> 1)}px;top:${between([0, root.clientHeight]) - (h >> 1)}px`;
