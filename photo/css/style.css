@@ -1,6 +1,6 @@
 /* EUNHOO KIM — 사진 보기. 색, 글자, 간격, 눈금 간격은 여기 한 곳에서 정하고 app.js가 읽어 씁니다.
-   노이즈 낀 흑백 인화가 바탕입니다. 색은 마우스를 따라 열리는 조리개 안쪽(js/iris.js)과 Color를 켠 화면에만 있고,
-   지금 것은 가장 밝은 흰색(--ink)이 가리킵니다. */
+   흑백 인화가 바탕이고, 사진은 마우스를 대지 않아도 다 보입니다. 색은 마우스를 따라 열리는 조리개 안쪽(js/iris.js)과
+   Color를 켠 화면에만 있고, 지금 것은 가장 밝은 흰색(--ink)이 가리킵니다. */
 :root {
   --bg: #0a0a0a;
   --tile: #131313;
@@ -10,11 +10,8 @@
   --mute: #8a8a8a;
   --soft: #b5b5b5;
   --ink: #f2f2f2;
-  --print: grayscale(1) contrast(1.16) brightness(0.92);      /* 흑백 인화: 가운데 사진과 격자. 0.92는 about.html의 f/4 밝기와 같습니다 */
-  --print-far: grayscale(1) contrast(1.1) brightness(0.4);    /* 가운데가 아닌 옆 사진 */
-  --grain: url(grain.png) 0 0 / 192px;                        /* js/iris.js의 GRAIN_TILE과 같은 크기 */
-  --paper: linear-gradient(rgb(10 10 10 / 0.84) 0 0), var(--grain), var(--bg); /* 노이즈가 16% 비치는 바탕. 사진이 밑으로 지나가는 막대와 들어가는 화면에 씁니다 */
-  --lamp: transparent 160px, rgb(6 6 6 / 0.62) 680px;          /* 격자에서 마우스 둘레만 밝게 남깁니다 */
+  --print: grayscale(1) contrast(1.08);            /* 흑백 인화 */
+  --print-far: var(--print) brightness(0.75);      /* 가운데가 아닌 옆 사진: 다 보이되 가운데보다는 한 단 어둡게 */
   --top: 116px;          /* 위 막대 두 줄(이름·보기·페이지, 그 아래 장르)과 장르 세모가 들어가는 높이 */
   --bottom: 76px;
   --ruler: 28px;
@@ -96,37 +93,21 @@ img { display: block; }
 .hit::before { content: ''; position: absolute; inset: -14px -10px; }
 .hit:active { transform: scale(0.97); }
 
-/* 인화 한 장: 흑백 사진 위에 노이즈를 얹습니다. 열린 안쪽의 원래 사진(.print-color)은 노이즈보다 위에 놓입니다. */
-.print { position: relative; display: block; overflow: hidden; isolation: isolate; background: var(--tile); }
-.print > img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--print); }
-.print::before, .print::after {
-  content: '';
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: var(--grain);
-  background-position: var(--shift, 0 0);
-  opacity: 0.14; /* 어두운 데까지 고르게 */
-  pointer-events: none;
-  transition: opacity 420ms ease;
-}
-.print::after { mix-blend-mode: overlay; opacity: 0.4; } /* 중간 밝기에서 더 거칠게 */
-.print > .print-color { position: absolute; z-index: 2; inset: 0; filter: none; transform: none; pointer-events: none; }
+/* 인화 한 장: 흑백 사진이고, 열린 안쪽에만 원래 사진(.print-color)이 겹칩니다. 원래 흑백인 About의 프로필 사진에는 조리개를 열지 않습니다. */
+.print, .about-photo { position: relative; display: block; overflow: hidden; background: var(--tile); }
+.print > img, .about-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--print); }
+.print > .print-color { position: absolute; inset: 0; filter: none; transform: none; pointer-events: none; }
 
-/* 바탕에 깔리는 노이즈. 글자와 사진 밑에 있고, 움직일 때만 자리를 바꿉니다. */
-.grain { position: fixed; z-index: -1; inset: 0 -192px -192px 0; background: var(--grain); opacity: 0.16; pointer-events: none; }
+/* 노이즈 한 무리: 평소에는 없고, js/iris.js가 가끔 아무 데나 약하게 띄웠다 지웁니다. */
+.grain { position: fixed; z-index: 2; opacity: 0; background: url(grain.png) 0 0 / 192px; mask-image: radial-gradient(closest-side, #000, transparent); pointer-events: none; }
 
 /* 조리개: 열린 가장자리와 겹친 날의 결 */
 .iris { position: fixed; z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: var(--ink); }
-.iris-shade { fill: rgb(0 0 0 / 0.42); fill-rule: evenodd; stroke-opacity: 0.28; }
+.iris-shade { fill: rgb(0 0 0 / 0.2); fill-rule: evenodd; stroke-opacity: 0.28; }
 .iris-blades { stroke-opacity: 0.5; }
 
-/* 등불: 격자에서는 마우스에서 먼 사진일수록 어둡습니다. 글은 그 위에 놓여 밝기가 그대로입니다. */
-.lamp { position: fixed; z-index: 1; inset: 0; opacity: 0; pointer-events: none; transition: opacity 420ms ease; }
-.has-pointer .works ~ .lamp, .has-pointer[data-view='grid'] .lamp { opacity: 1; }
-.page .lamp { mask-image: linear-gradient(transparent var(--top), #000 calc(var(--top) + 96px)); } /* 위 막대와 맞닿는 데서 턱이 지지 않게 */
 @media not all and (hover: hover) and (pointer: fine) {
-  .lamp, .iris { display: none; }
+  .iris { display: none; }
 }
 
 /* 네모 모서리 네 개 */
@@ -162,7 +143,7 @@ img { display: block; }
   align-content: start;
   gap: 28px 24px; /* 두 줄의 누름 영역(위아래 14px씩)이 겹치지 않는 간격 */
 }
-.page .top { background: var(--paper); }
+.page .top { background: var(--bg); }
 .top-left { grid-area: left; display: flex; align-items: flex-start; gap: clamp(24px, 4.6vw, 64px); }
 .mark { font: 600 17px/1 var(--sans); letter-spacing: -0.005em; white-space: nowrap; padding-top: 1px; }
 .tagline { color: var(--soft); white-space: nowrap; }
@@ -235,8 +216,7 @@ html[data-view='list'] .view-list {
 .slide > img:not(.print-color) { filter: var(--print-far); }
 .slide.is-center > img:not(.print-color) { filter: var(--print); }
 [data-color='on'] .slide.is-center > img { filter: none; }
-[data-color='on'] .slide.is-center::before, [data-color='on'] .slide.is-center::after { opacity: 0; }
-.is-flooding .slide > img, .is-flooding .slide::before, .is-flooding .slide::after { transition: none; }
+.is-flooding .slide > img { transition: none; }
 
 /* 장르 끝 칸: 네 귀 모서리 안에 그 장르 전체 보기 링크와 다음 장르 단추를 둡니다.
    가운데에 오면 옆 사진과 같은 시간(420ms)에 밝아지고, 다음 장르 이름이 오른쪽에서 들어옵니다. */
@@ -283,8 +263,7 @@ html[data-view='list'] .view-list {
 .grid .is-current { outline: 1px solid var(--ink); outline-offset: 1px; } /* 칸 안쪽에 그리면 흑백으로 바꾼 사진이 테두리를 덮습니다 */
 .grid button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 [data-color='on'] .view:not(.view-slider) .print > img { filter: none; }
-[data-color='on'] .view:not(.view-slider) .print::before, [data-color='on'] .view:not(.view-slider) .print::after { opacity: 0; }
-.grid-more { position: relative; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 6px; aspect-ratio: 3 / 2; color: var(--soft); }
+.grid-more { display: grid; place-content: center; justify-items: center; gap: 6px; aspect-ratio: 3 / 2; color: var(--soft); }
 .grid-more:focus-visible { outline-offset: -1px; }
 
 /* 목록: 왼쪽에 목록, 오른쪽에 고른 사진 */
@@ -425,7 +404,7 @@ html[data-view='list'] .view-list {
   justify-items: center;
   gap: 16px;
   padding: var(--pad);
-  background: var(--paper);
+  background: var(--bg);
   text-align: center;
 }
 .intro.is-done { visibility: hidden; }
@@ -488,8 +467,6 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
   display: flex;
   align-items: baseline;
   gap: 12px;
-  position: relative;
-  z-index: 2;
   margin: 0 0 16px;
   padding-bottom: 10px;
   border-bottom: 1px solid var(--line);
@@ -498,7 +475,7 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
 .works-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 12px; }
 .work { display: block; }
 .work .print { aspect-ratio: 4 / 3; }
-.work-cap { position: relative; z-index: 2; display: grid; gap: 2px; margin-top: 8px; color: var(--soft); text-transform: none;
+.work-cap { display: grid; gap: 2px; margin-top: 8px; color: var(--soft); text-transform: none;
   word-break: keep-all; overflow-wrap: break-word; } /* 긴 행사 이름도 낱말 사이에서만 줄을 바꿉니다(홍보가 홍/보로 끊기지 않게) */
 .work-note { color: var(--mute); }
 .work:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
@@ -510,7 +487,7 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
 .about-name { margin: 0; font: 600 clamp(30px, 4.2vw, 56px)/1 var(--sans); letter-spacing: -0.035em; }
 .about-name span { display: block; margin-top: 12px; color: var(--soft); font-size: 15px; font-weight: 400; letter-spacing: 0; }
 .about-photo { max-width: 360px; aspect-ratio: 2 / 3; margin-top: 32px; }
-.about-photo > img { filter: grayscale(1) contrast(1.16) brightness(var(--light, 0.92)); transition: filter 240ms ease; }
+.about-photo > img { filter: var(--print) brightness(var(--light, 1)); transition: filter 240ms ease; }
 .lens { position: sticky; top: calc(var(--top) + 8px); justify-self: end; width: 100%; max-width: 640px; }
 .lens figcaption { position: absolute; z-index: 1; top: 0; right: 0; padding: 8px 12px; text-transform: none; }
 .cv { display: grid; gap: 48px; }
