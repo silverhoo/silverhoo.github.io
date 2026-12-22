@@ -67,25 +67,8 @@
       </section>
     </div>
 
-    <figure class="lens">
-      <figcaption class="label bracket" id="lensRead">f/4</figcaption>
-      <div id="lens" role="img" aria-label="눕혀 놓은 카메라의 선 그림. 렌즈에 가까이 가면 조리개가 열리고 옆의 프로필 사진이 밝아집니다."></div>
-    </figure>
+    <img class="lens" src="img/camera.svg" width="400" height="320" alt="">
   </main>
-  <script src="js/hairline.js"></script>
-  <script src="js/stage.js"></script>
-  <script src="js/lens.js"></script>
   <script src="js/iris.js"></script>
-  <script>
-    // 선 그림의 조리개를 여는 만큼 프로필 사진을 밝게, 조이는 만큼 어둡게 합니다.
-    (function () {
-      const LIGHT = { 'f/1.4': 1.22, 'f/2': 1.15, 'f/2.8': 1.07, 'f/4': 1, 'f/5.6': 0.9, 'f/8': 0.8, 'f/11': 0.7, 'f/16': 0.6 }; // f/4가 손대지 않은 밝기이고, 다 조여도 사진은 보입니다
-      const photo = document.querySelector('.about-photo');
-      mountLens(document.getElementById('lens'), (value) => {
-        document.getElementById('lensRead').textContent = value;
-        photo.style.setProperty('--light', LIGHT[value]);
-      });
-    })();
-  </script>
 </body>
 </html>
