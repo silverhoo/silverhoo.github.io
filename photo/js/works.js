@@ -41,7 +41,9 @@
       small.textContent = note;
       caption.append(small);
     }
-    link.append(image, caption);
+    const print = document.createElement('span');
+    print.append(image);
+    link.append(window.IRIS.mark(print, p.exposure), caption);
     return link;
   }
 

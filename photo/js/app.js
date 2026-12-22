@@ -4,6 +4,8 @@
 (function () {
   'use strict';
 
+  const { IRIS } = window; // js/iris.js: 조리개, 노이즈, 마우스 이름표
+
   const PHOTOS = Object.freeze((window.PHOTOS || [])
     .filter((p) => p && p.src && p.thumb && p.w > 0 && p.h > 0)
     .map((p) => Object.freeze({ ...p })));
@@ -32,7 +34,6 @@
 
   const root = document.documentElement;
   const reduceQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
   const byId = (id) => document.getElementById(id);
   const el = Object.freeze({
     slider: byId('viewSlider'),
@@ -40,7 +41,7 @@
     grid: byId('grid'),
     list: byId('list'),
     preview: document.querySelector('.preview'),
-    previewImgs: Array.from(document.querySelectorAll('.preview img')),
+    previews: Array.from(document.querySelectorAll('.preview .print')),
     viewButtons: Array.from(document.querySelectorAll('.views button')),
     viewTri: document.querySelector('.views .tri'),
     sections: Array.from(document.querySelectorAll('.view')),
@@ -49,10 +50,10 @@
     nowTitle: byId('nowTitle'),
     nowMeta: byId('nowMeta'),
     live: byId('live'),
+    color: byId('colorToggle'),
     motion: byId('motionToggle'),
     ticks: byId('ticks'),
     majors: byId('majors'),
-    cursor: byId('cursor'),
     intro: byId('intro'),
     introCount: byId('introCount'),
     taglines: Array.from(document.querySelectorAll('[data-tagline]')),
@@ -79,10 +80,6 @@
   let wheelTimer = 0;
   let previewIndex = -1;
   let motionOn = !reduceQuery.matches;
-  let cursorLabel = '';
-  let cursorRaf = 0;
-  let cursorX = 0;
-  let cursorY = 0;
   let resizeRaf = 0;
 
   const pad = (n) => String(n).padStart(2, '0');
@@ -127,7 +124,7 @@
       figure.setAttribute('aria-roledescription', 'slide');
       figure.setAttribute('aria-label', p.end ? `${KO_CATEGORY[p.end]} 끝` : `${ordinal(i)} / ${shots}`);
       if (p.end) {
-        figure.append(moreLink(p, 'end-link hit'));
+        figure.append(moreLink(p, 'end-link hit'), cell('end-read label', 'f/4'), cell('end-lens', ''));
         if (p.next) figure.append(nextButton(p.next));
         return figure;
       }
@@ -135,9 +132,13 @@
       const image = makeImage(p, { eager: isStart, alt: altText(p) });
       if (isStart) image.fetchPriority = 'high';
       figure.append(image);
-      return figure;
+      return IRIS.mark(figure, p.exposure);
     });
     el.strip.replaceChildren(...slides);
+    el.strip.querySelectorAll('.end-lens').forEach((stage) => {
+      stage.setAttribute('aria-hidden', 'true');
+      window.mountLens(stage, (value) => { stage.previousElementSibling.textContent = value; });
+    });
     centerIndex = -1;
   }
 
@@ -179,7 +180,7 @@
       }
       const button = pickButton(i, altText(p));
       button.append(makeImage(p, { eager: false, alt: '' }));
-      item.append(button);
+      item.append(IRIS.mark(button, p.exposure));
       return item;
     }));
     el.grid.querySelectorAll('button[data-i]').forEach((b) => fillSource(b.firstChild, photos[Number(b.dataset.i)], false));
@@ -410,6 +411,7 @@
     el.ticks.style.transform = `translate3d(${-geo.vw / 2 - fractional(x) * geo.tick}px, 0, 0)`;
     const near = nearest(x);
     if (near !== centerIndex) setCenter(near);
+    IRIS.track();
   }
 
   function markCurrent(container, i) {
@@ -455,7 +457,7 @@
     const p = photos[i];
     if (!p) return;
     el.nowTitle.textContent = p.end ? `${p.end} — ${KO_CATEGORY[p.end]}` : p.date;
-    el.nowMeta.textContent = p.end ? endNote(p) : metaLine(p);
+    el.nowMeta.replaceChildren(...(p.time && p.exposure ? [cell('now-time', `${p.time} · `), p.exposure] : [p.end ? endNote(p) : metaLine(p)])); // 시각은 좁은 화면에서 숨깁니다
     el.count.textContent = `${pad(ordinal(i))}/${pad(shots)}`;
   }
 
@@ -464,17 +466,21 @@
     // 좁은 화면에서는 CSS가 미리보기를 숨기므로 큰 사진을 받지 않습니다.
     if (!p || p.end || i === previewIndex || el.preview.offsetParent === null) return;
     previewIndex = i;
-    const [a, b] = el.previewImgs;
+    const [a, b] = el.previews;
     const shown = a.classList.contains('is-shown') ? a : b;
     const next = shown === a ? b : a;
+    const image = next.firstElementChild;
     const reveal = () => {
       if (previewIndex !== i) return;
       next.classList.add('is-shown');
       shown.classList.remove('is-shown');
+      IRIS.track();
     };
-    next.onload = reveal;
-    next.src = p.src;
-    if (next.complete && next.naturalWidth) reveal();
+    image.onload = reveal;
+    image.src = p.src;
+    next.style.setProperty('--ratio', p.w / p.h);
+    IRIS.mark(next, p.exposure);
+    if (image.complete && image.naturalWidth) reveal();
   }
 
   /* ---------- 움직이기: 끄는 동안은 손을 그대로 따르고, 놓으면 스프링이 자리를 잡습니다 ---------- */
@@ -602,8 +608,10 @@
     drag = null;
     root.classList.remove('is-dragging');
     const tapped = moved < CLICK_SLOP && e.type === 'pointerup' ? tappedSlide(e) : -1;
+    const centred = tapped >= 0 && tapped === startIndex && tapped === index && !photos[tapped].end;
     if (tapped >= 0) moveTo(tapped, SPRING_STEP, 0);
-    else release(from, startIndex, moved < CLICK_SLOP ? 0 : releaseVelocity(samples, e.timeStamp));
+    if (centred) toggleColor(); // 가운데 사진을 누르면 조리개가 활짝 열립니다
+    else if (tapped < 0) release(from, startIndex, moved < CLICK_SLOP ? 0 : releaseVelocity(samples, e.timeStamp));
   }
 
   function endWheel() {
@@ -651,7 +659,7 @@
     if (current) current.scrollIntoView({ block: 'nearest' });
     showInfo(index);
     placeTriangles();
-    setCursor('');
+    IRIS.track();
     writeAddress();
   }
 
@@ -697,7 +705,17 @@
   function setMotion(on) {
     motionOn = on;
     root.dataset.motion = on ? 'on' : 'off';
+    HL.setReducedMotion(!on); // 장르 끝 칸의 선 그림도 같이 멈춥니다
     el.motion.textContent = `Motion:[${on ? 'On' : 'Off'}]`;
+  }
+
+  // 흑백이 기본이고, 켜면 가운데 사진과 격자·목록이 원래 색으로 보입니다.
+  function toggleColor() {
+    const on = el.color.getAttribute('aria-pressed') !== 'true'; // data-color는 다 열린 뒤에 바뀌므로, 여는 중에 다시 눌러도 맞는 단추 값을 봅니다
+    el.color.textContent = `Color:[${on ? 'On' : 'Off'}]`;
+    el.color.setAttribute('aria-pressed', String(on));
+    const centre = slides[index];
+    IRIS.toggle(view === 'slider' && centre && !photos[index].end ? centre : null, on);
   }
 
   function openFrom(container) {
@@ -720,30 +738,6 @@
     if (restoreOnLeave) container.addEventListener('pointerleave', () => showInfo(centerIndex));
   }
 
-  /* ---------- 커서 이름표 ---------- */
-
-  function setCursor(label) {
-    if (label === cursorLabel) return;
-    cursorLabel = label;
-    if (label) el.cursor.textContent = label;
-    el.cursor.classList.toggle('is-on', Boolean(label));
-  }
-
-  function drawCursor() {
-    cursorRaf = 0;
-    el.cursor.style.transform = `translate3d(${cursorX + 16}px, ${cursorY + 16}px, 0)`;
-  }
-
-  function onCursorMove(e) {
-    if (e.pointerType !== 'mouse' || !finePointer.matches) return;
-    cursorX = e.clientX;
-    cursorY = e.clientY;
-    const onStrip = view === 'slider' && el.slider.contains(e.target) && !e.target.closest('a, button');
-    const onTile = view === 'grid' && Boolean(e.target.closest('.grid button'));
-    setCursor(onStrip ? 'Drag' : onTile ? 'View' : '');
-    if (!cursorRaf) cursorRaf = requestAnimationFrame(drawCursor);
-  }
-
   /* ---------- 들어가는 화면 ---------- */
 
   function runIntro() {
@@ -754,7 +748,7 @@
       if (finished) return;
       finished = true;
       el.introCount.textContent = '100';
-      setTimeout(() => el.intro.classList.add('is-done'), motionOn ? INTRO_HOLD : 0);
+      setTimeout(() => IRIS.reveal(el.intro), motionOn ? INTRO_HOLD : 0);
     };
     const progress = () => watched.filter((image) => image.complete).length / Math.max(1, watched.length);
     const count = () => {
@@ -804,14 +798,13 @@
       const item = e.target.closest('[data-i]');
       if (item && Number(item.dataset.i) !== index) moveTo(Number(item.dataset.i), SPRING_STEP, 0);
     });
+    el.color.addEventListener('click', toggleColor);
     el.motion.addEventListener('click', () => setMotion(!motionOn));
     reduceQuery.addEventListener('change', (e) => setMotion(!e.matches));
     openFrom(el.grid);
     openFrom(el.list);
     bindHoverInfo(el.grid, showInfo, true);
     bindHoverInfo(el.list, (i) => { showInfo(i); showPreview(i); }, false);
-    document.addEventListener('pointermove', onCursorMove);
-    root.addEventListener('mouseleave', () => setCursor(''));
     window.addEventListener('resize', onResize);
     if (document.fonts) document.fonts.ready.then(placeTriangles);
   }
