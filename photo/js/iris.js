@@ -55,6 +55,7 @@
   let y = 0;
   let r = 0;            // 연 반지름
   let speed = 0;
+  let tag = [0, 0];     // 이름표의 폭과 높이
   let flooding = null;  // 활짝 열거나 닫는 중이면 { from, to, start, done }
   let revealing = false; // 들어가는 화면이 열리는 중
   let raf = 0;
@@ -144,6 +145,7 @@
     if (!word && !value) return; // 흐려지는 동안 글자가 먼저 비지 않게
     act.textContent = word;
     fnum.textContent = value;
+    tag = [label.offsetWidth, label.offsetHeight];
   }
 
   /* ---------- 움직이기 ---------- */
@@ -191,15 +193,21 @@
       lamp.style.background = `radial-gradient(circle at ${x.toFixed(1)}px ${y.toFixed(1)}px, var(--lamp))`;
     }
     moving = (flooding ? flood(now) : step(dt)) || moving;
+    let [right, bottom] = [root.clientWidth, root.clientHeight]; // 이름표가 넘지 않을 끝
     if (print) {
       const box = print.getBoundingClientRect();
+      if (print === under) [right, bottom] = [Math.min(right, box.right), Math.min(bottom, box.bottom)];
       color.style.clipPath = `path("${r > 0.5 ? hole(x - box.left, y - box.top, r) : 'M0 0'}")`;
+      svg.style.clipPath = `inset(${box.top}px ${root.clientWidth - box.right}px ${root.clientHeight - box.bottom}px ${box.left}px)`; // 고리가 사진 밖의 글자를 가리지 않게
       if (r <= 0.5 && !moving) attach(null);
     }
     drawLines(r);
-    // 이름표는 열린 안쪽을 가리지 않게 고리의 오른쪽 아래에 붙습니다.
+    // 이름표는 열린 안쪽을 가리지 않게 고리의 오른쪽 아래에 붙고, 사진 밖의 글자를 가리지 않게 사진 안에 남습니다.
     const off = r > 1 ? rimOf(r) * Math.SQRT1_2 + 6 : 16;
-    if (pointer && !flooding) label.style.transform = `translate3d(${(r > 1 ? x : pointer.x) + off}px, ${(r > 1 ? y : pointer.y) + off}px, 0)`;
+    if (pointer && !flooding) {
+      const [left, top] = r > 1 ? [x, y] : [pointer.x, pointer.y];
+      label.style.transform = `translate3d(${Math.min(left + off, right - tag[0] - 8)}px, ${Math.min(top + off, bottom - tag[1] - 8)}px, 0)`;
+    }
     raf = moving ? requestAnimationFrame(frame) : 0;
   }
 
