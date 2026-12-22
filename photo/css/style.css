@@ -1,5 +1,5 @@
 /* EUNHOO KIM — 사진 보기. 색, 글자, 간격, 눈금 간격은 여기 한 곳에서 정하고 app.js가 읽어 씁니다.
-   흑백 인화가 바탕이고, 색은 가운데 사진이나 Color를 눌러 켠 화면에만 있습니다. 지금 것은 가장 밝은 흰색(--ink)이 가리킵니다. */
+   사진은 원래 색으로 두고, 색을 끄면(js/color.js) 모두 흑백 인화가 됩니다. 지금 것은 가장 밝은 흰색(--ink)이 가리킵니다. */
 :root {
   --bg: #0a0a0a;
   --tile: #131313;
@@ -9,7 +9,7 @@
   --mute: #8a8a8a;
   --soft: #b5b5b5;
   --ink: #f2f2f2;
-  --print: grayscale(1) contrast(1.08);            /* 흑백 인화 */
+  --print: grayscale(1) contrast(1.08);            /* 흑백 인화: 색을 껐을 때와 옆 사진 */
   --print-far: var(--print) brightness(0.75);      /* 가운데가 아닌 옆 사진: 다 보이되 가운데보다는 한 단 어둡게 */
   --top: 116px;          /* 위 막대 두 줄(이름·보기·페이지, 그 아래 장르)과 장르 세모가 들어가는 높이 */
   --bottom: 76px;
@@ -85,9 +85,10 @@ img { display: block; }
 .hit::before { content: ''; position: absolute; inset: -14px -10px; }
 .hit:active { transform: scale(0.97); }
 
-/* 인화 한 장: 흑백 사진 */
+/* 사진 한 장: 원래 색이고, 색을 끄면 흑백. About의 사진은 원래 흑백입니다 */
 .print, .about-photo { position: relative; display: block; overflow: hidden; background: var(--tile); }
-.print > img, .about-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--print); transition: filter 420ms ease; }
+.print > img, .about-photo > img { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter 420ms ease; }
+.about-photo > img, [data-color='off'] .print > img { filter: var(--print); }
 
 /* 노이즈 한 무리: 평소에는 없고, js/iris.js가 가끔 아무 데나 약하게 띄웠다 지웁니다. */
 .grain { position: fixed; z-index: 2; opacity: 0; background: url(grain.png) 0 0 / 192px; mask-image: radial-gradient(closest-side, #000, transparent); pointer-events: none; }
@@ -198,9 +199,7 @@ html[data-view='list'] .view-list {
 }
 .slide { position: relative; flex: none; overflow: hidden; background-color: var(--tile); }
 .slide > img { pointer-events: none; -webkit-user-drag: none; }
-.slide.print > img { filter: var(--print-far); }
-.slide.print.is-center > img { filter: var(--print); }
-[data-color='on'] .slide.print.is-center > img { filter: none; }
+.slide.print:not(.is-center) > img { filter: var(--print-far); }
 
 /* 장르 끝 칸: 네 귀 모서리 안에 그 장르 전체 보기 링크와 다음 장르 단추를 둡니다.
    가운데에 오면 옆 사진과 같은 시간(420ms)에 밝아지고, 다음 장르 이름이 오른쪽에서 들어옵니다. */
@@ -245,7 +244,6 @@ html[data-view='list'] .view-list {
 .grid button { width: 100%; aspect-ratio: 3 / 2; scroll-margin-top: 3px; }
 .grid .is-current { outline: 1px solid var(--ink); outline-offset: 1px; } /* 칸 안쪽에 그리면 흑백으로 바꾼 사진이 테두리를 덮습니다 */
 .grid button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
-[data-color='on'] .view:not(.view-slider) .print > img { filter: none; }
 .grid-more { display: grid; place-content: center; justify-items: center; gap: 6px; aspect-ratio: 3 / 2; color: var(--soft); }
 .grid-more:focus-visible { outline-offset: -1px; }
 
