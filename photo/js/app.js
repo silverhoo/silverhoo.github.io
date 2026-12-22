@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const { IRIS } = window; // js/iris.js: 조리개, 노이즈, 마우스 이름표
+  const { IRIS } = window; // js/iris.js: 들어가는 화면을 여는 움직임과 노이즈
 
   const PHOTOS = Object.freeze((window.PHOTOS || [])
     .filter((p) => p && p.src && p.thumb && p.w > 0 && p.h > 0)
@@ -118,13 +118,13 @@
   function buildSlides() {
     slides = photos.map((p, i) => {
       const figure = document.createElement(p.end ? 'div' : 'figure');
-      figure.className = p.end ? 'slide end bracket' : 'slide';
+      figure.className = p.end ? 'slide end bracket' : 'slide print';
       figure.dataset.i = String(i);
       figure.setAttribute('role', 'group');
       figure.setAttribute('aria-roledescription', 'slide');
       figure.setAttribute('aria-label', p.end ? `${KO_CATEGORY[p.end]} 끝` : `${ordinal(i)} / ${shots}`);
       if (p.end) {
-        figure.append(moreLink(p, 'end-link hit'), cell('end-read label', 'f/4'), cell('end-lens', ''));
+        figure.append(moreLink(p, 'end-link hit'), cameraDrawing());
         if (p.next) figure.append(nextButton(p.next));
         return figure;
       }
@@ -132,14 +132,19 @@
       const image = makeImage(p, { eager: isStart, alt: altText(p) });
       if (isStart) image.fetchPriority = 'high';
       figure.append(image);
-      return IRIS.mark(figure, p.exposure);
+      return figure;
     });
     el.strip.replaceChildren(...slides);
-    el.strip.querySelectorAll('.end-lens').forEach((stage) => {
-      stage.setAttribute('aria-hidden', 'true');
-      window.mountLens(stage, (value) => { stage.previousElementSibling.textContent = value; });
-    });
     centerIndex = -1;
+  }
+
+  function cameraDrawing() {
+    const image = new Image(400, 320);
+    image.className = 'end-lens';
+    image.alt = '';
+    image.draggable = false;
+    image.src = 'img/camera.svg';
+    return image;
   }
 
   // 장르 끝 칸: 그 장르의 사진 전부를 보는 링크입니다. 가로 줄, 격자, 목록에서 같이 씁니다.
@@ -179,8 +184,9 @@
         return item;
       }
       const button = pickButton(i, altText(p));
+      button.className = 'print';
       button.append(makeImage(p, { eager: false, alt: '' }));
-      item.append(IRIS.mark(button, p.exposure));
+      item.append(button);
       return item;
     }));
     el.grid.querySelectorAll('button[data-i]').forEach((b) => fillSource(b.firstChild, photos[Number(b.dataset.i)], false));
@@ -411,7 +417,6 @@
     el.ticks.style.transform = `translate3d(${-geo.vw / 2 - fractional(x) * geo.tick}px, 0, 0)`;
     const near = nearest(x);
     if (near !== centerIndex) setCenter(near);
-    IRIS.track();
   }
 
   function markCurrent(container, i) {
@@ -474,12 +479,10 @@
       if (previewIndex !== i) return;
       next.classList.add('is-shown');
       shown.classList.remove('is-shown');
-      IRIS.track();
     };
     image.onload = reveal;
     image.src = p.src;
     next.style.setProperty('--ratio', p.w / p.h);
-    IRIS.mark(next, p.exposure);
     if (image.complete && image.naturalWidth) reveal();
   }
 
@@ -610,7 +613,7 @@
     const tapped = moved < CLICK_SLOP && e.type === 'pointerup' ? tappedSlide(e) : -1;
     const centred = tapped >= 0 && tapped === startIndex && tapped === index && !photos[tapped].end;
     if (tapped >= 0) moveTo(tapped, SPRING_STEP, 0);
-    if (centred) toggleColor(); // 가운데 사진을 누르면 조리개가 활짝 열립니다
+    if (centred) toggleColor(); // 가운데 사진을 누르면 색이 켜지고, 다시 누르면 꺼집니다
     else if (tapped < 0) release(from, startIndex, moved < CLICK_SLOP ? 0 : releaseVelocity(samples, e.timeStamp));
   }
 
@@ -659,7 +662,6 @@
     if (current) current.scrollIntoView({ block: 'nearest' });
     showInfo(index);
     placeTriangles();
-    IRIS.track();
     writeAddress();
   }
 
@@ -705,17 +707,15 @@
   function setMotion(on) {
     motionOn = on;
     root.dataset.motion = on ? 'on' : 'off';
-    HL.setReducedMotion(!on); // 장르 끝 칸의 선 그림도 같이 멈춥니다
     el.motion.textContent = `Motion:[${on ? 'On' : 'Off'}]`;
   }
 
   // 흑백이 기본이고, 켜면 가운데 사진과 격자·목록이 원래 색으로 보입니다.
   function toggleColor() {
-    const on = el.color.getAttribute('aria-pressed') !== 'true'; // data-color는 다 열린 뒤에 바뀌므로, 여는 중에 다시 눌러도 맞는 단추 값을 봅니다
+    const on = root.dataset.color !== 'on';
+    root.dataset.color = on ? 'on' : 'off';
     el.color.textContent = `Color:[${on ? 'On' : 'Off'}]`;
     el.color.setAttribute('aria-pressed', String(on));
-    const centre = slides[index];
-    IRIS.toggle(view === 'slider' && centre && !photos[index].end ? centre : null, on);
   }
 
   function openFrom(container) {

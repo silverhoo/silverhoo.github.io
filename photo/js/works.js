@@ -42,8 +42,9 @@
       caption.append(small);
     }
     const print = document.createElement('span');
+    print.className = 'print';
     print.append(image);
-    link.append(window.IRIS.mark(print, p.exposure), caption);
+    link.append(print, caption);
     return link;
   }
 
