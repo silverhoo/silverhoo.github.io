@@ -14,7 +14,7 @@
   --top: 116px;          /* 위 막대 두 줄(이름·보기·페이지, 그 아래 장르)과 장르 세모가 들어가는 높이 */
   --bottom: 76px;
   --ruler: 28px;
-  --pad: clamp(16px, 2.9vw, 40px);
+  --pad: max(clamp(16px, 2.9vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right)); /* 가로로 눕힌 휴대폰에서 글자가 카메라 구멍 밑으로 들어가지 않게 */
   --gap: 4px;
   --tick: 56px;
   --slide-share: 0.78;
@@ -26,6 +26,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 html, body { height: 100%; margin: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* 휴대폰을 눕혔을 때 글자가 저절로 커지지 않게 */
 body {
   overflow: hidden;
   background: var(--bg);
@@ -140,6 +141,8 @@ img { display: block; }
 .views button[aria-pressed='true'], .cats button[aria-pressed='true'] { color: var(--ink); }
 
 .top-right { display: contents; }
+.menu { display: contents; color: inherit; } /* 넓은 화면에서는 상자 없이 페이지 링크만 위 막대에 놓입니다 */
+.menu-button, .menu .toggle { display: none; }
 .pages { grid-area: right; justify-self: end; display: flex; gap: 20px; }
 .cats { grid-area: cats; justify-self: end; position: relative; display: flex; gap: 20px; }
 .out { color: var(--soft); }
@@ -239,7 +242,7 @@ html[data-view='list'] .view-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 44vw), 1fr));
   gap: var(--gap);
-  padding: 3px var(--gap) var(--gap);
+  padding: 3px max(var(--gap), env(safe-area-inset-right)) var(--gap) max(var(--gap), env(safe-area-inset-left));
 }
 .grid button { width: 100%; aspect-ratio: 3 / 2; scroll-margin-top: 3px; }
 .grid .is-current { outline: 1px solid var(--ink); outline-offset: 1px; } /* 칸 안쪽에 그리면 흑백으로 바꾼 사진이 테두리를 덮습니다 */
@@ -263,6 +266,7 @@ html[data-view='list'] .view-list {
   transition: color 150ms ease;
 }
 .row .gear { grid-column: 4; }
+.row .thumb { display: none; }
 .row.is-current { color: var(--ink); }
 .row.is-current::before {
   content: '';
@@ -385,34 +389,101 @@ html[data-motion='off'] .end-name { transform: none; transition-delay: 0s; }
   .tagline { display: none; }
 }
 
-@media (max-width: 760px) {
-  :root { --top: 148px; --bottom: 84px; --ruler: 24px; --tick: 40px; --slide-share: 0.86; }
+/* 휴대폰: 세로로 든 화면(폭 760px 이하)과 가로로 눕힌 화면(높이 480px 이하)이 같이 쓰는 배치.
+   위는 두 줄(이름·보기·MENU, 그 아래 장르), 아래는 한 줄(번호, 날짜와 노출, Color)로 줄이고 페이지 링크와 Motion은 MENU 안에 둡니다. */
+@media (max-width: 760px), (max-height: 480px) {
+  :root { --top: 104px; --bottom: 72px; --ruler: 24px; --tick: 40px; --slide-share: 0.92; } /* 0.92: 가로 사진의 양 끝이 글자의 양 끝과 맞습니다 */
   .label { font-size: 12px; }
-  /* 세 줄: 이름과 보기 / 페이지 / 장르. 장르 넷(글자 폭 317px)은 360px 폭에서도 한 줄에 들도록 폭 전체에 고르게 놓고,
-     단추마다 폭이 44px를 넘으므로 누르는 영역은 위아래로만 넓힙니다. */
   .top {
     padding-top: 18px;
-    grid-template-columns: 1fr auto;
-    grid-template-rows: 18px 18px 18px;
-    grid-template-areas: 'left views' 'right right' 'cats cats';
+    grid-template-columns: auto auto auto;
+    grid-template-rows: 18px;
+    grid-auto-rows: 18px;
+    grid-template-areas: 'left views menu' 'cats cats cats';
+    justify-content: space-between;
+    column-gap: 8px;
   }
-  .pages { justify-self: start; }
+  .views { gap: clamp(12px, 4vw, 16px); } /* 옆 단추와 누르는 영역이 조금 겹쳐도 셋 다 44px이 남습니다 */
   .cats { justify-self: stretch; justify-content: space-between; gap: 8px; }
   .cats button { white-space: nowrap; }
-  .cats .hit::before { inset: -14px 0; }
+  .cat-count { display: none; } /* 넷이 모두 (6)이라 빼고 이름 사이를 띄웁니다 */
+
+  /* MENU: 위 막대 첫 줄은 남기고 그 아래를 덮습니다 */
+  .menu-button { grid-area: menu; display: block; min-width: 3.5em; color: var(--soft); text-align: right; } /* 3.5em: Menu가 Close로 바뀌어도 옆 글자가 움직이지 않는 폭 */
+  .menu-button span + span, .top:has(.menu:popover-open) .menu-button span { display: none; }
+  .top:has(.menu:popover-open) .menu-button span + span { display: inline; }
+  .menu:not(:popover-open) { display: none; }
+  .menu:popover-open {
+    position: fixed;
+    inset: 56px 0 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 24px var(--pad) 40px;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 32px;
+    background: var(--bg);
+    overscroll-behavior: contain;
+    animation: appear 200ms var(--ease-out);
+  }
+  .menu:popover-open .pages { margin-top: auto; flex-direction: column; align-items: flex-start; gap: 4px; font: 600 clamp(40px, 12vw, 56px)/1.2 var(--sans); letter-spacing: -0.035em; }
+  .menu:popover-open .pages .hit::before { inset: -2px -10px; }
+  .menu:popover-open .toggle { display: block; }
+  body:has(.menu:popover-open) :is(main, .view, .cats, .bottom) { visibility: hidden; } /* 메뉴에 가린 것은 탭 키와 화면 읽기 프로그램도 건너뜁니다 */
+  .pages .out[aria-current='page']::after { /* 지금 페이지: 낱말 앞 여백에 거는 세모 */
+    inset: calc(50% - 7px) auto auto -12px;
+    height: 0;
+    border: solid transparent;
+    border-width: 7px 0 7px 8px;
+    border-left-color: currentColor;
+    background: none;
+    transform: none;
+  }
+
+  /* 목록: 오른쪽 미리보기 대신 줄마다 작은 사진 */
   .view-list { grid-template-columns: 1fr; }
   .preview { display: none; }
-  .row { grid-template-columns: 2.2em 6.6em minmax(0, 1fr); column-gap: 12px; }
-  .row .time { display: none; }
-  .row .gear { grid-column: 3; }
+  .row { grid-template-columns: 72px auto auto minmax(0, 1fr); column-gap: 12px; padding-left: 0; }
+  .row .thumb { display: block; grid-row: 1 / span 3; align-self: center; aspect-ratio: 3 / 2; }
+  .row .exp, .row .gear { grid-column: 2 / -1; }
+  .row.is-current::before { display: none; }
+  .row.is-current .thumb { outline: 1px solid var(--ink); outline-offset: 1px; }
+  .end-row { padding-left: 84px; } /* 작은 사진 72px + 사이 12px */
+
+  /* 아래 막대: 번호와 Color를 날짜와 노출 두 줄의 가운데에 맞춥니다(세모와 그 아래 틈이 16px) */
   .bottom { column-gap: 8px; }
-  .toggles { flex-direction: column; align-items: flex-end; gap: 28px; } /* 위아래 14px씩 넓힌 누름 영역이 겹치지 않는 간격 */
+  .count, .toggles { margin-top: 16px; }
   .count { padding: 8px; }
+  .toggles .toggle-motion { display: none; }
   .now-time { display: none; }
   .now-meta { text-wrap: balance; }
 }
+@keyframes appear { from { opacity: 0; } }
 @media (max-width: 370px) {
-  .cats button { letter-spacing: 0.02em; } /* 360px 폭에서도 장르 이름 사이가 10px 넘게 벌어지도록 */
+  .now-meta { letter-spacing: 0.02em; } /* 가장 긴 노출(21.0MM · F/4.5 · 1/1250S)도 Color에 닿지 않게 */
+}
+@media (max-width: 340px) {
+  .mark { font-size: 15px; } /* 보기와 MENU가 한 묶음으로 보이지 않게 사이를 띄웁니다 */
+  .views { gap: 10px; }
+}
+
+/* 가로로 눕힌 휴대폰: 위아래를 한 줄씩만 두고 남는 높이를 모두 사진에 줍니다. */
+@media (max-height: 480px) and (min-width: 632px) { /* 632px: 이름, 보기, 장르, MENU가 한 줄에 들어가는 폭 */
+  :root { --top: 52px; --bottom: 44px; --ruler: 16px; }
+  .top { padding-top: 14px; grid-template-columns: repeat(4, auto); grid-template-areas: 'left views cats menu'; }
+  .views, .cats { gap: clamp(10px, 6.4vw - 31px, 16px); } /* 좁을수록 묶음 안을 좁혀, 이름·보기·장르·MENU 사이가 묶음 안보다 늘 두 배쯤 넓게 */
+  .menu:popover-open { inset: 44px 0 0; padding-bottom: 24px; gap: 20px; }
+  .menu:popover-open .pages { flex-direction: row; gap: 32px; font-size: clamp(30px, 4.9vw, 36px); }
+  .end-link { grid-area: 1 / 1; } /* 낮은 칸에서는 카메라를 글 사이 대신 글 오른쪽에 둡니다 */
+  .end-lens { grid-area: 1 / 1 / -1 / -1; place-self: center end; width: 45cqw; }
+  .end-next { grid-area: 3 / 1; }
+  .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .now { display: flex; gap: 12px; padding-top: 0; }
+  .now .tri { display: none; }
+  .count, .toggles { margin-top: 0; }
 }
 
 /* Works와 About: 위 막대만 같이 쓰고 페이지 전체가 아래로 넘어갑니다. */
@@ -462,13 +533,46 @@ body.page { height: auto; min-height: 100%; overflow: visible; }
 @media (max-width: 1024px) {
   .works-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (max-width: 760px), (max-height: 480px) {
+  .page { --top: 56px; }
+  .page .top { grid-template-columns: auto auto; grid-template-areas: 'left menu'; }
+  .page .tagline { display: block; } /* 페이지 링크를 접었으므로 어느 페이지인지 이름 옆에 한 줄로 적습니다 */
+  .page .tagline br { display: none; }
+  .work-cap { font-size: 13px; }
+}
 @media (max-width: 760px) {
-  .page { --top: 96px; }
-  .page .top { grid-template-rows: 18px 18px; grid-template-areas: 'left left' 'right right'; }
   .works { gap: 48px; }
   .works-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 8px; }
   .about { grid-template-columns: 1fr; }
   .cv { grid-row: auto; }
-  .about-photo { max-width: 220px; margin-top: 24px; } /* 휴대폰에서 사진이 경력 목록을 한 화면 넘게 밀어내지 않도록 */
-  .cv li { grid-template-columns: 1fr; row-gap: 2px; }
+  /* 이름과 사진을 나란히 놓아 경력이 첫 화면에서 시작하게 합니다 */
+  .about-me { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: end; gap: 16px; }
+  .about-name { font-size: clamp(34px, 11vw, 72px); }
+  .about-photo { max-width: none; margin-top: 0; }
+  .cv li { grid-template-columns: 5.6em minmax(0, 1fr); column-gap: 12px; }
+}
+@media (max-height: 480px) and (min-width: 632px) {
+  .page { --top: 48px; }
+  .works-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .about { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 32px; }
+  .about-me { display: block; }
+  .about-name { font-size: 32px; }
+  .about-photo { margin-top: 24px; }
+  .cv { grid-row: span 2; }
+}
+
+/* popover를 모르는 옛 브라우저(iOS 16까지): MENU 단추를 빼고 페이지 링크는 위 막대의 맨 아랫줄에, Motion은 Color 아래에 둡니다. */
+@supports not selector(:popover-open) {
+  @media (max-width: 760px), (max-height: 480px) {
+    :root { --top: 150px; }
+    .page { --top: 104px; }
+    .menu-button, .pages .out[aria-current='page']::after { display: none; }
+    .pages { grid-area: auto / 1 / auto / -1; justify-self: start; }
+    .toggles { flex-direction: column; align-items: flex-end; gap: 28px; margin-top: 0; }
+    .toggles .toggle-motion { display: block; }
+  }
+  @media (max-height: 480px) and (min-width: 632px) {
+    :root { --top: 98px; }
+    .toggles { flex-direction: row; gap: 24px; }
+  }
 }
