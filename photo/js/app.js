@@ -50,7 +50,7 @@
     nowTitle: byId('nowTitle'),
     nowMeta: byId('nowMeta'),
     live: byId('live'),
-    motion: byId('motionToggle'),
+    motions: Array.from(document.querySelectorAll('.toggle-motion')), // 아래 막대에 하나, 휴대폰의 메뉴에 하나
     ticks: byId('ticks'),
     majors: byId('majors'),
     intro: byId('intro'),
@@ -208,7 +208,11 @@
       }
       const button = pickButton(i, `${altText(p)}, ${metaLine(p)}`);
       button.className = 'row label';
+      const thumb = cell('thumb print', ''); // 오른쪽 미리보기가 없는 휴대폰에서만 보입니다
+      thumb.append(makeImage(p, { eager: false, alt: '' }));
+      fillSource(thumb.firstChild, p, false);
       button.append(
+        thumb,
         cell('num', `${pad(ordinal(i))}.`),
         cell('date', p.date),
         cell('time', p.time),
@@ -218,6 +222,7 @@
       item.append(button);
       return item;
     }));
+    markCurrent(el.list, centerIndex);
   }
 
   // 장르 전체 보기: 행사 묶음에서만 보이는 사진(home: false)을 빼고 그 장르의 사진을 최근 것부터 놓습니다.
@@ -260,7 +265,7 @@
       button.className = 'hit';
       button.dataset.cat = name;
       button.setAttribute('aria-pressed', 'false');
-      button.textContent = `${name}(${photos.filter((p) => p.category === name && !p.end).length})`;
+      button.append(name, cell('cat-count', `(${photos.filter((p) => p.category === name && !p.end).length})`));
       return button;
     });
     const tri = document.createElement('span');
@@ -654,7 +659,9 @@
     el.viewButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === next)));
     el.sections.forEach((s) => { s.inert = s.dataset.view !== next; });
     if (next === 'slider') layout();
+    // 격자와 목록은 처음 열 때 만듭니다: 숨은 사진이 첫 화면 사진보다 먼저 받아지지 않게 합니다
     if (next === 'grid' && !el.grid.firstChild) buildGrid();
+    if (next === 'list' && !el.list.firstChild) buildList();
     if (next === 'list') showPreview(index);
     const container = { grid: el.grid, list: el.list }[next];
     const current = container && container.querySelector(`[data-i="${index}"]`);
@@ -678,12 +685,8 @@
     previewIndex = -1;
     announced = -1;
     buildSlides();
-    buildList();
-    el.grid.replaceChildren(); // 격자는 처음 열 때 만듭니다: 숨은 격자 사진이 첫 화면 사진보다 먼저 받아지지 않게 합니다
     layout();
     slides.forEach((slide, i) => { if (!photos[i].end) fillSource(slide.firstChild, photos[i], true); });
-    if (view === 'grid') buildGrid();
-    if (view === 'list') showPreview(index);
     markGenre(index);
     placeTriangles();
     writeAddress();
@@ -706,7 +709,7 @@
   function setMotion(on) {
     motionOn = on;
     root.dataset.motion = on ? 'on' : 'off';
-    el.motion.textContent = `Motion:[${on ? 'On' : 'Off'}]`;
+    el.motions.forEach((button) => { button.textContent = `Motion:[${on ? 'On' : 'Off'}]`; });
   }
 
   function openFrom(container) {
@@ -789,7 +792,7 @@
       const item = e.target.closest('[data-i]');
       if (item && Number(item.dataset.i) !== index) moveTo(Number(item.dataset.i), SPRING_STEP, 0);
     });
-    el.motion.addEventListener('click', () => setMotion(!motionOn));
+    el.motions.forEach((button) => button.addEventListener('click', () => setMotion(!motionOn)));
     reduceQuery.addEventListener('change', (e) => setMotion(!e.matches));
     openFrom(el.grid);
     openFrom(el.list);

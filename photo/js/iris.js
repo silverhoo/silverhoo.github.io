@@ -1,4 +1,4 @@
-/* 들어가는 화면을 조리개 모양으로 여는 것과 노이즈. 네 페이지가 같이 씁니다.
+/* 들어가는 화면을 조리개 모양으로 여는 것과 노이즈, 휴대폰의 메뉴. 네 페이지가 같이 씁니다.
    노이즈는 늘 깔려 있지 않고, 성긴 점 한 무리가 가끔 아무 데나 약하게 떴다 사라집니다. */
 (function () {
   'use strict';
@@ -75,6 +75,12 @@
     grain.animate([1, 0.65, 0.35, 0].map((share) => ({ opacity: peak * share, backgroundPosition: `${between([0, w])}px ${between([0, h])}px`, easing: 'step-end' })), between(POP_MS));
   }
   setTimeout(pop, between(POP_GAP));
+
+  // 메뉴를 열고 닫는 일은 popover가 합니다. 메뉴의 링크로 나갔다가 뒤로 왔을 때, 보기를 바꿀 때, 접는 휴대폰을 펴서 넓은 화면이 됐을 때만 닫아 줍니다.
+  const closeMenu = () => document.getElementById('menu').hidePopover?.();
+  window.addEventListener('pageshow', (e) => { if (e.persisted) closeMenu(); });
+  document.querySelector('.views')?.addEventListener('click', closeMenu); // 메뉴 밖을 눌러도 저절로 닫지 않는 iOS 18.2까지의 사파리
+  matchMedia('(max-width: 760px), (max-height: 480px)').addEventListener('change', closeMenu); // style.css의 휴대폰 배치와 같은 조건
 
   window.IRIS = Object.freeze({ reveal });
 })();
