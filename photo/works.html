@@ -8,27 +8,30 @@
   <meta name="theme-color" content="#0a0a0a">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cstyle%3Epath%7Bfill:%23121212%7D@media(prefers-color-scheme:dark)%7Bpath%7Bfill:%23f2f2f2%7D%7D%3C/style%3E%3Cpath d='M3 2l11 6-11 6z'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body class="page">
   <header class="top">
     <div class="top-left">
       <a class="mark hit" href="./">EUNHOO KIM</a>
-      <p class="tagline label">WORKS,<br>BY GENRE.</p>
+      <p class="tagline label">WORKS, <br>BY GENRE.</p>
     </div>
     <div class="top-right">
-      <nav class="pages label" aria-label="페이지">
-        <a class="out hit" href="works.html" aria-current="page">Works</a>
-        <a class="out hit" href="events.html">Events</a>
-        <a class="out hit" href="about.html">About</a>
-        <a class="out hit" href="https://silverhoo.github.io/">Archive</a>
-      </nav>
+      <button class="menu-button hit label" type="button" popovertarget="menu"><span>Menu</span><span>Close</span></button>
+      <div class="menu" id="menu" popover>
+        <nav class="pages label" aria-label="페이지">
+          <a class="out hit" href="works.html" aria-current="page">Works</a>
+          <a class="out hit" href="events.html">Events</a>
+          <a class="out hit" href="about.html">About</a>
+          <a class="out hit" href="https://silverhoo.github.io/">Archive</a>
+        </nav>
+      </div>
     </div>
   </header>
   <main class="works" id="works"></main>
   <script src="js/photos.js"></script>
   <script src="js/events.js"></script>
-  <script src="js/iris.js?v=2"></script>
+  <script src="js/iris.js?v=3"></script>
   <script src="js/color.js"></script>
   <script src="js/works.js"></script>
 </body>
