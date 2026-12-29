@@ -17,6 +17,7 @@ ink = "#111111"    # 그 위의 글자색
 [picture]
 file = "anker.webp"
 near = "anker-near.webp"   # 홈의 낱장에 놓는, 더 당겨 자른 판
+bleed = true   # 사진처럼 모서리를 둥글리지 않고 오른쪽 끝까지 잇는다
 alt = "떼었다 붙이는 충전 모듈의 렌더링. 노란색, 빨간색, 하늘색 조각이 남색 판 위에 얹혀 있습니다."
 
 [flow]

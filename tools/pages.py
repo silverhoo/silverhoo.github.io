@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 
-from parts import GLYPH, WIRE, art, caption, deck_href, dots, esc, flow, lines, page, picture, rail, tone
+from parts import GLYPH, WIRE, art, caption, deck_href, dots, esc, flow, lines, page, picture, prose, rail, tone
 
 ROWS = (("상황", "situation"), ("막힌 곳", "stuck"), ("한 일", "did"))
 LOOK_BACK = (("잘한 점", "good"), ("부족한 점", "lacking"), ("보완할 것", "next"))
@@ -37,7 +37,7 @@ def home(site: dict) -> str:
 {index_leaf(site)}
 {photos}
 </div>"""
-    return page(site, title=site["name"], desc=site["statement"].replace("{line}", ""), path="/",
+    return page(site, title=site["name"], desc=said(site), path="/",
                 body=body, nav=rail(site, home=True), cls="home")
 
 
@@ -61,9 +61,14 @@ def intro(site: dict) -> str:
 </section>"""
 
 
+def said(site: dict) -> str:
+    """소개 문장을 선과 줄 바꿈 없이 글로만 쓴다."""
+    return site["statement"].replace("{line}", "").replace(" / ", " ")
+
+
 def statement(site: dict) -> str:
     """선과 그 앞뒤 낱말은 한 줄에 붙여 둔다."""
-    text = esc(site["statement"])
+    text = lines(site["statement"])
     text = re.sub(r"(\S+)\{line\}(\S+)", lambda m: f'<span class="keep">{m[1]}{GLYPH}{m[2]}</span>', text)
     return text.replace("{line}", GLYPH)
 
@@ -78,7 +83,7 @@ def leaf(w: dict, *, eager: bool = False, head: str = "") -> str:
     """작업 하나를 창 하나에 담은 낱장. 바탕은 그 작업의 색이다."""
     href, slug = f'/work/{w["slug"]}/', w["slug"]
     which = f'<span class="sr">{esc(w["title"])} </span>'  # 링크만 모아 읽을 때 어느 작업인지 들리게
-    links = f'<a href="{href}">{which}소개 보기</a>'
+    links = f'<a href="{href}">{which}작업 보기</a>'
     if w.get("deck_item"):
         links += f'<a href="{esc(deck_href(w["deck"], w["deck_item"], "/"))}">{which}회고 읽기</a>'
     facts = dl([("맡은 일", esc(w.get("role"))), ("어디서", esc(w["kind"])),
@@ -108,7 +113,8 @@ def index_leaf(site: dict) -> str:
 
 def photo_leaf(g: dict) -> str:
     """왼쪽에서 고른 사진이 오른쪽에 크게 보인다. 사진을 누르면 사진 사이트의 그 사진으로 간다."""
-    href, first = f'/photo/?genre={g["slug"]}', g["photos"][0]
+    href = f'/photo/?genre={g["slug"]}'
+    first = next((p for p in g["photos"] if 1.3 < p["w"] / p["h"] < 1.7), g["photos"][0])  # 큰 자리를 채우는 가로 사진부터 보인다
     strip = "".join(
         f'<a href="{href}&amp;photo={p["n"]}"{" class=on" if p is first else ""} data-big="/photo/{p["src"]}">'
         f'<img src="/photo/{p["thumb"]}" width="{p["w"]}" height="{p["h"]}" loading="lazy" '
@@ -142,7 +148,7 @@ def work(site: dict, w: dict) -> str:
 
 def case_cover(w: dict) -> str:
     """홈의 낱장과 같은 색, 같은 그림에서 이어지는 첫 화면."""
-    bits = "".join(f"<span>{esc(x)}</span>" for x in (w["kind"], w.get("period"), w.get("result")) if x)
+    bits = " ".join(f"<span>{esc(x)}</span>" for x in (w["kind"], w.get("period"), w.get("result")) if x)
     if w.get("picture"):
         big, note = caption(w["picture"]["alt"], "large", w["picture"]["file"])
         pic = (f'<button class="art" type="button" popovertarget="large" tabindex="-1" aria-hidden="true" style="--vt:pic-{w["slug"]}">'
@@ -151,17 +157,16 @@ def case_cover(w: dict) -> str:
         big, note = "", esc(w["board"]["note"])
         pic = f'<div class="art" style="--vt:pic-{w["slug"]}">{art(w)}</div>'
     return f"""<header class="front">
-<p class="tab">{bits}</p>
-<h1><span class="n">{w['n']}</span>{esc(w['title'])}</h1><p class="line">{esc(w['line'])}</p>
+<h1><span class="n">{w['n']}</span>{esc(w['title'])}</h1>
+<div class="gist"><p class="line">{esc(w['line'])}</p><p class="bits">{bits}</p></div>
 {pic}
 </header>
 <p class="note">{note}</p>{big}"""
 
 
 def brief(w: dict) -> str:
-    facts = dl([("맡은 일", esc(w.get("role"))), ("기간과 팀", esc(", ".join(filter(None, [w.get("period"), w.get("team")])))),
-                ("어디서", esc(w["kind"])), ("방법", esc(w.get("methods"))), ("결과", esc(w.get("result")))])
-    return f'<section class="brief" aria-label="작업 소개">{facts}<p>{esc(w["intro"])}</p></section>'
+    facts = dl([("맡은 일", esc(w.get("role"))), ("협업", esc(w.get("team"))), ("방법", esc(w.get("methods")))])
+    return f'<section class="brief" aria-label="작업 소개">{facts}<p>{prose(w["intro"])}</p></section>'
 
 
 def turn(w: dict) -> str:
@@ -173,18 +178,18 @@ def turn(w: dict) -> str:
 <button type="button" data-set="new" aria-pressed="true"><span>다시 짠 구조</span><b>{lines(w['two']['rebuilt'])}</b></button>
 </div>
 {flow(w, row=True, state="cut")}
-<div class="shift"><p class="lab">바꾼 기준</p><p class="ab"><span>{esc(a)}</span><i aria-hidden="true">→</i><span class="sr">에서 </span><b>{esc(b)}</b></p><p class="why">{esc(w['shift_note'])}</p></div>
+<div class="shift"><p class="lab">바꾼 기준</p><p class="ab"><span>{esc(a)}</span><i aria-hidden="true">→</i><span class="sr">에서 </span><b>{esc(b)}</b></p><p class="why">{prose(w['shift_note'])}</p></div>
 </section>"""
 
 
 def point(w: dict, i: int, p: dict) -> str:
-    rows = dl([(label, esc(p[key])) for label, key in ROWS])
+    rows = dl([(label, prose(p[key])) for label, key in ROWS])
     shots = "".join(shot(f"p{i}-{k}", s) for k, s in enumerate(p.get("shot", []), 1))
     return f"""<section class="point" id="p{i}" data-k="p{i}" aria-labelledby="t-p{i}">
 <p class="mark"><span class="n">{w['n']}.{i}</span><span>{esc(p['stage'])}</span></p>
 <h2 id="t-p{i}">{esc(p['title'])}</h2>
 {rows}
-<dl class="learned"><div><dt>알게 된 것</dt><dd>{esc(p['learned'])}</dd></div></dl>
+<dl class="learned"><div><dt>알게 된 것</dt><dd>{prose(p['learned'])}</dd></div></dl>
 {dots(p["dots"]) if p.get("dots") else ""}{shots}
 </section>"""
 
@@ -204,7 +209,7 @@ def look_back(w: dict) -> str:
     back = w.get("look_back")
     if not back:
         return ""
-    cols = dl([(label, esc(back.get(key))) for label, key in LOOK_BACK])
+    cols = dl([(label, prose(back.get(key))) for label, key in LOOK_BACK])
     deck = ""
     if w.get("deck_item"):
         href = esc(deck_href(w["deck"], w["deck_item"], f"/work/{w['slug']}/"))

@@ -9,7 +9,7 @@
 .pick { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 24px var(--gap); align-items: end; margin-bottom: 40px; }
 .pick h1 { font-size: clamp(40px, 4.4vw, 72px); line-height: 1.2; letter-spacing: -.04em; }
 .pick p { color: var(--sub); }
-.pick fieldset { grid-column: 1 / -1; grid-row: 2; border: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 24px; }
+.pick fieldset { grid-column: 1 / -1; grid-row: 2; border: 0; padding: 0; display: grid; grid-template-columns: repeat(4, max-content); gap: 4px 40px; }
 .pick label { display: flex; align-items: center; min-height: 40px; font-size: 15px; cursor: pointer; }
 .pick input { position: absolute; opacity: 0; width: 28px; height: 28px; margin: 0; cursor: pointer; }
 .pick label .n { flex: none; display: grid; place-items: center; width: 28px; height: 28px; margin-right: 8px; border: 1.25px solid transparent; border-radius: 50%; font-size: 13px; transition: border-color .16s, background-color .16s; }
@@ -41,7 +41,8 @@ html:not(.js) :is(.pick p, .pick fieldset, [data-print]) { display: none; }
 .say dl { grid-template-columns: 1fr 1fr; }
 .sheet .art { padding-top: 1em; }
 .sheet .art img { border-radius: .8em .8em 0 0; }
-.sheet .art img.cut { border-radius: 0; }
+.sheet .art img:is(.cut, .bleed) { border-radius: 0; }
+.sheet .art:has(> .bleed) { margin-right: -4em; }  /* .tile 의 오른쪽 여백만큼 */
 .way { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2.4em; align-items: center; padding: 0 4em; }
 .way dd { font-size: 1.6em; letter-spacing: -.02em; }
 .sheet .flow { --node: 1.7em; --w: 1px; grid-column: 1 / span 3; font-size: 1.12em; line-height: 1.5; }
@@ -82,6 +83,9 @@ html:not(.js) :is(.pick p, .pick fieldset, [data-print]) { display: none; }
 .cv .jobs a { text-decoration: none; font-size: 15px; font-weight: 600; }
 .cv .when a .n { display: none; }
 
+@media screen and (max-width: 960px) {
+  .pick fieldset { grid-template-columns: repeat(2, max-content); }
+}
 @media screen and (max-width: 760px), screen and (max-height: 480px) {
   .print main { padding-top: 88px; }
   .pick { grid-template-columns: minmax(0, 1fr); }
@@ -98,7 +102,7 @@ html:not(.js) :is(.pick p, .pick fieldset, [data-print]) { display: none; }
   .sheet .tab h2 { font-size: 22px; }
   .say { padding: 16px 0 28px; row-gap: 28px; }
   .say .turned { font-size: 26px; }
-  .sheet .art { padding: 0; }
+  .sheet .art, .sheet .art:has(> .bleed) { padding: 0; margin: 0; }
   .sheet .art img { border-radius: 8px 8px 0 0; }
   .sheet .art img.cut { aspect-ratio: 3 / 2; }
   .way { grid-template-columns: minmax(0, 1fr); row-gap: 28px; padding: 32px 20px 0; }

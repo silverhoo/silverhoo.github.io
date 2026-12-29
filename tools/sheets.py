@@ -1,8 +1,8 @@
 """보내는 쪽 — 포트폴리오와 CV. 화면에서 보고 그대로 PDF 로 저장한다."""
 from __future__ import annotations
 
-from pages import award_list, dl, statement, turned
-from parts import GLYPH, art, esc, flow, page, tone
+from pages import award_list, dl, said, statement, turned
+from parts import GLYPH, art, esc, flow, page, prose, tone
 
 
 def portfolio(site: dict) -> str:
@@ -35,7 +35,7 @@ def cover(site: dict) -> str:
 
 def sheet(site: dict, w: dict) -> str:
     """작업 한 장. 위는 홈의 낱장과 같은 색과 그림이고, 아래는 다시 짠 구조와 단계마다 알게 된 것이다."""
-    points = "".join(f'<li><span>{esc(p["stage"])}</span><b>{esc(p["title"])}</b><p>{esc(p["learned"])}</p></li>'
+    points = "".join(f'<li><span>{esc(p["stage"])}</span><b>{esc(p["title"])}</b><p>{prose(p["learned"])}</p></li>'
                      for p in w["point"])
     a, b = w["shift"]
     facts = dl([("맡은 일", esc(w.get("role"))), ("어디서", esc(w["kind"])), ("기간", esc(w.get("period"))),
@@ -66,7 +66,7 @@ def cv(site: dict) -> str:
     host = site["url"].removeprefix("https://")
     body = f"""<article class="cv">
 <header><h1>{esc(site['name'])}<small lang="en">{esc(site['name_en'])}</small></h1>
-<p>{esc(site['statement']).replace('{line}', '')}</p>
+<p>{esc(said(site))}</p>
 <p class="who"><a href="mailto:{esc(site['email'])}">{esc(site['email'])}</a><a href="{site['url']}">{esc(host)}</a>
 <button type="button" data-print>PDF로 저장</button></p></header>
 <section><h2>소속</h2><ul class="when"><li><time></time><span>{esc(facts['소속']['value'])}</span></li></ul></section>

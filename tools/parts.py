@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import html
+import re
 from pathlib import Path
 from urllib.parse import quote
 
@@ -23,6 +24,11 @@ WIRE = '<i class="wire" aria-hidden="true"><i></i><i></i><i></i></i>'
 
 def esc(s) -> str:
     return html.escape(str(s if s is not None else ""), quote=True)
+
+
+def prose(s) -> str:
+    """이어 읽는 글. 괄호, 따옴표 뒤의 조사와 숫자 범위(3–6)가 다음 줄 머리로 떨어지지 않게 붙인다."""
+    return re.sub(r"(?<=[가-힣])(?=\()|(?<=[)’])(?=[가-힣])|(?<=\d–)(?=\d)", "\u2060", esc(s))
 
 
 def lines(s: str) -> str:
@@ -101,7 +107,8 @@ def art(work: dict, *, near: bool = False, eager: bool = False, alt: str = "") -
     if not pic:
         return board(work["board"])
     src, w, h = picture(pic.get("near", pic["file"]) if near else pic["file"])
-    cut = ' class="cut"' if pic.get("cut") else ""
+    kind = " ".join(k for k in ("cut", "bleed", "dense") if pic.get(k))
+    cut = f' class="{kind}"' if kind else ""
     load = "" if eager else ' loading="lazy"'
     # 그림보다 긴 자리에서는 양옆을 자르지 않고 아래를 그림의 바탕색으로 잇는다
     fill = f' style="background:{pic["fill"]};object-fit:contain"' if pic.get("fill") else ""
@@ -126,7 +133,8 @@ def caption(note: str, key: str = "", file: str = "") -> tuple[str, str]:
 def board(b: dict) -> str:
     """그림으로 보일 수 없는 작업에 놓는 구조 그림."""
     steps = "".join(f"<li><b>{esc(k)}</b><span>{esc(v)}</span></li>" for k, v in b["steps"])
-    cards = "".join(f"<li><b>{esc(k)}</b><span>{esc(v)}</span></li>" for k, v in b["cards"])
+    stops = f'<p class="stops" aria-hidden="true">{"<i></i>" * len(b["steps"])}</p>'  # 첫 카드는 따로, 둘째 카드는 한 줄로 이어진 상황
+    cards = "".join(f"<li><b>{esc(k)}</b><span>{esc(v)}</span>{stops}</li>" for k, v in b["cards"])
     return f'<div class="board"><p>{esc(b["title"])}</p><ol>{steps}</ol><ul>{cards}</ul></div>'
 
 
