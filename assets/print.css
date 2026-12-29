@@ -111,7 +111,8 @@ html:not(.js) :is(.pick p, .pick fieldset, [data-print]) { display: none; }
   .sheet .points { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 32px 20px 40px; }
   .cover .who { flex-wrap: wrap; gap: 4px 20px; }
   .cover .who b { flex-basis: 100%; }
-  .cover .big { font-size: 24px; }
+  .cover .big { font-size: 24px; text-wrap: balance; }
+  .cover .big br { display: none; }
   .cover li { grid-template-columns: 24px minmax(0, 1fr); font-size: 15px; padding: 8px 0; }
   .cover li > * { grid-column: 2; }
   .cover li .n { grid-column: 1; }
