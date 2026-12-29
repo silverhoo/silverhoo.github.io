@@ -1,0 +1,32 @@
+# 첫 화면의 다섯 자아. 이름과 들어갈 것을 여기서 고친 뒤 `python3 tools/build.py` 를 돌린다.
+# 작업의 글은 여기에 없다. content/work/<이름>.toml 을 그대로 읽는다.
+# note 는 이름 옆에 붙는 짧은 사실이고, {n} 은 개수로 바뀐다. works 와 extra 가 없는 자아는 캐릭터만 보인다.
+
+[[self]]
+id = "class"
+name = "수업"
+note = "프로젝트 {n}개"
+works = ["nest", "healthcare", "surrender", "upward", "anker"]
+
+[[self]]
+id = "field"
+name = "대외활동"
+note = "프로젝트 {n}개, 최우수상"
+works = ["req", "cup", "onboarding"]
+
+[[self]]
+id = "self"
+name = "개인 활동"
+note = "회고, 글, 관심 영역"
+extra = ["retro", "creativity", "interest"]
+
+[[self]]
+id = "photo"
+name = "사진가"
+note = "사진 {n}장"
+extra = ["genres", "shoots"]
+
+[[self]]
+id = "gym"
+name = "헬스"
+note = "준비 중"

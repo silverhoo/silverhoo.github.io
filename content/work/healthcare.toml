@@ -6,19 +6,16 @@ period = "2025.09–12"
 team = "네 명"
 role = "팀 리더, 이해관계자 인터뷰 분석, 문제 정의, 솔루션 제안"
 methods = "반구조화 인터뷰, 익명 설문, 어피니티, 서비스 블루프린트, 퍼소나, HMW"
-broken = "고위험군도 같은 줄에서 / 38일을 기다렸습니다"
-rebuilt = "위험도에 따라 상담 흐름을 / 셋으로 나눕니다"
+broken = "고위험군도 같은 줄에서 38일을 기다렸습니다"
+rebuilt = "위험도에 따라 상담 흐름을 셋으로 나눕니다"
 shift = ["신청한 순서", "위험도"]
 shift_note = "모두가 같은 줄에서 배정을 기다리던 흐름을, 위험도를 먼저 가리고 맞는 단계로 가는 흐름으로 바꿨습니다."
 deck = "sdfhoego"
 
-tone = "#4c57c4"   # 이 작업의 바탕색. 작업 그림에서 뽑았다
-ink = "#ffffff"    # 그 위의 글자색
-
 [picture]
 file = "healthcare.webp"
-near = "healthcare-near.webp"   # 홈의 낱장에 놓는, 더 당겨 자른 판
-fill = "#f4f6fa"
+near = "healthcare-near.webp"   # 틀 안에 놓는, 더 당겨 자른 판
+ground = "#f4f6fa"   # 그림의 바탕색. 그림 틀도 이 색으로 채운다
 alt = "UNIST 학생이 프루토로 상담을 신청하고 헬스케어센터로 이어지는 흐름. 접수 상담 뒤 상담사 배정까지 평균 38일, 최대 91일이 걸리는 곳을 병목으로 표시했습니다."
 
 [flow]
@@ -58,7 +55,7 @@ learned = "같은 문제를 먼저 겪은 제도가 있었습니다. 필요에 �
 
 [[point.shot]]
 file = "healthcare-flow.webp"
-ground = "#eff0f9"   # 그림의 바탕색. 화면 폭까지 이어 붙인다
+ground = "#eff0f9"   # 그림의 바탕색. 그림 틀도 이 색으로 채운다
 note = "기존 흐름(AS IS)과 새로 짠 흐름(TO BE)입니다. 위험도를 먼저 가리고 세 단계로 나눕니다."
 
 [[point]]

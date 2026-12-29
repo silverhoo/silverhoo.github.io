@@ -5,19 +5,16 @@ kind = "UX Design Research Method 수업"
 period = "2025"
 team = "팀 프로젝트"
 methods = "소지품 조사, 감정 카드, 콜라주, 워크숍, 3D 프린트 시제품"
-broken = "조각마다 쓰임을 / 바로 알 수 없었습니다"
-rebuilt = "기호를 새기고 / 고리를 달았습니다"
+broken = "조각마다 쓰임을 바로 알 수 없었습니다"
+rebuilt = "기호를 새기고 고리를 달았습니다"
 shift = ["제품의 종류", "충전하는 상황"]
 shift_note = "제품군 여섯 가지로 나누던 조사를, 여행자가 어떤 상황에서 충전하며 무엇을 느끼는지로 옮겼습니다."
 deck = "uxdrmhoego"
 
-tone = "#ffdf2e"   # 이 작업의 바탕색. 작업 그림에서 뽑았다
-ink = "#111111"    # 그 위의 글자색
-
 [picture]
 file = "anker.webp"
-near = "anker-near.webp"   # 홈의 낱장에 놓는, 더 당겨 자른 판
-bleed = true   # 사진처럼 모서리를 둥글리지 않고 오른쪽 끝까지 잇는다
+stand = "fill"   # 사진이라 틀을 가득 채운다
+near = "anker-near.webp"   # 틀 안에 놓는, 더 당겨 자른 판
 alt = "떼었다 붙이는 충전 모듈의 렌더링. 노란색, 빨간색, 하늘색 조각이 남색 판 위에 얹혀 있습니다."
 
 [flow]

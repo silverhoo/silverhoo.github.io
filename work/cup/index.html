@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>다회용컵 대시보드 | 김은후</title>
 <meta name="description" content="지자체 담당자가 컵의 순환을 판단하고 다음 할 일을 정하는 화면. 데이터가 정산과 보고에만 쓰였습니다. 순환을 판정하고 다음 할 일을 권합니다.">
-<meta name="theme-color" content="#ffffff">
 <link rel="canonical" href="https://silverhoo.github.io/work/cup/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="다회용컵 대시보드 | 김은후">
@@ -13,75 +12,59 @@
 <meta property="og:url" content="https://silverhoo.github.io/work/cup/">
 <meta property="og:image" content="https://silverhoo.github.io/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23fff' stroke='%23111' stroke-width='2.5'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400&amp;family=IBM+Plex+Sans+KR:wght@400;500;600&amp;display=swap">
-<link rel="stylesheet" href="/assets/home.css?v=ca36fa6e">
-<script>(c=>{c.add('js');try{sessionStorage.seen&&c.add('seen')}catch{}})(document.documentElement.classList)</script>
+<link rel="icon" href="/assets/icon.png?v=169c39f5">
+<link rel="apple-touch-icon" href="/assets/icon.png?v=169c39f5">
+<link rel="preconnect" href="https://fastly.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="/assets/parts.css?v=001aab13">
+<link rel="stylesheet" href="/assets/panels.css?v=1597830f">
+<link rel="stylesheet" href="/assets/pages.css?v=6dddf174">
+<script src="/assets/pages.js?v=c5824ee6" defer></script>
 </head>
-<body class="project">
-<a class="skip" href="#main">본문으로 가기</a>
-<header class="top"><a class="name" href="/">김은후</a><nav class="menu" id="menu" aria-label="메뉴" popover><a href="/#req">작업</a><a href="/photo/">사진</a><a href="/projects/retro/">회고</a><a href="/activity/">활동</a><a href="/portfolio/">포트폴리오</a><a href="/cv/">CV</a></nav></header>
-<div class="bar"><nav class="rail" aria-label="번호" style="--filled:18;--empties:11"><div class="rail-in"><span class="dot" aria-hidden="true"></span><ol><li><a href="/" data-to="intro"><span class="n">0</span><span class="t">소개</span></a></li><li><a href="/work/req/" data-to="req" style="--tone:#8cf06a;--on:#111111"><span class="n">1</span><span class="t">리큐</span></a></li><li><a href="/work/cup/" data-to="cup" aria-current="page" style="--tone:#73acff;--on:#111111"><span class="n">2</span><span class="t">다회용컵 대시보드</span></a><ol><li><a href="#p1" data-to="p1" style="--tone:#73acff;--on:#111111"><span class="n">2.1</span><span class="t">발견</span></a></li><li><a href="#p2" data-to="p2" style="--tone:#73acff;--on:#111111"><span class="n">2.2</span><span class="t">정의</span></a></li><li><a href="#p3" data-to="p3" style="--tone:#73acff;--on:#111111"><span class="n">2.3</span><span class="t">개발</span></a></li><li><a href="#p4" data-to="p4" style="--tone:#73acff;--on:#111111"><span class="n">2.4</span><span class="t">전달</span></a></li><li><a href="#back" data-to="back" style="--tone:#73acff;--on:#111111"><span class="n">2.5</span><span class="t">돌아보며</span></a></li></ol></li><li><a href="/work/onboarding/" data-to="onboarding" style="--tone:#e9e7e1;--on:#111111"><span class="n">3</span><span class="t">수의사용 AI 온보딩</span></a></li><li><a href="/work/nest/" data-to="nest" style="--tone:#1f4d42;--on:#ffffff"><span class="n">4</span><span class="t">Nest Guide AI</span></a></li><li><a href="/work/healthcare/" data-to="healthcare" style="--tone:#4c57c4;--on:#ffffff"><span class="n">5</span><span class="t">헬스케어센터 상담</span></a></li><li><a href="/work/surrender/" data-to="surrender" style="--tone:#a42830;--on:#ffffff"><span class="n">6</span><span class="t">책임 있는 인수</span></a></li><li><a href="/work/upward/" data-to="upward" style="--tone:#d3b0f7;--on:#111111"><span class="n">7</span><span class="t">상향 비교를 상향 동화로</span></a></li><li><a href="/work/anker/" data-to="anker" style="--tone:#ffdf2e;--on:#111111"><span class="n">8</span><span class="t">여행용 충전 키트</span></a></li><li class="empty" aria-hidden="true"><span class="n">9</span></li><li class="empty" aria-hidden="true"><span class="n">10</span></li><li class="empty" aria-hidden="true"><span class="n">11</span></li><li class="empty" aria-hidden="true"><span class="n">12</span></li><li class="empty" aria-hidden="true"><span class="n">13</span></li><li class="empty" aria-hidden="true"><span class="n">14</span></li><li class="empty" aria-hidden="true"><span class="n">15</span></li><li class="empty" aria-hidden="true"><span class="n">16</span></li><li class="empty" aria-hidden="true"><span class="n">17</span></li><li class="empty" aria-hidden="true"><span class="n">18</span></li><li class="empty" aria-hidden="true"><span class="n">19</span></li><li><a href="/#event" data-to="event"><span class="n">20</span><span class="t">행사</span></a></li><li><a href="/#portrait" data-to="portrait"><span class="n">21</span><span class="t">인물</span></a></li><li><a href="/#still-life" data-to="still-life"><span class="n">22</span><span class="t">일상</span></a></li><li><a href="/#landscape" data-to="landscape"><span class="n">23</span><span class="t">풍경</span></a></li></ol></div></nav><button class="menu-button" type="button" popovertarget="menu"><span>메뉴</span><span>닫기</span></button></div>
-<main id="main">
-<article class="case" style="--tone:#73acff;--on:#111111">
-<header class="front">
-<h1><span class="n">2</span>다회용컵 대시보드</h1>
-<div class="gist"><p class="line">지자체 담당자가 컵의 순환을 판단하고 다음 할 일을 정하는 화면</p><p class="bits"><span>2025 BTS 실전문제연구팀</span> <span>2025.08–2026.02</span></p></div>
-<button class="art" type="button" popovertarget="large" tabindex="-1" aria-hidden="true" style="--vt:pic-cup"><img class="dense" style="background:#ffffff;object-fit:contain" src="/assets/work/cup.webp" width="2032" height="1143" alt=""></button>
+<body data-tone="field">
+<header class="top">
+<a class="home" href="/"><img src="/assets/me/field-prop.avif" width="320" height="320" alt="">김은후</a>
+<nav class="switch" aria-label="자아"><a href="/#/class" title="수업" aria-label="수업"><img class="face" src="/assets/me/class-face.webp" width="120" height="120" alt=""></a><a href="/#/field" title="대외활동" aria-label="대외활동" aria-current="true"><img class="face" src="/assets/me/field-face.webp" width="120" height="120" alt=""></a><a href="/#/self" title="개인 활동" aria-label="개인 활동"><img class="face" src="/assets/me/self-face.webp" width="120" height="120" alt=""></a><a href="/#/photo" title="사진가" aria-label="사진가"><img class="face" src="/assets/me/photo-face.webp" width="120" height="120" alt=""></a><a href="/#/gym" title="헬스" aria-label="헬스"><img class="face" src="/assets/me/gym-face.webp" width="120" height="120" alt=""></a></nav>
+<nav class="out" aria-label="바로 가기"><a href="/#/all">전체 작업</a><a href="/portfolio/">포트폴리오</a><a href="/cv/">CV</a><a href="mailto:silverhoo@unist.ac.kr">메일</a></nav>
 </header>
-<p class="note">다회용컵 대시보드의 메인 화면. 종합 진단과 사용자 관리, 지속가능성, 순환 효율의 판정, 타임라인이 한 화면에 있습니다. 서비스 이름과 종합 점수는 가렸습니다. <button class="enlarge" type="button" popovertarget="large">크게 보기</button></p><div class="large" id="large" popover><button type="button" popovertarget="large">닫기</button><img src="/assets/work/cup.webp" width="2032" height="1143" alt="다회용컵 대시보드의 메인 화면. 종합 진단과 사용자 관리, 지속가능성, 순환 효율의 판정, 타임라인이 한 화면에 있습니다. 서비스 이름과 종합 점수는 가렸습니다." style="--w:2032" loading="lazy"></div>
-<section class="brief" aria-label="작업 소개"><dl><div><dt>맡은 일</dt><dd>이해관계자 인터뷰, 정보 구조(IA), 디자인 프레임 초안</dd></div><div><dt>협업</dt><dd>디자인 팀, 데이터분석팀과 함께</dd></div><div><dt>방법</dt><dd>카페 관찰, 인터뷰, 코디자인 워크숍, 어피니티, Job To Be Done</dd></div></dl><p>다회용컵을 도입한 지자체의 담당 주무관이 순환이 잘 되는지 판단하고 다음 할 일을 정하도록 돕는 대시보드입니다. 카페 네 곳을 관찰하고 주무관과 운영사를 인터뷰해, 주무관의 업무를 나누고 업무마다 화면을 정했습니다.</p></section>
-<section class="turn" aria-label="끊긴 곳과 다시 짠 구조">
-<div class="turned">
-<button type="button" data-set="cut" aria-pressed="false"><span>끊긴 곳</span><b>데이터가 정산과 <br>보고에만 쓰였습니다</b></button><i class="wire" aria-hidden="true"><i></i><i></i><i></i></i>
-<button type="button" data-set="new" aria-pressed="true"><span>다시 짠 구조</span><b>순환을 판정하고 <br>다음 할 일을 권합니다</b></button>
-</div>
-<div class="flow is-row" style="--n:4" data-state="cut"><ol><li class="end" style="--i:0"><span>컵 사용 기록</span></li><li class="new" style="--i:1"><span>양호, 주의, 위험으로 판정</span></li><li class="new" style="--i:2"><span>근거 지표를 바로 옆에</span></li><li class="end" style="--i:3"><span>다음 할 일</span></li></ol><p class="gap"><span class="sr">끊긴 곳: </span>정산과 보고에서 끝났습니다</p></div>
-<div class="shift"><p class="lab">바꾼 기준</p><p class="ab"><span>사용자의 니즈</span><i aria-hidden="true">→</i><span class="sr">에서 </span><b>담당자의 업무</b></p><p class="why">니즈만으로는 누가 언제 화면을 여는지 보이지 않아, 주무관의 업무를 단위로 나누고 업무마다 화면을 정했습니다.</p></div>
+<main id="main">
+<header class="stage room " id="top">
+<div class="side"><a class="dot-btn" href="/#/field/cup" aria-label="대외활동에서 보기"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a><a class="tag" href="/#/field"><img src="/assets/me/field-prop.avif" width="320" height="320" alt="">대외활동</a></div>
+<div class="say"><h1 class="t1">다회용컵 대시보드</h1><p class="t4">지자체 담당자가 컵의 순환을 판단하고 다음 할 일을 정하는 화면</p><p class="chips wall"><span class="chip">2025 BTS 실전문제연구팀</span><span class="chip">2025.08–⁠2026.02</span></p></div>
+<figure class="frame  " style="--ar:1.193;--ground:#ffffff"><div class="mat"><button type="button" class="zoom" popovertarget="large-cup" aria-label="크게 보기: 다회용컵 대시보드의 메인 화면. 종합 진단과 사용자 관리, 지속가능성, 순환 효율의 판정, 타임라인이 한 화면에 있습니다. 서비스 이름과 종합 점수는 가렸습니다."><img src="/assets/work/cup-near.webp" width="1364" height="1143" alt="" loading="lazy"></button></div><figcaption>다회용컵 대시보드의 메인 화면. 종합 진단과 사용자 관리, 지속가능성, 순환 효율의 판정, 타임라인이 한 화면에 있습니다. 서비스 이름과 종합 점수는 가렸습니다.</figcaption><div class="large" id="large-cup" popover><button type="button" popovertarget="large-cup" popovertargetaction="hide">닫기</button><img src="/assets/work/cup.webp" width="2032" height="1143" alt="다회용컵 대시보드의 메인 화면. 종합 진단과 사용자 관리, 지속가능성, 순환 효율의 판정, 타임라인이 한 화면에 있습니다. 서비스 이름과 종합 점수는 가렸습니다." loading=lazy></div></figure><span class="toy" data-toy="field" data-look="right" aria-hidden="true"><img src="/assets/me/field.avif" width="1410" height="1410" alt=""><i style="left:31.28%;top:42.35%;width:37.47%;height:19.12%;background-image:url(/assets/me/field-eyes.avif)"></i></span>
+</header>
+<nav class="bar" aria-label="이 쪽의 차례"><ol class="steps"><li><a href="#top">한눈에</a></li><li><a href="#p1">발견</a></li><li><a href="#p2">정의</a></li><li><a href="#p3">개발</a></li><li><a href="#p4">전달</a></li><li><a href="#back">돌아보며</a></li></ol></nav>
+<section class="panel brief" aria-label="작업 소개"><p class="t4">다회용컵을 도입한 지자체의 담당 주무관이 순환이 잘 되는지 판단하고 다음 할 일을 정하도록 돕는 대시보드입니다. 카페 네 곳을 관찰하고 주무관과 운영사를 인터뷰해, 주무관의 업무를 나누고 업무마다 화면을 정했습니다.</p><dl class="facts"><div><dt>맡은 일</dt><dd>이해관계자 인터뷰, 정보 구조⁠(IA), 디자인 프레임 초안</dd></div><div><dt>협업</dt><dd>디자인 팀, 데이터분석팀과 함께</dd></div><div><dt>방법</dt><dd>카페 관찰, 인터뷰, 코디자인 워크숍, 어피니티, Job To Be Done</dd></div></dl></section>
+<section class="panel turn" aria-label="끊긴 곳과 다시 짠 구조">
+<div class="cut"><p class="chip">끊긴 곳</p><p class="t3">데이터가 정산과 보고에만 쓰였습니다</p><ol class="flow"><li class="end">컵 사용 기록</li><li class="gap">정산과 보고에서 끝났습니다</li><li class="end">다음 할 일</li></ol></div><div class="new"><p class="chip">다시 짠 구조</p><p class="t3">순환을 판정하고 다음 할 일을 권합니다</p><ol class="flow"><li class="end">컵 사용 기록</li><li class="new">양호, 주의, 위험으로 판정</li><li class="new">근거 지표를 바로 옆에</li><li class="end">다음 할 일</li></ol></div>
+<h2 class="shift t1"><span><small>처음 기준</small><s>사용자의 니즈</s></span><span><small>바꾼 기준</small>담당자의 업무</span></h2><p class="t4 why">니즈만으로는 누가 언제 화면을 여는지 보이지 않아, 주무관의 업무를 단위로 나누고 업무마다 화면을 정했습니다.</p>
 </section>
-<section class="point" id="p1" data-k="p1" aria-labelledby="t-p1">
-<p class="mark"><span class="n">2.1</span><span>발견</span></p>
-<h2 id="t-p1">니즈만으로는 누가 언제 화면을 여는지 보이지 않았다</h2>
-<dl><div><dt>상황</dt><dd>카페 네 곳을 관찰하고 도입 지자체의 주무관, 다른 지자체 주무관 네 명, 서비스 운영사를 인터뷰했습니다.</dd></div><div><dt>막힌 곳</dt><dd>발언을 니즈로 묶어 첫 화면을 그렸지만, 무엇이 중요한지만 알 수 있고 누가 언제 무슨 일을 하며 화면을 여는지는 알 수 없었습니다.</dd></div><div><dt>한 일</dt><dd>주무관의 업무를 Job 단위로 나누고, Job마다 어느 화면에서 일어나는지 정했습니다.</dd></div></dl>
-<dl class="learned"><div><dt>알게 된 것</dt><dd>업무로 나누자 넣을 기능이 정해졌습니다. 매달 하는 보고는 대시보드 데이터로 바로 하게 했고, 담당자가 자주 바뀌는 문제에는 자주 묻는 질문을 두었습니다.</dd></div></dl>
-<figure class="step"><img src="/assets/work/cup-affinity.webp" width="1056" height="590" alt="" loading="lazy"><figcaption>왼쪽의 어피니티를 오른쪽처럼 주무관의 업무 흐름으로 다시 묶었습니다.</figcaption></figure>
+<section class="panel point beside" id="p1" aria-labelledby="t-p1">
+<div class="head"><p class="chip">발견</p><h2 class="t2" id="t-p1">니즈만으로는 누가 언제 화면을 여는지 보이지 않았다</h2></div>
+<dl class="blocks " style="--n:3"><div><dt>상황</dt><dd>카페 네 곳을 관찰하고 도입 지자체의 주무관, 다른 지자체 주무관 네 명, 서비스 운영사를 인터뷰했습니다.</dd></div><div><dt>막힌 곳</dt><dd>발언을 니즈로 묶어 첫 화면을 그렸지만, 무엇이 중요한지만 알 수 있고 누가 언제 무슨 일을 하며 화면을 여는지는 알 수 없었습니다.</dd></div><div><dt>한 일</dt><dd>주무관의 업무를 Job 단위로 나누고, Job마다 어느 화면에서 일어나는지 정했습니다.</dd></div></dl>
+<figure class="frame  " style="--ar:1.790"><div class="mat"><span class="zoom"><img src="/assets/work/cup-affinity.webp" width="1056" height="590" alt="" loading="lazy"></span></div><figcaption>왼쪽의 어피니티를 오른쪽처럼 주무관의 업무 흐름으로 다시 묶었습니다.</figcaption></figure><div class="bubble tinted"><small>알게 된 것</small><p class="t4">업무로 나누자 넣을 기능이 정해졌습니다. 매달 하는 보고는 대시보드 데이터로 바로 하게 했고, 담당자가 자주 바뀌는 문제에는 자주 묻는 질문을 두었습니다.</p></div>
 </section>
-<section class="point" id="p2" data-k="p2" aria-labelledby="t-p2">
-<p class="mark"><span class="n">2.2</span><span>정의</span></p>
-<h2 id="t-p2">데이터는 있는데 판단할 기준이 없었다</h2>
-<dl><div><dt>상황</dt><dd>운영사는 현장 대응에 쓸 기록을 모았고, 지자체는 세척한 컵 수로 용역비를 정산했습니다.</dd></div><div><dt>막힌 곳</dt><dd>보고는 컵 대여량이나 나무 환산 수치로 이루어져, 순환이 잘 되는지 판단할 지표가 없었습니다. 대여를 찍지 않은 컵은 기록이 남지 않아 입고에서 출고를 빼 어림했습니다.</dd></div><div><dt>한 일</dt><dd>컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그렸습니다.</dd></div></dl>
-<dl class="learned"><div><dt>알게 된 것</dt><dd>데이터가 정산용과 현장용으로 갈려 한데 볼 화면이 없었고, 담당자가 바뀌면 그동안의 맥락도 끊겼습니다.</dd></div></dl>
-<figure class="step is-set" style="--ground:#f6f6f6"><img src="/assets/work/cup-loop.webp" width="2000" height="1400" alt="" loading="lazy"><figcaption>컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그린 그림입니다. 1은 정산용과 현장용으로 갈린 데이터, 2는 판단할 지표가 없는 보고, 3은 어림으로 센 분실과 파손, 4는 담당자가 바뀌면 끊기는 맥락입니다. <button class="enlarge" type="button" popovertarget="p2-1">크게 보기</button></figcaption><div class="large" id="p2-1" popover><button type="button" popovertarget="p2-1">닫기</button><img src="/assets/work/cup-loop.webp" width="2000" height="1400" alt="컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그린 그림입니다. 1은 정산용과 현장용으로 갈린 데이터, 2는 판단할 지표가 없는 보고, 3은 어림으로 센 분실과 파손, 4는 담당자가 바뀌면 끊기는 맥락입니다." style="--w:2000" loading="lazy"></div></figure>
+<section class="panel point beside" id="p2" aria-labelledby="t-p2">
+<div class="head"><p class="chip">정의</p><h2 class="t2" id="t-p2">데이터는 있는데 판단할 기준이 없었다</h2></div>
+<dl class="blocks " style="--n:3"><div><dt>상황</dt><dd>운영사는 현장 대응에 쓸 기록을 모았고, 지자체는 세척한 컵 수로 용역비를 정산했습니다.</dd></div><div><dt>막힌 곳</dt><dd>보고는 컵 대여량이나 나무 환산 수치로 이루어져, 순환이 잘 되는지 판단할 지표가 없었습니다. 대여를 찍지 않은 컵은 기록이 남지 않아 입고에서 출고를 빼 어림했습니다.</dd></div><div><dt>한 일</dt><dd>컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그렸습니다.</dd></div></dl>
+<figure class="frame  " style="--ar:1.429;--ground:#f6f6f6"><div class="mat"><button type="button" class="zoom" popovertarget="p2-1" aria-label="크게 보기: 컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그린 그림입니다. 1은 정산용과 현장용으로 갈린 데이터, 2는 판단할 지표가 없는 보고, 3은 어림으로 센 분실과 파손, 4는 담당자가 바뀌면 끊기는 맥락입니다."><img src="/assets/work/cup-loop.webp" width="2000" height="1400" alt="" loading="lazy"></button></div><figcaption>컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그린 그림입니다. 1은 정산용과 현장용으로 갈린 데이터, 2는 판단할 지표가 없는 보고, 3은 어림으로 센 분실과 파손, 4는 담당자가 바뀌면 끊기는 맥락입니다.</figcaption><div class="large" id="p2-1" popover><button type="button" popovertarget="p2-1" popovertargetaction="hide">닫기</button><img src="/assets/work/cup-loop.webp" width="2000" height="1400" alt="컵 한 개가 도는 길 위에 누가 어떤 데이터를 주고받는지 겹쳐 그린 그림입니다. 1은 정산용과 현장용으로 갈린 데이터, 2는 판단할 지표가 없는 보고, 3은 어림으로 센 분실과 파손, 4는 담당자가 바뀌면 끊기는 맥락입니다." loading=lazy></div></figure><div class="bubble tinted"><small>알게 된 것</small><p class="t4">데이터가 정산용과 현장용으로 갈려 한데 볼 화면이 없었고, 담당자가 바뀌면 그동안의 맥락도 끊겼습니다.</p></div>
 </section>
-<section class="point" id="p3" data-k="p3" aria-labelledby="t-p3">
-<p class="mark"><span class="n">2.3</span><span>개발</span></p>
-<h2 id="t-p3">사용자 유형이 장소마다 달랐다</h2>
-<dl><div><dt>상황</dt><dd>데이터분석팀과 함께 사용 특성 여섯 가지로 사용자를 묶어 열 개 그룹을 얻었습니다.</dd></div><div><dt>막힌 곳</dt><dd>유형이 장소마다 달랐고, 워크숍 참여자들은 자신이 속한 그룹을 납득하지 못했습니다.</dd></div><div><dt>한 일</dt><dd>유형 대신 자주 쓰는 사람의 비율, ‘파워유저 비율’ 하나로 줄여 지표 카드에 넣었습니다.</dd></div></dl>
-<dl class="learned"><div><dt>알게 된 것</dt><dd>묶는 기준이 맞지 않으면 분석을 더 하기 전에 방법부터 바꿔야 했습니다.</dd></div></dl>
-
+<section class="panel point alone" id="p3" aria-labelledby="t-p3">
+<div class="head"><p class="chip">개발</p><h2 class="t1" id="t-p3">사용자 유형이 장소마다 달랐다</h2></div>
+<dl class="blocks cards linked tall" style="--n:3"><div><dt>상황</dt><dd>데이터분석팀과 함께 사용 특성 여섯 가지로 사용자를 묶어 열 개 그룹을 얻었습니다.</dd></div><div><dt>막힌 곳</dt><dd>유형이 장소마다 달랐고, 워크숍 참여자들은 자신이 속한 그룹을 납득하지 못했습니다.</dd></div><div><dt>한 일</dt><dd>유형 대신 자주 쓰는 사람의 비율, ‘파워유저 비율’ 하나로 줄여 지표 카드에 넣었습니다.</dd></div></dl>
+<div class="bubble tinted"><small>알게 된 것</small><p class="t4">묶는 기준이 맞지 않으면 분석을 더 하기 전에 방법부터 바꿔야 했습니다.</p></div>
 </section>
-<section class="point" id="p4" data-k="p4" aria-labelledby="t-p4">
-<p class="mark"><span class="n">2.4</span><span>전달</span></p>
-<h2 id="t-p4">판정 바로 아래에 다음 할 일을 두었다</h2>
-<dl><div><dt>상황</dt><dd>주무관 한 명이 관리와 홍보를 함께 맡아, 상태를 알아도 무엇부터 할지 정하기 어려웠습니다.</dd></div><div><dt>막힌 곳</dt><dd>탄소와 예산이 언제 줄어드는지 따져 보려 해도 데이터를 검토하는 데 오래 걸렸습니다.</dd></div><div><dt>한 일</dt><dd>세 영역을 양호, 주의, 위험으로 판정하고 근거 지표와 다음 할 일을 한 화면에 두었습니다. 월 사용량과 수거 주기를 바꿔 보는 시뮬레이터도 넣었습니다.</dd></div></dl>
-<dl class="learned"><div><dt>알게 된 것</dt><dd>사용량과 회수율의 흐름 위에 이벤트를 남기면, 새 담당자도 어떤 시도가 순환을 바꿨는지 볼 수 있습니다.</dd></div></dl>
-<figure class="step"><img src="/assets/work/cup-simulator.webp" width="2400" height="328" alt="" loading="lazy"><figcaption>시뮬레이터를 쓰는 순서입니다. 지금의 상태에서 운영 변수를 바꾸면 예상 결과가 나옵니다. <button class="enlarge" type="button" popovertarget="p4-1">크게 보기</button></figcaption><div class="large" id="p4-1" popover><button type="button" popovertarget="p4-1">닫기</button><img src="/assets/work/cup-simulator.webp" width="2400" height="328" alt="시뮬레이터를 쓰는 순서입니다. 지금의 상태에서 운영 변수를 바꾸면 예상 결과가 나옵니다." style="--w:2400" loading="lazy"></div></figure>
+<section class="panel point above" id="p4" aria-labelledby="t-p4">
+<div class="head"><p class="chip">전달</p><h2 class="t2" id="t-p4">판정 바로 아래에 다음 할 일을 두었다</h2></div>
+<dl class="blocks " style="--n:3"><div><dt>상황</dt><dd>주무관 한 명이 관리와 홍보를 함께 맡아, 상태를 알아도 무엇부터 할지 정하기 어려웠습니다.</dd></div><div><dt>막힌 곳</dt><dd>탄소와 예산이 언제 줄어드는지 따져 보려 해도 데이터를 검토하는 데 오래 걸렸습니다.</dd></div><div><dt>한 일</dt><dd>세 영역을 양호, 주의, 위험으로 판정하고 근거 지표와 다음 할 일을 한 화면에 두었습니다. 월 사용량과 수거 주기를 바꿔 보는 시뮬레이터도 넣었습니다.</dd></div></dl>
+<figure class="frame  " style="--ar:7.317"><div class="mat"><button type="button" class="zoom" popovertarget="p4-1" aria-label="크게 보기: 시뮬레이터를 쓰는 순서입니다. 지금의 상태에서 운영 변수를 바꾸면 예상 결과가 나옵니다."><img src="/assets/work/cup-simulator.webp" width="2400" height="328" alt="" loading="lazy"></button></div><figcaption>시뮬레이터를 쓰는 순서입니다. 지금의 상태에서 운영 변수를 바꾸면 예상 결과가 나옵니다.</figcaption><div class="large" id="p4-1" popover><button type="button" popovertarget="p4-1" popovertargetaction="hide">닫기</button><img src="/assets/work/cup-simulator.webp" width="2400" height="328" alt="시뮬레이터를 쓰는 순서입니다. 지금의 상태에서 운영 변수를 바꾸면 예상 결과가 나옵니다." loading=lazy></div></figure><div class="bubble tinted"><small>알게 된 것</small><p class="t4">사용량과 회수율의 흐름 위에 이벤트를 남기면, 새 담당자도 어떤 시도가 순환을 바꿨는지 볼 수 있습니다.</p></div>
 </section>
-<section class="back" id="back" data-k="back" aria-labelledby="t-back">
-<p class="mark"><span class="n">2.5</span></p><h2 id="t-back">돌아보며</h2>
-<dl><div><dt>잘한 점</dt><dd>어피니티의 모든 쪽지에 출처를 달아, 대시보드의 기능에서 원래의 인터뷰 발언까지 되짚을 수 있게 했습니다.</dd></div><div><dt>부족한 점</dt><dd>‘순환 효율’⁠을 하나의 식으로 정하지 못해, 점수의 뜻이 모호하게 남았습니다.</dd></div><div><dt>보완할 것</dt><dd>정보 구조를 짤 때 니즈와 사용자의 행동, 기능을 나란히 적어 화면 요소까지 잇습니다.</dd></div></dl>
+<section class="panel back" id="back" aria-labelledby="t-back">
+<h2 class="t2" id="t-back">돌아보며</h2>
+<dl class="blocks cards" style="--n:3"><div><dt>잘한 점</dt><dd>어피니티의 모든 쪽지에 출처를 달아, 대시보드의 기능에서 원래의 인터뷰 발언까지 되짚을 수 있게 했습니다.</dd></div><div><dt>부족한 점</dt><dd>‘순환 효율’⁠을 하나의 식으로 정하지 못해, 점수의 뜻이 모호하게 남았습니다.</dd></div><div><dt>보완할 것</dt><dd>정보 구조를 짤 때 니즈와 사용자의 행동, 기능을 나란히 적어 화면 요소까지 잇습니다.</dd></div></dl>
+<p class="links"></p>
 </section>
-</article>
-<nav class="next" aria-label="이전과 다음 작업"><p class="before"><a href="/work/req/" rel="prev"><span>이전 작업</span><span class="n">1</span>리큐</a></p><section class="leaf" style="--tone:#e9e7e1;--on:#111111" aria-labelledby="t-onboarding">
-<header class="tab"><h2 id="t-onboarding"><span class="sr">다음 작업 </span><a href="/work/onboarding/"><span class="n">3</span>수의사용 AI 온보딩</a></h2><p class="what">수의사가 진료 상황마다 쓸 기능을 알게 하는 첫 사용 안내</p><p class="go"><a href="/work/onboarding/"><span class="sr">수의사용 AI 온보딩 </span>작업 보기</a></p></header>
-<p class="turned"><span><span class="sr">끊긴 곳: </span>수의사는 기능을 <br>언제 쓸지 몰랐습니다</span><i class="wire" aria-hidden="true"><i></i><i></i><i></i></i><span><span class="sr">다시 짠 구조: </span>진료 상황마다 <br>쓰는 기능을 보여 줍니다</span></p>
-<div class="about"><dl><div><dt>맡은 일</dt><dd>온보딩 기획, 유저 리서치, 화면 제작</dd></div><div><dt>어디서</dt><dd>춘옥컴퍼니 인턴</dd></div><div><dt>결과</dt><dd>실제 서비스에 반영</dd></div></dl><span class="num" aria-hidden="true">3</span></div>
-<a class="art" href="/work/onboarding/" tabindex="-1" aria-hidden="true" style="--vt:pic-onboarding"><div class="board"><p>수의사가 기능을 꺼낸 순간</p><ol><li><b>문진</b><span>확인할 항목</span></li><li><b>판단</b><span>내 판단이 맞는지</span></li><li><b>검사와 치료</b><span>빠뜨린 것이 있는지</span></li><li><b>설명</b><span>보호자 안내문과 상담자료</span></li></ol><ul><li><b>간단하게 보기</b><span>상황마다 쓰는 기능과 볼 곳만</span><p class="stops" aria-hidden="true"><i></i><i></i><i></i><i></i></p></li><li><b>자세히 보기</b><span>예시 환자 한 명의 진료를 따라 하나씩</span><p class="stops" aria-hidden="true"><i></i><i></i><i></i><i></i></p></li></ul></div></a>
-</section></nav>
+<nav class="beside-works" aria-label="이전과 다음"><ul><li data-tone="field"><p class="t6">이전 작업</p><a class="work" href="/work/req/"><span class="cover "><img src="/assets/work/req.webp" width="2400" height="1546" alt="" loading=lazy></span><span class="txt"><b class="t3">리큐</b><span>왜 틀렸는지 짚어 주는 고등 영어 내신 서비스</span><span class="chips"><span class="chip">UNIST 연구자-예비창업자 팀빌딩 경진대회</span><span class="chip">2026.11.04–⁠12.02</span></span></span><i class="dot-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a></li><li data-tone="field"><p class="t6">다음 작업</p><a class="work" href="/work/onboarding/"><span class="cover word"><i>문진</i><i>판단</i><i>검사와 치료</i><i>설명</i></span><span class="txt"><b class="t3">수의사용 AI 온보딩</b><span>수의사가 진료 상황마다 쓸 기능을 알게 하는 첫 사용 안내</span><span class="chips"><span class="chip">춘옥컴퍼니 인턴</span></span></span><i class="dot-btn"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a></li></ul></nav>
 </main>
-<footer class="foot"><a class="mail" href="mailto:silverhoo@unist.ac.kr">silverhoo@unist.ac.kr</a><p><a href="/portfolio/">포트폴리오</a><a href="/cv/">CV</a><a href="/photo/">사진</a><a href="#main">맨 위로</a></p></footer>
-<script src="/assets/home.js?v=599b6b7e" defer></script>
+<footer class="foot"><a class="mail" href="mailto:silverhoo@unist.ac.kr">silverhoo@unist.ac.kr</a><nav aria-label="다른 쪽"><a href="/#/all">전체 작업</a><a href="/photo/">사진</a><a href="/projects/retro/">회고</a><a href="/activity/">활동</a><a href="/portfolio/">포트폴리오</a><a href="/cv/">CV</a></nav></footer>
 </body>
 </html>

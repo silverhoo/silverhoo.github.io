@@ -1,0 +1,100 @@
+/* 놓는 꼴. 흰 종이 위에 컴포넌트를 놓는 자리와 크기다. 첫 화면의 펼치기(home.css)와 안쪽 쪽(pages.css)이 함께 쓴다. */
+
+.panel { position: relative; padding: 1.5rem 2.25rem 2.25rem; display: grid; column-gap: 2.5rem; row-gap: 1.5rem; --cols: minmax(0, 1fr) minmax(0, 1.22fr); }
+.panel h1, .panel h2 { margin-left: -.03em; }
+.links { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* ── 사실과 구조 그림 ── */
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .625rem 2rem; padding-top: 1.25rem; border-top: .0625rem solid var(--line); font-size: var(--t6); line-height: 1.55; }
+.facts div { display: grid; grid-template-columns: 3.75rem 1fr; }
+.facts dt { color: var(--mid); }
+.board .mat { display: flex; flex-direction: column; justify-content: space-between; gap: 1rem; padding: 1.75rem; background: var(--tint); }
+.board ol { display: grid; }
+.board ol li { display: grid; grid-template-columns: 1fr 1.6fr; align-items: baseline; padding: .5625rem 0; border-top: .0625rem solid var(--line); }
+.board ol b { font-weight: 700; font-size: .9375rem; }
+.board ul { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.board ul li { padding: 1rem 1.125rem 1.125rem; border-radius: var(--r3); background: var(--paper); font-size: var(--t6); line-height: 1.55; }
+.board ul b { display: block; margin-bottom: .25rem; }
+
+/* ── 발견, 정의, 개발, 전달 ── 그림이 옆에 서는 꼴, 위에 눕는 꼴, 그림이 없는 꼴 */
+.beside { grid-template: "a s" auto "b s" 1fr "c s" auto / var(--cols); }
+.point h2 { grid-area: a; }
+.point .blocks { grid-area: b; }
+.point .bubble { grid-area: c; }
+.point .frame { grid-area: s; }
+.above { grid-template: "s s" minmax(15rem, 1fr) "a b" auto "c b" auto / var(--cols); }
+.above .bubble { align-self: end; }
+.alone { grid-template: "a" auto "b" 1fr "c" auto / minmax(0, 1fr); }
+.alone.counted { grid-template: "a d" auto "b b" 1fr "c c" auto / minmax(0, 1.35fr) minmax(0, 1fr); }
+.panel .blocks.tall { align-content: stretch; max-height: 24rem; }
+.alone h2 { max-width: 14em; padding-top: .25rem; font-size: calc(var(--t1) * 1.18); }
+.alone .blocks > div { padding: 1.5rem 1.625rem 1.75rem; }
+.alone .blocks dd { font-size: var(--t4); line-height: 1.68; letter-spacing: -.028em; }
+.alone .bubble { padding: 1.5rem 1.75rem 1.625rem; }
+.alone .bubble p { font-size: var(--t3); line-height: 1.5; letter-spacing: -.035em; }
+.dots span { display: flex; flex-wrap: wrap; gap: .3125rem; }
+.dots i { width: .75rem; height: .75rem; border-radius: 50%; background: var(--wash); box-shadow: inset 0 0 0 .0625rem var(--line); }
+.dots .on { background: var(--mid); box-shadow: none; }
+.dots figcaption { margin-top: .5rem; color: var(--mid); font-size: var(--t6); line-height: 1.5; }
+.alone > .dots { grid-area: d; align-self: end; }
+.bubble .dots { margin: .375rem 0 .5rem; }
+.bubble .dots i { background: color-mix(in srgb, var(--paper) 55%, transparent); }
+.bubble .dots .on { background: var(--mid); }
+
+/* ── 바꾼 기준 ── */
+.shift { display: flex; flex-wrap: wrap; align-items: stretch; gap: .625rem; margin: 0 !important; letter-spacing: -.045em; }
+.shift span { position: relative; flex: 1 1 0; padding: 1.25rem 1.625rem 1.5rem; border-radius: var(--r2); background: var(--wash); }
+.shift span + span { background: var(--tint); }
+.shift s { text-decoration-thickness: .0625rem; color: var(--mid); }
+.shift small { display: block; margin-bottom: .375rem; color: var(--mid); font-size: var(--t6); line-height: 1.55; letter-spacing: -.018em; }
+.why { max-width: 44em; }
+
+/* ── 관심사, 때와 한 일 ── */
+.pairs { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; align-content: start; }
+.pairs li { display: grid; gap: .625rem; justify-items: start; padding: 1.25rem 1.375rem 1.375rem; border-radius: var(--r2); background: var(--wash); }
+.pairs .chip { background: var(--paper); }
+.areas { align-content: start; }
+.areas section { display: grid; grid-template-columns: 11rem 1fr; gap: 1.25rem; }
+.areas section ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: .625rem; }
+.areas li { padding: 1.125rem 1.25rem 1.25rem; border-radius: var(--r2); background: var(--wash); font-size: .9375rem; line-height: 1.62; }
+.areas li b { display: block; margin-bottom: .25rem; font-weight: 700; font-size: var(--t5); }
+.jobs { grid-template-rows: auto 1fr auto; }
+.jobs > div { display: grid; grid-template-columns: 1fr 1fr; gap: .625rem; align-items: start; }
+.jobs section { padding: 1.375rem 1.5rem .875rem; border-radius: var(--r2); background: var(--wash); }
+.jobs h2 { margin-bottom: .5rem; }
+.jobs li { display: grid; grid-template-columns: 6.25rem 1fr; gap: 0 .75rem; align-items: baseline; padding: .5625rem 0; border-top: .0625rem solid var(--line); line-height: 1.5; }
+.jobs li .chip { justify-self: start; background: var(--paper); }
+.jobs li em { grid-column: 2; color: var(--mid); font-size: var(--t6); }
+.jobs li em:empty { display: none; }
+
+/* ── 폰과 세로 태블릿 ── 두 칸을 한 칸으로 */
+@media screen and (max-width: 899.98px) {
+  .panel, .beside, .above, .alone, .alone.counted, .jobs, .areas { display: flex; flex-direction: column; gap: 1.25rem; padding: 1.25rem 1.125rem 2rem; }
+  .alone h2 { font-size: var(--t1); }
+  .panel .mat { aspect-ratio: 5 / 4; }
+  .above .mat { aspect-ratio: 16 / 10; }
+  .frame .zoom { padding: .75rem; }
+  .frame.sits .zoom { padding: 1rem 1rem 0; }
+  .board .mat { aspect-ratio: auto; padding: 1.25rem; }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .panel .blocks.cards { grid-template-columns: minmax(0, 1fr); max-height: none; gap: .5rem; }
+  .blocks.cards > div, .alone .blocks > div { gap: .625rem; padding: 1.125rem 1.25rem 1.25rem; }
+  .blocks.linked > div + div::before { left: 1.25rem; top: -1.25rem; rotate: 90deg; }
+  .blocks:not(.cards) > div { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+  .panel .bubble { margin: 0 0 0 .5rem; padding: 1.125rem 1.25rem 1.25rem; }
+  .alone .bubble p { font-size: var(--t4); line-height: 1.62; letter-spacing: -.025em; }
+  .shift { flex-direction: column; gap: .5rem; }
+  .shift span { padding: 1rem 1.125rem 1.125rem; }
+  .areas section { grid-template-columns: minmax(0, 1fr); gap: .625rem; }
+  .areas section ul { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
+  .jobs li { grid-template-columns: 5.5rem 1fr; }
+  .links .btn { width: 100%; }
+  .pairs, .jobs > div { grid-template-columns: minmax(0, 1fr); }
+}
+@media screen and (min-width: 600px) and (max-width: 899.98px) {
+  .panel, .beside, .above, .alone, .alone.counted, .jobs, .areas { padding: 1.5rem 2rem 2.75rem; gap: 1.5rem; }
+  .panel .blocks.cards.tall { grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+  .alone .blocks.linked > div + div::before { left: -1.25rem; top: .875rem; rotate: none; }
+  .shift { flex-direction: row; }
+  .links .btn { width: max-content; }
+}

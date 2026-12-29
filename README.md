@@ -1,6 +1,6 @@
 # silverhoo.github.io
 
-김은후의 개인 사이트입니다. 작업, 사진, 회고, 활동, 포트폴리오, CV가 한 번호 체계(0–23)로 이어집니다. GitHub Pages로 배포합니다.
+김은후의 개인 사이트입니다. 첫 화면에서 다섯 자아(수업, 대외활동, 개인 활동, 사진가, 헬스) 가운데 하나를 고르면 그 안의 작업 이름이 뜨고, 이름을 고르면 내용이 펼쳐집니다. GitHub Pages로 배포합니다.
 
 ## 고치는 곳
 
@@ -9,29 +9,29 @@
 | 하려는 일 | 고칠 파일 |
 |---|---|
 | 작업 글을 고치거나 새로 쓰기 | `content/work/<이름>.toml` |
-| 작업을 더하거나 순서를 바꾸기 | `content/site.toml`의 `works`. 번호는 이 순서에서 나옵니다 |
+| 작업의 차례를 바꾸기 | `content/site.toml`의 `works` |
+| 자아의 이름, 자아마다 들어갈 작업 | `content/selves.toml` |
 | 작업을 잠시 내리기 | 그 작업 파일 맨 위에 `hidden = true` |
 | 소개 문장, 소속, 이력, 수상, 연락처 | `content/site.toml` |
 | 활동, 관심사, 근황, 앞으로 할 것 | `content/activity.toml` |
 | 작업 그림 | `assets/work/`에 넣고 작업 파일의 `file`에 이름을 적습니다 |
 
-작업 파일 하나에서 홈의 낱장과 표 한 줄, 소개 쪽, 포트폴리오 한 장, CV 한 줄이 함께 나옵니다. 사진 장수와 홈에 보이는 사진은 `photo/js/photos.js`와 `photo/js/home.js`에서 읽습니다.
+작업 파일 하나에서 첫 화면의 카드와 펼친 내용, 소개 쪽, 포트폴리오 한 장, CV 한 줄이 함께 나옵니다. 새 작업을 더할 때는 `content/work/req.toml`을 베껴 시작하고, `content/site.toml`의 `works`와 `content/selves.toml`의 자아 하나에 이름을 적습니다.
 
-## 작업의 색과 그림
+사진 장수와 첫 화면에 보이는 사진은 `photo/js/photos.js`와 `photo/js/home.js`에서 읽습니다. 첫 화면에 새 사진을 고르면 `build.py`가 ffmpeg으로 줄인 사진을 `assets/photo/`에 만들고, ffmpeg이 없으면 원본을 씁니다.
 
-작업 파일의 모양에 관한 칸은 아래와 같습니다. 새 작업을 더할 때는 `content/work/req.toml`을 베껴 시작합니다.
+## 작업 그림
+
+작업 파일에서 그림에 관한 칸은 아래와 같습니다.
 
 | 칸 | 뜻 |
 |---|---|
-| `tone`, `ink` | 작업의 바탕색과 그 위 글자색. 홈의 낱장, 번호 줄의 동그라미, 소개 쪽의 띠, 포트폴리오가 이 색을 씁니다. 두 색의 대비는 4.5:1 이상으로 고릅니다 |
-| `broken`, `rebuilt` | 끊긴 곳과 다시 짠 구조. 큰 글자에서 줄을 바꿀 자리를 ` / `로 적습니다 |
 | `[picture]`의 `file`, `alt` | 대표 그림과 그 설명 |
-| `near` | 홈의 낱장과 포트폴리오에 놓는, 더 당겨 자른 그림. 없으면 `file`을 씁니다 |
-| `fill` | 대표 그림의 바탕색. 자리가 그림보다 길 때 아래를 이 색으로 잇습니다 |
+| `near` | 그림 틀 안에 놓는, 더 당겨 자른 그림. 없으면 `file`을 씁니다. 크게 볼 때는 늘 `file`이 나옵니다 |
+| `ground` | 그림의 바탕색. 그림 틀도 이 색으로 채웁니다 |
 | `cut = true` | 바탕을 오려 낸 그림(투명한 webp) |
-| `bleed = true` | 인쇄물이나 사진처럼 창틀이 없는 그림. 모서리를 둥글리지 않고 오른쪽 끝까지 잇습니다 |
-| `dense = true` | 글씨가 작은 그림. 폰에서는 통째로 줄이지 않고 왼쪽 위를 크게 보입니다 |
-| `[[point.shot]]`의 `ground` | 과정 그림의 바탕색. 적으면 그림이 화면 폭 띠로 놓이고, 없으면 작업의 색을 옅게 깐 띠 위에 놓입니다 |
+| `stand` | `"fill"`은 틀을 가득 채우는 사진, `"sits"`는 아래가 잘려 틀의 바닥에 붙이는 그림 |
+| `[[point.shot]]` | 과정 그림. 바탕이 어두운 그림은 `ground`를 적으면 틀이 같은 색이 됩니다 |
 | `[board]` | 제품 화면을 보일 수 없는 작업에서 `[picture]` 대신 쓰는 구조 그림 |
 
 ## 구조
@@ -39,15 +39,21 @@
 ```
 index.html  work/  activity/  portfolio/  cv/     만들어진 쪽 (직접 고치지 않습니다)
 content/                                          글
-assets/home.css  home.js  print.css  work/        모양, 움직임, 인쇄, 작업 그림
+assets/parts.css  parts.js                        색, 글자, 부품 열여섯
+assets/panels.css  panels.js                      펼친 내용의 장면
+assets/home.css  home.js  data.js                 첫 화면 (data.js 는 만들어진 파일)
+assets/pages.css  pages.js  print.css             소개·활동·회고 쪽, 포트폴리오와 CV
+assets/me/  photo/  work/                         캐릭터, 줄인 사진, 작업 그림
 photo/                                            사진 사이트
 projects/retro/                                   회고 덱 (index.html 은 만들어진 쪽)
 projects/creativity/                              창의성과 AI
 viewer/                                           덱 보기 (PDF.js)
-tools/build.py  parts.py  pages.py  sheets.py     쪽을 만드는 도구
+tools/build.py  parts.py  selves.py  pages.py  sheets.py     쪽을 만드는 도구
 tools/check.py                                    깨진 링크와 없는 그림 찾기
 tools/sync.py                                     맥 폴더의 덱을 projects/ 로 옮기는 도구
 ```
+
+색은 `assets/parts.css` 맨 위에 자아마다 한 벌씩 적혀 있습니다. 글자색과 바탕색의 대비는 4.5:1 이상으로 고릅니다.
 
 ## 올리는 순서
 

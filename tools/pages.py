@@ -1,317 +1,195 @@
-"""읽는 쪽 — 홈, 작업 소개, 활동, 회고."""
+"""읽는 쪽. 첫 화면, 작업 소개, 활동, 회고."""
 from __future__ import annotations
 
-import re
+from parts import (asset, blocks, board, btn, bubble, card, chips, cover, deck_href, dot_btn, dots, esc, everyone, facts, flow, foot,
+                   frame, header, image, page, picture, say, steps, tag, toy)
+from selves import said
 
-from parts import GLYPH, WIRE, art, caption, deck_href, dots, esc, flow, lines, page, picture, prose, rail, tone
-
-ROWS = (("상황", "situation"), ("막힌 곳", "stuck"), ("한 일", "did"))
-LOOK_BACK = (("잘한 점", "good"), ("부족한 점", "lacking"), ("보완할 것", "next"))
-DARK = 96  # 그림 바탕색의 빨강이 이보다 작으면 어두운 바탕으로 보고 글자를 희게 한다
-
-
-def meta(work: dict) -> str:
-    """기간과 결과. 없는 칸은 어디서 한 일인지로 채운다."""
-    bits = [work.get("period") or work["kind"], work.get("result") or work["kind"]]
-    return ", ".join(dict.fromkeys(bits))
+WIDE = 2.1  # 이보다 납작한 그림은 글 옆에 두면 글씨가 안 보여 위에 넓게 놓는다. assets/panels.js 와 같은 값이다
+SHEETS, SCRIPTS = ("parts.css", "panels.css", "pages.css"), ("pages.js",)
 
 
-def dl(rows, cls: str = "") -> str:
-    """빈 값은 건너뛴다. 공개 쪽에 빈칸을 보이지 않는다."""
-    body = "".join(f"<div><dt>{esc(k)}</dt><dd>{v}</dd></div>" for k, v in rows if v)
-    return f'<dl{f" class={cls!r}" if cls else ""}>{body}</dl>'
+def inner(site: dict, *, title: str, desc: str, path: str, body: str, tone: str) -> str:
+    """첫 화면을 뺀 모든 읽는 쪽. 위에 방 하나가 있고 그 아래로 흰 종이가 이어진다."""
+    return page(site, title=title, desc=desc, path=path, tone=tone, css=SHEETS, js=SCRIPTS,
+                body=f'<main id="main">\n{body}\n</main>\n{foot(site)}')
 
 
-def work_link(site: dict, slug: str) -> dict | None:
-    return next((w for w in site["works"] if w["slug"] == slug), None)
+def room(left: str, right: str, *, back: tuple[str, str], label: str = "", cls: str = "") -> str:
+    return f"""<header class="stage room {cls}" id="top">
+<div class="side">{dot_btn(*back)}{label}</div>
+<div class="say">{left}</div>
+{right}
+</header>"""
 
 
-# ── 홈 ──
+# ── 첫 화면 ──
 
 def home(site: dict) -> str:
-    leaves = "\n".join(pin(w["slug"]) + leaf(w, eager=w["n"] == 1) for w in site["works"])
-    photos = "\n".join(pin(g["slug"], ' data-tone="dark"') + photo_leaf(g) for g in site["genres"])
-    body = f"""{intro(site)}
-<div class="leaves">
-{leaves}
-{index_leaf(site)}
-{photos}
-</div>"""
-    return page(site, title=site["name"], desc=said(site), path="/",
-                body=body, nav=rail(site, home=True), cls="home")
-
-
-def pin(key: str, more: str = "") -> str:
-    """낱장은 창 위쪽에 붙어 겹치므로 제자리를 알 수 없다. 번호가 찾아갈 자리를 낱장 앞에 따로 둔다."""
-    return f'<i class="pin" id="{key}" data-k="{key}"{more}></i>'
-
-
-def intro(site: dict) -> str:
-    facts = []
-    for f in site["fact"]:
-        value = esc(f["value"])
-        work = work_link(site, f.get("work", ""))
-        if work:
-            value = f'<a href="/work/{work["slug"]}/">{value}</a>'
-        facts.append((f["label"], value + (f'<small>{esc(f["note"])}</small>' if f.get("note") else "")))
-    mail = esc(site["email"])
-    facts.append(("연락", f'<a href="mailto:{mail}">{mail}</a>'))
-    return f"""<section class="intro" id="intro" data-k="intro" aria-labelledby="t-intro">
-<h1 id="t-intro">{statement(site)}</h1>{dl(facts, "facts")}
-</section>"""
-
-
-def said(site: dict) -> str:
-    """소개 문장을 선과 줄 바꿈 없이 글로만 쓴다."""
-    return site["statement"].replace("{line}", "").replace(" / ", " ")
-
-
-def statement(site: dict) -> str:
-    """선과 그 앞뒤 낱말은 한 줄에 붙여 둔다."""
-    text = lines(site["statement"])
-    text = re.sub(r"(\S+)\{line\}(\S+)", lambda m: f'<span class="keep">{m[1]}{GLYPH}{m[2]}</span>', text)
-    return text.replace("{line}", GLYPH)
-
-
-def turned(w: dict) -> str:
-    """끊긴 곳과 다시 짠 구조를 선 하나로 이은 두 문장."""
-    return (f'<p class="turned"><span><span class="sr">끊긴 곳: </span>{lines(w["two"]["broken"])}</span>{WIRE}'
-            f'<span><span class="sr">다시 짠 구조: </span>{lines(w["two"]["rebuilt"])}</span></p>')
-
-
-def leaf(w: dict, *, eager: bool = False, head: str = "") -> str:
-    """작업 하나를 창 하나에 담은 낱장. 바탕은 그 작업의 색이다."""
-    href, slug = f'/work/{w["slug"]}/', w["slug"]
-    which = f'<span class="sr">{esc(w["title"])} </span>'  # 링크만 모아 읽을 때 어느 작업인지 들리게
-    links = f'<a href="{href}">{which}작업 보기</a>'
-    if w.get("deck_item"):
-        links += f'<a href="{esc(deck_href(w["deck"], w["deck_item"], "/"))}">{which}회고 읽기</a>'
-    facts = dl([("맡은 일", esc(w.get("role"))), ("어디서", esc(w["kind"])),
-                ("기간", esc(w.get("period"))), ("결과", esc(w.get("result")))])
-    return f"""<section class="leaf" style="{tone(w)}" aria-labelledby="t-{slug}">
-<header class="tab"><h2 id="t-{slug}">{head}<a href="{href}"><span class="n">{w['n']}</span>{esc(w['title'])}</a></h2><p class="what">{esc(w['line'])}</p><p class="go">{links}</p></header>
-{turned(w)}
-<div class="about">{facts}<span class="num" aria-hidden="true">{w['n']}</span></div>
-<a class="art" href="{href}" tabindex="-1" aria-hidden="true" style="--vt:pic-{slug}">{art(w, near=True, eager=eager)}</a>
-</section>"""
-
-
-def index_leaf(site: dict) -> str:
-    """여덟 작업을 한눈에 견주는 표. 줄에 손을 올리면 그 작업의 색이 깔린다."""
-    rows = "\n".join(
-        f'<li style="--i:{w["n"]};{tone(w)}"><a class="row" href="/work/{w["slug"]}/" data-to="{w["slug"]}">'
-        f'<span class="n">{w["n"]}</span><b>{esc(w["title"])}</b>'
-        f'<span class="was"><span class="sr">끊긴 곳: </span>{esc(w["broken"])}</span>{WIRE}'
-        f'<span><span class="sr">다시 짠 구조: </span>{esc(w["rebuilt"])}</span></a></li>' for w in site["works"])
-    return f"""{pin("all")}<section class="leaf is-index" aria-labelledby="t-index">
-<h2 id="t-index">{esc(site["summary"])}</h2>
-<ol>
-{rows}
-</ol>
-</section>"""
-
-
-def photo_leaf(g: dict) -> str:
-    """왼쪽에서 고른 사진이 오른쪽에 크게 보인다. 사진을 누르면 사진 사이트의 그 사진으로 간다."""
-    href = f'/photo/?genre={g["slug"]}'
-    first = next((p for p in g["photos"] if 1.3 < p["w"] / p["h"] < 1.7), g["photos"][0])  # 큰 자리를 채우는 가로 사진부터 보인다
-    strip = "".join(
-        f'<a href="{href}&amp;photo={p["n"]}"{" class=on" if p is first else ""} data-big="/photo/{p["src"]}">'
-        f'<img src="/photo/{p["thumb"]}" width="{p["w"]}" height="{p["h"]}" loading="lazy" '
-        f'alt="{esc(g["title"])} 사진, {esc(p["date"])}"></a>' for p in g["photos"])
-    links = f'<a href="{href}">{esc(g["title"])} 사진 {g["count"]}장</a>'
-    if g["category"] == "EVENT":
-        links += f'<a href="/photo/events.html">행사별로 {g["total"]}장</a>'
-    line = f'<p class="what">{esc(g["line"])}</p>' if g.get("line") else ""
-    return f"""<section class="leaf is-photo" aria-labelledby="t-{g['slug']}">
-<header class="tab"><h2 id="t-{g['slug']}"><a href="{href}"><span class="n">{g['n']}</span>{esc(g['title'])}</a></h2>{line}<p class="go">{links}</p></header>
-<div class="strip">{strip}</div>
-<a class="big" href="{href}&amp;photo={first["n"]}" tabindex="-1" aria-hidden="true"><img src="/photo/{first["src"]}" width="{first["w"]}" height="{first["h"]}" loading="lazy" alt=""></a>
-</section>"""
+    """화면은 assets/home.js 가 그린다. 자바스크립트가 꺼져 있으면 작업과 쪽의 목록만 보인다."""
+    works = "".join(f'<li><a href="/work/{w["slug"]}/">{esc(w["title"])}</a>: {say(w["line"])}</li>' for w in site["works"])
+    body = f"""<main id="view"></main>
+<dialog id="zoom" aria-label="크게 보기"><button type="button" autofocus>닫기</button><img alt=""></dialog>
+<noscript><style>body {{ display: block; height: auto; overflow: auto; }} .switch {{ display: none; }} footer a {{ margin-right: 1em; }}</style>
+<h1>{esc(site["name"])}</h1><p>{say(said(site))}</p><ul>{works}</ul>{foot(site)}</noscript>"""
+    return page(site, title=site["name"], desc=said(site), path="/", tone="class", body=body,
+                css=("parts.css", "panels.css", "home.css"), js=("data.js", "parts.js", "panels.js", "home.js"))
 
 
 # ── 작업 소개 ──
 
 def work(site: dict, w: dict) -> str:
-    points = "\n".join(point(w, i, p) for i, p in enumerate(w["point"], 1))
-    body = f"""<article class="case" style="{tone(w)}">
-{case_cover(w)}
-{brief(w)}
-{turn(w)}
-{points}
-{look_back(w)}
-</article>
-{next_leaf(site, w)}"""
-    return page(site, title=w["title"], desc=f"{w['line']}. {w['broken']}. {w['rebuilt']}.",
-                path=f"/work/{w['slug']}/", body=body, nav=rail(site, work=w), cls="project")
+    s = w["self"]
+    scenes = [("한눈에", "top"), *((p["stage"], f"p{i}") for i, p in enumerate(w["point"], 1))]
+    scenes += [("돌아보며", "back")] if w.get("look_back") else []
+    left = (f'<h1 class="t1">{esc(w["title"])}</h1><p class="t4">{say(w["line"])}</p>'
+            + chips(dict.fromkeys([w["kind"], w.get("period"), w.get("result")]), "wall"))
+    body = "\n".join([
+        room(left, big_picture(w) + toy(s["id"]), back=(f"/#/{s['id']}/{w['slug']}", f"{s['name']}에서 보기"), label=tag(s, f"/#/{s['id']}")),
+        f'<nav class="bar" aria-label="이 쪽의 차례">{steps(scenes)}</nav>',
+        f'<section class="panel brief" aria-label="작업 소개"><p class="t4">{say(w["intro"])}</p>'
+        + facts([("맡은 일", w.get("role")), ("협업", w.get("team")), ("방법", w.get("methods"))]) + "</section>",
+        turn(w), *(point(i, p) for i, p in enumerate(w["point"], 1)), look_back(w), beside(site, w)])
+    return inner(site, title=w["title"], desc=f"{w['line']}. {w['broken']}. {w['rebuilt']}.", path=f"/work/{w['slug']}/", body=body, tone=s["id"])
 
 
-def case_cover(w: dict) -> str:
-    """홈의 낱장과 같은 색, 같은 그림에서 이어지는 첫 화면."""
-    bits = " ".join(f"<span>{esc(x)}</span>" for x in (w["kind"], w.get("period"), w.get("result")) if x)
-    if w.get("picture"):
-        big, note = caption(w["picture"]["alt"], "large", w["picture"]["file"])
-        pic = (f'<button class="art" type="button" popovertarget="large" tabindex="-1" aria-hidden="true" style="--vt:pic-{w["slug"]}">'
-               f'{art(w, eager=True)}</button>')
-    else:
-        big, note = "", esc(w["board"]["note"])
-        pic = f'<div class="art" style="--vt:pic-{w["slug"]}">{art(w)}</div>'
-    return f"""<header class="front">
-<h1><span class="n">{w['n']}</span>{esc(w['title'])}</h1>
-<div class="gist"><p class="line">{esc(w['line'])}</p><p class="bits">{bits}</p></div>
-{pic}
-</header>
-<p class="note">{note}</p>{big}"""
-
-
-def brief(w: dict) -> str:
-    facts = dl([("맡은 일", esc(w.get("role"))), ("협업", esc(w.get("team"))), ("방법", esc(w.get("methods")))])
-    return f'<section class="brief" aria-label="작업 소개">{facts}<p>{prose(w["intro"])}</p></section>'
+def big_picture(w: dict) -> str:
+    p = w.get("picture")
+    if not p:
+        return board(w["board"])
+    return frame(p["file"], p["alt"], f"large-{w['slug']}", near=p.get("near", ""), stand=p.get("stand", ""), cut=p.get("cut", False), ground=p.get("ground", ""))
 
 
 def turn(w: dict) -> str:
-    """끊긴 상태와 다시 짠 구조를 두 문장으로 고르고, 그 아래 그림이 바뀐다."""
+    """끊긴 상태와 다시 짠 구조를 위아래에 놓고, 그 아래에 바꾼 기준을 적는다."""
     a, b = w["shift"]
-    return f"""<section class="turn" aria-label="끊긴 곳과 다시 짠 구조">
-<div class="turned">
-<button type="button" data-set="cut" aria-pressed="false"><span>끊긴 곳</span><b>{lines(w['two']['broken'])}</b></button>{WIRE}
-<button type="button" data-set="new" aria-pressed="true"><span>다시 짠 구조</span><b>{lines(w['two']['rebuilt'])}</b></button>
-</div>
-{flow(w, row=True, state="cut")}
-<div class="shift"><p class="lab">바꾼 기준</p><p class="ab"><span>{esc(a)}</span><i aria-hidden="true">→</i><span class="sr">에서 </span><b>{esc(b)}</b></p><p class="why">{prose(w['shift_note'])}</p></div>
-</section>"""
-
-
-def point(w: dict, i: int, p: dict) -> str:
-    rows = dl([(label, prose(p[key])) for label, key in ROWS])
-    shots = "".join(shot(f"p{i}-{k}", s) for k, s in enumerate(p.get("shot", []), 1))
-    return f"""<section class="point" id="p{i}" data-k="p{i}" aria-labelledby="t-p{i}">
-<p class="mark"><span class="n">{w['n']}.{i}</span><span>{esc(p['stage'])}</span></p>
-<h2 id="t-p{i}">{esc(p['title'])}</h2>
+    rows = "".join(f'<div class="{cls}"><p class="chip">{label}</p><p class="t3">{say(text)}</p>{flow(w["flow"], cut=cut)}</div>'
+                   for cls, label, text, cut in (("cut", "끊긴 곳", w["broken"], True), ("new", "다시 짠 구조", w["rebuilt"], False)))
+    return f"""<section class="panel turn" aria-label="끊긴 곳과 다시 짠 구조">
 {rows}
-<dl class="learned"><div><dt>알게 된 것</dt><dd>{prose(p['learned'])}</dd></div></dl>
-{dots(p["dots"]) if p.get("dots") else ""}{shots}
+<h2 class="shift t1"><span><small>처음 기준</small><s>{say(a)}</s></span><span><small>바꾼 기준</small>{say(b)}</span></h2><p class="t4 why">{say(w["shift_note"])}</p>
 </section>"""
 
 
-def shot(key: str, s: dict) -> str:
-    """과정 그림 한 장. 창 폭을 다 쓰는 띠 위에 놓인다. ground 를 적은 그림은 그 색으로 띠를 채워 이어 붙인다."""
-    src, w, h = picture(s["file"])
-    big, note = caption(s["note"], key, s["file"] if s.get("enlarge", True) else "")
-    ground = s.get("ground")
-    cls = "step" + (" is-set" if ground else "") + (" is-dark" if ground and int(ground[1:3], 16) < DARK else "")
-    style = f' style="--ground:{ground}"' if ground else ""
-    return (f'<figure class="{cls}"{style}><img src="{src}" width="{w}" height="{h}" alt="" loading="lazy">'
-            f'<figcaption>{note}</figcaption>{big}</figure>')
+def point(i: int, p: dict) -> str:
+    """단계 하나. 놓는 꼴은 첫 화면의 장면과 같다(assets/panels.js 의 point)."""
+    first, *more = p.get("shot") or [None]
+    size = first and picture(first["file"])
+    kind = "alone" if not first else "above" if size["w"] / size["h"] > WIDE else "beside"
+    kind += " counted" if not first and p.get("dots") else ""
+    rows = [("상황", p["situation"]), ("막힌 곳", p["stuck"]), ("한 일", p["did"])]
+    learned = (dots(p.get("dots")) if first else "") + f'<p class="t4">{say(p["learned"])}</p>'
+    return f"""<section class="panel point {kind}" id="p{i}" aria-labelledby="t-p{i}">
+<div class="head"><p class="chip">{esc(p["stage"])}</p><h2 class="{"t2" if first else "t1"}" id="t-p{i}">{say(p["title"])}</h2></div>
+{"" if first else dots(p.get("dots"))}{blocks(rows, "" if first else "cards linked tall")}
+{shot(first, f"p{i}-1") if first else ""}{bubble(learned, "알게 된 것")}{"".join(shot(s, f"p{i}-{k}") for k, s in enumerate(more, 2))}
+</section>"""
+
+
+def shot(s: dict, key: str) -> str:
+    return frame(s["file"], s["note"], key, ground=s.get("ground", ""), zoom=s.get("enlarge", True))
 
 
 def look_back(w: dict) -> str:
     back = w.get("look_back")
     if not back:
         return ""
-    cols = dl([(label, prose(back.get(key))) for label, key in LOOK_BACK])
-    deck = ""
-    if w.get("deck_item"):
-        href = esc(deck_href(w["deck"], w["deck_item"], f"/work/{w['slug']}/"))
-        deck = f'<p class="go"><a href="{href}">이 작업의 회고 {w["deck_item"]["pages"]}쪽 전부 읽기</a></p>'
-    return f"""<section class="back" id="back" data-k="back" aria-labelledby="t-back">
-<p class="mark"><span class="n">{w['n']}.{len(w['point']) + 1}</span></p><h2 id="t-back">돌아보며</h2>
-{cols}{deck}
+    deck = btn(deck_href(w["deck"], f"/work/{w['slug']}/"), f'회고 {w["deck"]["item"]["pages"]}쪽 읽기') if w["deck"] else ""
+    return f"""<section class="panel back" id="back" aria-labelledby="t-back">
+<h2 class="t2" id="t-back">돌아보며</h2>
+{blocks([("잘한 점", back.get("good")), ("부족한 점", back.get("lacking")), ("보완할 것", back.get("next"))], "cards")}
+<p class="links">{deck}</p>
 </section>"""
 
 
-def next_leaf(site: dict, w: dict) -> str:
-    """다음 작업의 낱장이 이어진다. 마지막 작업 다음은 사진이다."""
-    works = site["works"]
-    before = ""
-    if w["n"] > 1:
-        x = works[w["n"] - 2]
-        before = (f'<p class="before"><a href="/work/{x["slug"]}/" rel="prev"><span>이전 작업</span>'
-                  f'<span class="n">{x["n"]}</span>{esc(x["title"])}</a></p>')
-    after = leaf(works[w["n"]], head='<span class="sr">다음 작업 </span>') if w["n"] < len(works) else photo_leaf(site["genres"][0])
-    return f'<nav class="next" aria-label="이전과 다음 작업">{before}{after}</nav>'
+def beside(site: dict, w: dict) -> str:
+    """이전 작업과 다음 작업. 마지막 작업 다음은 사진이다."""
+    works, at = site["works"], site["works"].index(w)
+    rows = [("이전 작업", works[at - 1])] if at else []
+    rows += [("다음 작업", works[at + 1])] if at + 1 < len(works) else []
+    cards = "".join(f'<li data-tone="{x["self"]["id"]}"><p class="t6">{label}</p>'
+                    + card(f"/work/{x['slug']}/", cover(x), x["title"], x["line"], [x["kind"], x.get("period")]) + "</li>" for label, x in rows)
+    if at + 1 == len(works):
+        g = site["genres"][0]
+        first = g["photos"][0]
+        pic = f'<span class="cover pic"><img src="/photo/{first["thumb"]}" width="{first["w"]}" height="{first["h"]}" alt="" loading="lazy"></span>'
+        cards += (f'<li data-tone="all"><p class="t6">다음은 사진</p>'
+                  + card(f"/photo/?genre={g['slug']}", pic, g["title"], g.get("line", ""), [f"{g['total']}장"]) + "</li>")
+    return f'<nav class="beside-works" aria-label="이전과 다음"><ul>{cards}</ul></nav>'
 
 
 # ── 활동 ──
 
 def activity(site: dict) -> str:
     a = site["activity"]
-    about = "".join(f"<p>{esc(t)}</p>" for t in a["about"])
-    groups = "".join(activity_group(site, g) for g in a["group"])
-    coming = ""
-    if a["next"]:
-        coming = '<section><h2>앞으로 할 것</h2><ul class="plain">' + "".join(
-            f"<li>{esc(t)}</li>" for t in a["next"]) + "</ul></section>"
-    news = "".join(f'<li><time>{esc(n["when"])}</time><span>{esc(n["what"])}</span></li>' for n in a["news"])
-    body = f"""<div class="doc">
-<header class="doc-head"><h1>활동</h1><div class="lead">{about}</div></header>
-<section><h2>수상</h2>{award_list(site)}</section>
-<section><h2>해 온 일</h2><div>{groups}</div></section>
-{coming}
-<section><h2>관심사</h2>{interests(a)}</section>
-<section><h2>근황</h2><ul class="when">{news}</ul></section>
-</div>"""
-    return page(site, title="활동", desc=a["interest"], path="/activity/", body=body, nav=rail(site), cls="docs")
+    left = '<h1 class="t1">활동</h1>' + "".join(f"<p>{say(t)}</p>" for t in a["about"])
+    projects, *photos = a["group"]
+    coming = f'<section class="panel rows"><h2 class="t2">앞으로 할 것</h2><ul>{"".join(f"<li><b>{say(t)}</b></li>" for t in a["next"])}</ul></section>' if a["next"] else ""
+    news = "".join(f'<li><span class="chip">{esc(n["when"])}</span><b>{say(n["what"])}</b></li>' for n in a["news"])
+    body = "\n".join([
+        room(left, everyone(), back=("/", "첫 화면"), cls="low"),
+        f'<section class="panel rows"><h2 class="t2">수상</h2>{done(site, a["award"])}</section>',
+        f'<section class="panel rows"><h2 class="t2">해 온 일</h2><h3 class="t4">{esc(projects["title"])}</h3>{done(site, projects["items"])}'
+        f'<div class="jobs">{"".join(group(site, g) for g in photos)}</div></section>',
+        coming, interests(a),
+        f'<section class="panel rows"><h2 class="t2">근황</h2><ul>{news}</ul></section>'])
+    return inner(site, title="활동", desc=a["interest"], path="/activity/", body=body, tone="all")
 
 
-def award_list(site: dict) -> str:
-    return '<ul class="when">' + "".join(activity_item(site, x) for x in site["activity"]["award"]) + "</ul>"
+def group(site: dict, g: dict) -> str:
+    return f'<section><h3 class="t4">{esc(g["title"].removeprefix("사진, "))} 사진</h3>{done(site, g["items"])}</section>'
 
 
-def activity_group(site: dict, g: dict) -> str:
-    return (f'<h3>{esc(g["title"])}</h3><ul class="when">'
-            + "".join(activity_item(site, x) for x in g["items"]) + "</ul>")
-
-
-def activity_item(site: dict, x: dict) -> str:
-    """작업이나 사진 묶음이 있는 활동은 그 자리로 이어진다."""
-    note = f'<small>{esc(x["note"])}</small>' if x.get("note") else ""
-    link = ""
-    work = work_link(site, x.get("work", ""))
-    if work:
-        link = f'<a href="/work/{work["slug"]}/"><span class="n">{work["n"]}</span>작업 보기</a>'
-    elif x.get("event"):
-        shots = site["events"][x["event"]]
-        link = (f'<a class="look" href="/photo/?event={x["event"]}"><span><span class="sr">{esc(x["what"])} </span>사진 {len(shots)}장</span>'
-                f'<img src="/photo/{shots[0]["thumb"]}" width="{shots[0]["w"]}" height="{shots[0]["h"]}" alt="" loading="lazy"></a>')
-    return f'<li><time>{esc(x.get("when", ""))}</time><span>{esc(x["what"])}{note}</span>{link}</li>'
+def done(site: dict, items: list[dict]) -> str:
+    """때와 한 일. 작업이나 사진 묶음이 있는 활동은 그 자리로 이어진다."""
+    rows = ""
+    for x in items:
+        w = next((w for w in site["works"] if w["slug"] == x.get("work")), None)
+        shots = site["events"].get(x.get("event"), [])
+        more = ""
+        if w:
+            more = f'<a class="more" href="/work/{w["slug"]}/">작업 보기</a>'
+        elif shots:
+            more = (f'<a class="more" href="/photo/?event={x["event"]}"><img src="/photo/{shots[0]["thumb"]}" width="{shots[0]["w"]}" height="{shots[0]["h"]}" '
+                    f'alt="" loading="lazy"><span><span class="sr">{esc(x["what"])} </span>{len(shots)}장</span></a>')
+        when = f'<span class="chip">{esc(x["when"])}</span>' if x.get("when") else "<span></span>"
+        note = f'<em>{say(x["note"])}</em>' if x.get("note") else ""
+        rows += f'<li>{when}<b>{say(x["what"])}</b>{note}{more}</li>'
+    return f"<ul>{rows}</ul>"
 
 
 def interests(a: dict) -> str:
     areas = ""
     for g in a["area"]:
-        items = "".join(f'<li><b>{esc(name)}</b><p>{esc(text)}</p>'
-                        + (f'<p class="term" lang="en">{esc(term[0])}</p>' if term else "") + "</li>"
+        items = "".join(f'<li><b>{say(name)}</b><p>{say(text)}</p>' + (f'<p class="term" lang="en">{esc(term[0])}</p>' if term else "") + "</li>"
                         for name, text, *term in g["items"])
-        areas += f'<div class="area"><h3>{esc(g["title"])}</h3><ul>{items}</ul></div>'
-    links = ""
-    for x in a["link"]:
-        did = f'<a href="{esc(x["href"])}">{esc(x["work"])}</a>' if x.get("href") else esc(x["work"])
-        links += f"<li><b>{esc(x['label'])}</b><span>{did}</span></li>"
-    return (f'<div><p class="big">{esc(a["interest"])}</p>{areas}'
-            f'<h3>관심사 사이를 잇는 것과, 그 연결에서 한 일</h3><ul class="pairs">{links}</ul></div>')
+        areas += f'<section><h3 class="t4">{say(g["title"])}</h3><ul>{items}</ul></section>'
+    pairs = "".join(f'<li><span class="chip">{say(x["label"])}</span><b class="t4">'
+                    + (f'<a href="{esc(x["href"])}">{say(x["work"])}</a>' if x.get("href") else say(x["work"])) + "</b></li>" for x in a["link"])
+    return f"""<section class="panel areas"><h2 class="t2">관심사</h2><p class="t3">{say(a["interest"])}</p>
+{areas}
+<h3 class="t3">관심사 사이를 잇는 것과, 그 연결에서 한 일</h3><ul class="pairs">{pairs}</ul></section>"""
 
 
 # ── 회고 ──
 
 def retro(site: dict) -> str:
-    items = "".join(retro_item(site, d) for d in site["decks"])
-    body = f"""<div class="doc">
-<header class="doc-head"><h1>회고</h1><div class="lead"><p>{esc(site['retro']['line'])}</p></div></header>
-<ul class="decks">{items}</ul>
-</div>"""
-    return page(site, title="회고", desc=site["retro"]["line"], path="/projects/retro/", body=body,
-                nav=rail(site), cls="docs")
+    s = next(x for x in site["selves"] if "retro" in x.get("extra", []))
+    left = f'<h1 class="t1">회고</h1><p class="t4">{say(site["retro"]["line"])}</p>'
+    body = room(left, toy(s["id"]), back=(f"/#/{s['id']}/retro", f"{s['name']}에서 보기"), label=tag(s, f"/#/{s['id']}"), cls="low") + "\n" + "\n".join(
+        deck(site, d) for d in site["decks"])
+    return inner(site, title="회고", desc=site["retro"]["line"], path="/projects/retro/", body=body, tone=s["id"])
 
 
-def retro_item(site: dict, d: dict) -> str:
-    item = d["item"]
-    href = esc(deck_href(d, item, "/projects/retro/"))
-    covers = "".join(f'<img src="/projects/retro/{esc(t)}" alt="" width="960" height="540"'
-                     f'{" class=on" if i == 0 else " loading=lazy"}>' for i, t in enumerate(item["thumbs"]))
-    work = work_link(site, d.get("work", ""))
-    see = f'<a href="/work/{work["slug"]}/"><span class="n">{work["n"]}</span>작업 보기</a>' if work else ""
-    mat = f' style="{tone(work)}"' if work else ""
-    return f"""<li class="deck"{mat}><a class="mat" href="{href}" tabindex="-1" aria-hidden="true"><span class="cover">{covers}</span></a>
-<div><h2><a href="{href}">{esc(d['title'])}</a></h2><p class="meta">{esc(d['kind'])}</p><p>{esc(d['line'])}</p>
-<p class="meta">{esc(d['steps'])}</p><p class="go"><a href="{href}">{item['pages']}쪽 읽기</a>{see}</p></div></li>"""
+def deck(site: dict, d: dict) -> str:
+    """덱 한 벌. 표지에 손을 올리면 앞장이 차례로 넘어간다(assets/pages.js)."""
+    item, href = d["item"], deck_href(d, "/projects/retro/")
+    covers = "".join(image({"src": f"/projects/retro/{t}", "w": 960, "h": 540}, more=' class="on"' if i == 0 else " loading=lazy")
+                     for i, t in enumerate(item["thumbs"]))
+    w = next((w for w in site["works"] if w["slug"] == d.get("work")), None)
+    see = btn(f"/work/{w['slug']}/", "작업 보기", "plain") if w else ""
+    return f"""<section class="panel deck-row" aria-labelledby="t-{d["base"]}">
+<a class="covers" href="{esc(href)}" tabindex="-1" aria-hidden="true">{covers}</a>
+<div class="about">{chips([d["kind"]])}<h2 class="t2" id="t-{d["base"]}">{say(d["title"])}</h2><p>{say(d["line"])}</p>{chips(d["steps"].split(", "))}
+<p class="links">{btn(href, f"{item['pages']}쪽 읽기")}{see}</p></div>
+</section>"""

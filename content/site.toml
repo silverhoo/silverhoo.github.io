@@ -5,16 +5,13 @@ name_en = "EUNHOO KIM"
 url = "https://silverhoo.github.io"
 email = "silverhoo@unist.ac.kr"
 
-# {line} 자리에 끊겼다가 이어지는 선이 들어간다. 빗금( / )은 넓은 화면에서 줄을 바꾸는 자리다.
-statement = "이해관계자 사이의 정보 흐름{line}에서 / 문제를 찾고 정의하며, 이를 시스템 관점에서 / 해결하는 디자이너 김은후입니다."
+# 빗금( / )은 포트폴리오 표지처럼 크게 쓸 때 줄을 바꾸는 자리다.
+statement = "이해관계자 사이의 정보 흐름에서 / 문제를 찾고 정의하며, 이를 시스템 관점에서 / 해결하는 디자이너 김은후입니다."
 summary = "이해관계자를 깊게 조사해 문제를 정의하고, 프로젝트마다 바꿔야 할 시스템을 구조로 다시 짰습니다."
 
-# 번호는 이 순서에서 나온다. content/work/<이름>.toml 하나가 작업 하나다.
+# 작업의 차례. content/work/<이름>.toml 하나가 작업 하나다. 어느 자아에 들어가는지는 content/selves.toml 에 적는다.
 # 잠시 내릴 작업은 그 파일 맨 위에 hidden = true 를 적는다.
 works = ["req", "cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anker"]
-
-# 사진은 이 번호부터 시작한다. 그 사이의 빈 번호가 다음 작업의 자리다.
-photo_start = 20
 
 [[fact]]
 label = "소속"
