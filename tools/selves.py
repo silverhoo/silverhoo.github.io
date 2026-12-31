@@ -1,4 +1,4 @@
-"""첫 화면의 자료. content/selves.toml 의 다섯 자아에 작업, 회고, 사진, 활동을 나눠 담아 assets/data.js 로 만든다."""
+"""첫 화면의 자료. content/selves.toml 의 네 자아에 작업, 회고, 사진, 활동을 나눠 담아 assets/data.js 로 만든다."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from parts import ROOT, TOYS, deck_href, picture
+from parts import ISLES, ROOT, TOYS, asset, deck_href, picture
 
 LONG_SIDE, THUMB = 1500, 260
 SHOOT = 157  # 「맡은 촬영」의 표지(2025 STadium). 첫 화면에 고른 행사 사진 가운데 하나여야 한다
@@ -79,5 +79,6 @@ def script(site: dict) -> str:
         items = [works[i] for i in s.get("works", []) if i in works] + [x for k in s.get("extra", []) for x in more[k]]
         n = sum(g["total"] for g in site["genres"]) if s["id"] == "photo" else len(items)
         selves.append({"id": s["id"], "name": s["name"], "note": s["note"].format(n=n), "items": items})
-    data = {"name": site["name"], "statement": said(site), "order": list(works), "selves": selves, "toys": TOYS}
+    data = {"name": site["name"], "statement": site["statement"].split(" / "), "selves": selves, "toys": TOYS, "isles": ISLES,
+            "me": {f.name: asset(f"assets/me/{f.name}") for f in sorted((ROOT / "assets/me").glob("*.*")) if f.suffix in (".avif", ".webp")}}
     return "// tools/build.py 가 만든 파일이다. 직접 고치지 않는다.\nwindow.DATA = " + json.dumps(data, ensure_ascii=False, indent=1) + ";\n"

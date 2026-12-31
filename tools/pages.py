@@ -32,8 +32,8 @@ def home(site: dict) -> str:
 <dialog id="zoom" aria-label="크게 보기"><button type="button" autofocus>닫기</button><img alt=""></dialog>
 <noscript><style>body {{ display: block; height: auto; overflow: auto; }} .switch {{ display: none; }} footer a {{ margin-right: 1em; }}</style>
 <h1>{esc(site["name"])}</h1><p>{say(said(site))}</p><ul>{works}</ul>{foot(site)}</noscript>"""
-    return page(site, title=site["name"], desc=said(site), path="/", tone="class", body=body,
-                css=("parts.css", "panels.css", "home.css"), js=("data.js", "parts.js", "panels.js", "home.js"))
+    return page(site, title=site["name"], desc=said(site), path="/", tone="project", body=body,
+                css=("parts.css", "panels.css", "home.css", "roam.css"), js=("data.js", "parts.js", "panels.js", "roam.js", "home.js"))
 
 
 # ── 작업 소개 ──

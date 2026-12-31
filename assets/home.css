@@ -8,67 +8,6 @@ body { --gap: .75rem; display: grid; grid-template-rows: 3rem minmax(0, 1fr); ga
 main { min-height: 0; }
 main > section { height: 100%; }
 
-[data-view=cast] .switch { visibility: hidden; }
-
-/* ── 화면 1: 고르기 ── */
-.cast { display: grid; grid-template-rows: minmax(0, 1fr) 7.75rem; gap: var(--gap); }
-.cast .stage { touch-action: pan-y; } /* 옆으로 미는 손짓을 브라우저가 가져가지 않게 한다 */
-.cast .toys .toy { --size: min(106cqh, 50.6cqw); left: 50%; bottom: calc(var(--size) * -.036); z-index: 1; translate: calc(-50% + var(--side, 0) * 7rem) 0; scale: .8; opacity: 0; transition: translate .55s var(--ease), scale .55s var(--ease), opacity .18s; }
-.toys [data-toy=field] { margin-left: -.75rem; } /* 트로피가 말풍선에 닿지 않게 */
-.cast .toys .on { translate: -50% 0; scale: 1; opacity: 1; transition: translate .6s var(--spring), scale .6s var(--spring), opacity .18s; view-transition-name: me; }
-.intro { position: absolute; z-index: 2; inset: 2.5rem auto 3rem 2.5rem; display: flex; flex-direction: column; align-items: flex-start; }
-.intro .t1 { font-size: calc(var(--t1) * 1.6); line-height: 1.1; }
-.intro .chips { margin-top: 1.25rem; }
-.intro .btn { margin-top: auto; }
-.cast .bubble { position: absolute; z-index: 2; right: 2.5rem; top: 2.5rem; width: 18.75rem; font-size: 1.0625rem; line-height: 1.66; letter-spacing: -.025em; }
-.pile { position: absolute; z-index: 2; right: 1.75rem; bottom: 4.25rem; }
-[data-for] { opacity: 0; visibility: hidden; translate: 0 .75rem; transition: opacity .15s, visibility 0s .15s, translate 0s .15s; }
-[data-for].on { opacity: 1; visibility: visible; translate: none; transition: opacity .3s .1s, translate .5s .1s var(--ease); }
-
-.roster ul { display: grid; grid-template-columns: repeat(5, 1fr); gap: .625rem; height: 100%; }
-
-/* 처음 열 때 한 번: 고른 자아가 방에 내려서고, 나머지가 타일에서 머리를 내민다 */
-.opening .toys .on { animation: land .9s .1s both; }
-.opening .tile .toy { animation: rise .6s calc(.55s + var(--n) * .07s) var(--spring) both; }
-.opening :is(.intro, .bubble, .pile) { animation: come .5s .75s backwards; }
-.paused .toy { animation-play-state: paused !important; } /* 그림이 늦어도 글은 먼저 나온다 */
-@keyframes land {
-  0% { translate: -50% -115%; scale: .94 1.08; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
-  46% { translate: -50% 0; scale: .96 1.05; animation-timing-function: ease-out; }
-  58% { translate: -50% 0; scale: 1.1 .86; animation-timing-function: ease-in-out; }
-  78% { translate: -50% 0; scale: .98 1.03; animation-timing-function: ease-in-out; }
-  100% { translate: -50% 0; scale: 1; }
-}
-@keyframes rise { from { translate: -50% 100%; } }
-@keyframes come { from { opacity: 0; } }
-
-/* ── 화면 2: 이름 목록 ── */
-.list { --w: min(42.5rem, 50cqw); }
-.list .side { width: 36rem; margin: 2.5rem 0 0 2.5rem; }
-.me .toy { --size: min(35rem, 74cqh); left: calc((100cqw - 2.5rem - var(--w)) / 2); bottom: calc(var(--size) * -.04); translate: -50% 0; z-index: 1; }
-.me .toy:first-child { view-transition-name: me; }
-.list.bare .toy { --size: min(48rem, 104cqh); left: 50%; }
-.works { position: absolute; z-index: 2; inset: 2.5rem 2.5rem 2.5rem auto; width: var(--w); display: grid; align-content: center; }
-.works ol { display: grid; grid-auto-rows: clamp(6.25rem, (100cqh - 5rem - (var(--n) - 1) * .625rem) / var(--n), 10.5rem); gap: .625rem; }
-.list.all .stage { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 1.25rem; padding: 1.75rem; background: var(--card); }
-.list.all .stage::before { display: none; }
-.list.all .side { margin: 0; width: auto; }
-.list.all h1 { flex: none; margin: 0 0 0 .5rem; }
-.grid { display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: .75rem; }
-.grid li { min-height: 0; }
-.grid .txt > span { min-height: 3.1em; } /* 설명이 한 줄이든 두 줄이든 표지의 높이가 같다 */
-
-/* 헬스: 커서 자리만 털 안쪽의 쇠가 드러난다 */
-.list.gym .stage { cursor: crosshair; touch-action: pan-y; }
-.two { --r: 0px; transition: --r .5s var(--ease); animation: peek 3.6s .8s var(--ease) both; }
-.two.held { --r: 6.5rem; animation: none; }
-.two .under { -webkit-mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000 97%, transparent); mask: radial-gradient(circle var(--r) at var(--x) var(--y), #000 97%, transparent); }
-@keyframes peek { /* 들어오면 한 번 저절로 훑고 지나가서, 움직여 볼 수 있다는 것을 알린다 */
-  0% { --r: 0px; --x: 9rem; --y: 16rem; }
-  25% { --r: 6rem; --x: 12rem; --y: 18rem; }
-  75% { --r: 6rem; --x: 22rem; --y: 24rem; }
-  100% { --r: 0px; --x: 24rem; --y: 25rem; }
-}
 
 /* ── 크게 보기 ── */
 #zoom { margin: auto; border: 0; padding: 0; max-width: 96vw; max-height: 94dvh; border-radius: var(--r3); background: #fff; cursor: zoom-out; }
@@ -77,120 +16,36 @@ main > section { height: 100%; }
 #zoom::backdrop { background: rgb(20 19 21 / .86); }
 
 /* ── 화면이 바뀔 때 ── */
-::view-transition-group(*) { z-index: 2; animation-duration: .6s; animation-timing-function: cubic-bezier(.3, .75, .1, 1); }
+.top { view-transition-name: top; }
+::view-transition-group(*) { z-index: 4; animation-duration: .6s; animation-timing-function: cubic-bezier(.3, .75, .1, 1); }
 ::view-transition-group(root) { z-index: 0; }
-::view-transition-group(sheet) { z-index: 1; } /* 새로 생긴 종이가 맨 위에 올라와 제목과 그림을 덮지 않게 한다 */
+::view-transition-group(sheet) { z-index: 3; } /* 새로 생긴 종이가 맨 위에 올라와 제목과 그림을 덮지 않게 한다 */
+::view-transition-group(top) { z-index: 3; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 ::view-transition-old(*):only-child { animation-duration: .2s; } /* 이어지지 않는 것은 먼저 비켜난다 */
 ::view-transition-old(sheet), ::view-transition-new(sheet) { height: 100%; object-fit: cover; object-position: 0 0; }
 
-/* ── 낮은 창 ── 말풍선과 표지 묶음이 부딪치지 않게 */
-@media screen and (min-width: 900px) and (max-height: 680px) {
-  .cast { grid-template-rows: minmax(0, 1fr) 6.75rem; }
-  .intro { inset-block: 1.75rem; }
-  .cast .bubble { top: 1.75rem; }
-  .pile { bottom: 3.25rem; scale: .8; transform-origin: 100% 100%; }
-  .list .side { margin-top: 1.75rem; }
-  .works { inset-block: 1.25rem; }
-  .works ol { grid-auto-rows: clamp(5rem, (100cqh - 2.5rem - (var(--n) - 1) * .5rem) / var(--n), 10.5rem); gap: .5rem; }
-  .works .chips { display: none; }
-}
-/* ── 좁은 창 ── 캐릭터를 조금 왼쪽으로 옮기고 표지 묶음을 뺀다 */
-@media screen and (min-width: 900px) and (max-width: 1179.98px) {
-  .cast .toys .toy { --size: min(100cqh, 47cqw); left: 47%; }
-  .cast .bubble { right: 1.5rem; top: 1.5rem; }
-  .pile { display: none; }
-  .list { --w: min(42.5rem, 56cqw); }
-  .list .side { width: 22rem; }
-  .works .chips .chip:first-child:not(:last-child) { display: none; }
-  .grid .t3 { font-size: 1.25rem; }
-}
-@media screen and (min-width: 900px) and (max-height: 540px) { .pile { display: none; } }
-
 /* ── 폰과 세로 태블릿 ── */
 @media screen and (max-width: 899.98px) {
   body { --gap: .5rem; grid-template-rows: 2.75rem minmax(0, 1fr); padding: .625rem .625rem calc(.625rem + env(safe-area-inset-bottom)); }
-
-  .cast { grid-template-rows: minmax(0, 1fr) 5.5rem; }
-  .intro { inset: 1.25rem 1.25rem 1rem; }
-  .intro .chips { position: absolute; right: 0; top: calc(.88 * var(--t1)); translate: 0 -50%; justify-content: flex-end; max-width: 8.75rem; margin: 0; } /* 이름의 가운데 높이. 두 줄까지 쌓인다 */
-  .intro .btn { width: 100%; margin-top: auto; }
-  .cast .toys .toy { --size: min(104cqw, (100cqh - 11.975rem - 1.76 * var(--t1)) / (.925 - var(--head))); bottom: calc(4.25rem - var(--size) * .075); }
-  .cast .bubble { left: 1rem; right: 1rem; top: calc(2.5rem + 1.76 * var(--t1)); width: auto; padding: .8125rem .875rem; border-radius: 1.125rem; font-size: clamp(.8125rem, 3.64vw, .875rem); line-height: 1.6; }
-  .pile { display: none; }
-  .roster ul { gap: .375rem; }
-  .tile .toy { --size: 6.25rem; top: calc(5.4rem - var(--ey) * var(--size)); }
-  .tile .tag { height: 1.375rem; padding: 0 .4375rem; bottom: .3125rem; font-size: .75rem; }
-  .tile { border-radius: 1.125rem; }
-  .tile[aria-current] { box-shadow: 0 0 0 .125rem var(--page, var(--wash)), 0 0 0 .3125rem var(--ink); }
-
-  .list .stage { overflow-y: auto; display: flex; flex-direction: column; gap: 1rem; padding: 1.25rem .75rem .75rem; container-type: inline-size; }
-  .list .stage::before { display: none; }
-  .list .side { width: auto; margin: 0; padding: 0 .5rem; }
-  .list .side h1 { margin-top: .75rem; padding-right: 7.5rem; }
-  .list .me { position: absolute; right: 0; top: 0; width: 9.5rem; height: 9.75rem; overflow: clip; }
-  .list .me .toy { --size: 10.5rem; left: 50%; bottom: auto; top: 1rem; }
-  .list.bare .me { inset: 0; width: auto; height: auto; }
-  .list.bare .me .toy { --size: min(118cqw, 34rem, 100dvh - 6rem); top: auto; bottom: calc(12% - var(--size) * .125); }
-  .list.bare .stage::before { display: block; }
-  .list .works { position: relative; inset: auto; width: auto; }
-  .list .works ol { grid-auto-rows: auto; gap: .5rem; }
-  .list.all .stage { grid-template-rows: none; align-content: start; padding: 1.25rem .75rem .75rem; }
-  .list.all .side h1 { padding: 0; }
-  .grid { grid-template: none / minmax(0, 1fr); gap: .5rem; }
-  .grid .work { grid-template-rows: auto auto; height: auto; }
-  .grid .work .cover { aspect-ratio: 2 / 1; }
-  .grid .txt > span { min-height: 0; }
-}
-@media screen and (max-width: 379.98px) { .intro .chips { gap: .25rem; } .intro .chip { padding-inline: .4375rem; font-size: .75rem; } }
-@media screen and (max-width: 349.98px) { .intro .chips, .cast .bubble { display: none; } }
-/* 주소창이 떠 있는 폰처럼 짧으면, 단추를 구석의 동그라미로 줄이고 캐릭터를 바닥까지 키운다 */
-@media screen and (max-width: 599.98px) and (max-height: 719.98px) {
-  .cast .toys .toy { --size: min(104cqw, (100cqh - 8.975rem - 1.76 * var(--t1)) / (.875 - var(--head))); bottom: calc(1.25rem - var(--size) * .125); }
-  .intro .btn { width: 2.875rem; min-height: 0; padding: .25rem; align-self: flex-end; gap: 0; font-size: 0; }
-  .intro .btn i { width: 2.375rem; height: 2.375rem; }
-}
-@media screen and (min-width: 600px) and (max-width: 899.98px) {
-  .list .works ol { grid-auto-rows: clamp(9rem, (100dvh - 20rem) / var(--n), 15rem); }
-  .cast { grid-template-rows: minmax(0, 1fr) 7rem; }
-  .cast .toys .toy { --size: min(92cqw, 100cqh - 14rem); }
-  .cast .bubble { left: auto; top: 1.25rem; width: 18rem; }
-  .intro .chips { position: static; translate: none; max-width: none; margin-top: .875rem; }
-  .intro .btn { width: max-content; align-self: center; }
-  .tile .toy { --size: 9rem; top: calc(6.4rem - var(--ey) * var(--size)); }
-  .tile .tag { height: 1.75rem; padding: 0 .75rem; bottom: .5rem; font-size: .875rem; }
-  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .grid .txt > span { min-height: 3.1em; }
 }
 
-/* 눕힌 폰: 글은 왼쪽, 캐릭터는 오른쪽 */
-@media screen and (max-width: 899.98px) and (max-height: 500px) {
-  .cast { grid-template-rows: minmax(0, 1fr) 3.5rem; }
-  .intro { inset: 1rem 1.25rem; }
-  .intro .chips, .cast .bubble { display: none; }
-  .intro .btn { width: max-content; align-self: flex-start; }
-  .cast .toys .toy { --size: min(112cqh, 50cqw); left: 74%; bottom: calc(var(--size) * -.04); }
-  .tile .toy { --size: 5.25rem; top: calc(5.35rem - var(--ey) * var(--size)); }
-  .tile .tag { bottom: .25rem; height: 1.25rem; font-size: .75rem; }
-  .list .works ol { grid-auto-rows: 10rem; }
-  .work:not(.tall) .cover, .work:not(.tall) .cover.word { width: 15rem; aspect-ratio: auto; }
-}
-
-
-/* ── 화면 3: 펼치기 ── 왼쪽은 자아의 방(이름 목록과 캐릭터), 오른쪽은 흰 종이. 종이 위쪽의 장면 단추로 한 장면씩 본다 */
+/* ── 펼치기 ── 왼쪽은 자아의 방(이름 목록과 캐릭터), 오른쪽은 흰 종이. 종이 위쪽의 장면 단추로 한 장면씩 본다 */
 
 .open .stage { display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); padding: .75rem; }
 
 /* 왼쪽 */
 .rail { position: relative; display: flex; flex-direction: column; gap: 1.25rem; min-height: 0; padding: .75rem .75rem 0 .75rem; }
 .items { position: relative; z-index: 2; display: grid; gap: .125rem; margin-right: .5rem; }
-.items a { display: flex; align-items: center; min-height: 2.5rem; padding: .25rem 1rem; border-radius: 1.25rem; font-size: .9375rem; line-height: 1.35; transition: background-color .2s; }
-.items a[aria-current] { background: var(--paper); color: var(--ink); font-weight: 700; }
-.who { position: absolute; z-index: 1; inset: auto 0 0 -.75rem; height: 20rem; pointer-events: none; }
-.who .toy { --size: 20.5rem; left: 50%; bottom: -1.75rem; translate: -50% 0; view-transition-name: me; }
+.items a { display: flex; align-items: center; min-height: 2.5rem; padding: .25rem 1rem; border-radius: var(--round); font-size: .9375rem; line-height: 1.35; transition: background-color .2s; }
+.items a[aria-current] { background: var(--paper); color: var(--key); font-weight: 700; }
+.who { position: absolute; z-index: 1; inset: auto 0 -.75rem -.75rem; height: 20rem; pointer-events: none; }
+.who .toy { --size: 18.5rem; left: 50%; bottom: 0; translate: -50% 0; }
+
+@media screen and (min-width: 900px) and (max-height: 820px) { .rail:has(li:nth-child(6)) .items a { min-height: 2rem; } .rail:has(li:nth-child(6)) .toy { --size: 13.5rem; } } /* 작업이 여덟이면 캐릭터와 겹치지 않게 줄인다 */
 
 /* 오른쪽 */
-.sheet { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; overflow: clip; border-radius: calc(var(--r1) - .75rem); background: var(--paper); color: var(--ink); --ring: var(--ink); view-transition-name: sheet; }
+.sheet { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); min-width: 0; min-height: 0; overflow: clip; border-radius: calc(var(--r1) - .375rem); background: var(--paper); color: var(--ink); --ring: var(--ink); view-transition-name: sheet; }
 .bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .75rem .75rem .5rem; }
 .turns { display: flex; gap: .375rem; }
 .bar:has(li:only-child) { display: none; }
@@ -227,7 +82,7 @@ main > section { height: 100%; }
 .panel.photo .chips { justify-content: center; }
 .panel.rest { align-content: center; justify-items: center; grid-template-rows: auto auto; text-align: center; }
 .panel.rest .links { justify-content: center; }
-.is-photo .btn { --cta: #ffc533; --cta-on: #1d1c1e; --cta-dot: #ffffff; }
+.is-photo .btn { --cta: #d9a648; --cta-on: #1d1c1e; --cta-dot: #ffffff; }
 .is-photo .btn i { color: #1d1c1e; }
 
 /* 개인 활동, 맡은 촬영 */

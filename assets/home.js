@@ -1,11 +1,10 @@
 "use strict";
-// 화면은 셋이다. 고르기(#/) → 이름 목록(#/자아) → 펼치기(#/자아/작업/장면). 주소가 곧 상태라서 뒤로 가기와 링크 보내기가 된다.
+// 화면은 셋이다. 네 자아(#/) → 방(#/자아) → 펼치기(#/자아/작업/장면). 앞의 둘은 roam.js 가 그린다. 주소가 곧 상태라서 뒤로 가기와 링크 보내기가 된다.
 
-const { selves, statement, order } = window.DATA;
+const { selves, statement } = window.DATA;
 const view = document.querySelector("#view"), zoom = document.querySelector("#zoom"), body = document.body;
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 const byId = (list, id) => list.find((x) => x.id === id);
-const START = "class"; // 처음 열 때 골라 둔 자아
 const current = (a, on) => (on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
 let here = null, keyed = false; // 지금 화면, 마지막에 쓴 것이 키보드인지
 addEventListener("keydown", () => { keyed = true; }, true);
@@ -14,9 +13,9 @@ addEventListener("pointerdown", () => { keyed = false; }, true);
 /* ── 주소 ── */
 function read() {
   const [a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
-  if (a === "all") return { all: true };
   const owner = selves.find((s) => byId(s.items, a)); // 예전 첫 화면의 자리(#req, #event)로 들어온 링크
-  const self = owner ?? byId(selves, a), item = self && byId(self.items, owner ? a : b);
+  const self = owner ?? byId(selves, /^(class|field|all)$/.test(a) ? "project" : a), // 수업과 대외활동으로 나뉘어 있던 때의 링크
+    item = self && byId(self.items, owner ? a : b);
   return { self, item, at: item ? Math.min(Math.max(0, Math.trunc(c) || 0), panelsOf(item).length - 1) : 0 };
 }
 const link = (self, item, at) => `#/${[self?.id, item?.id, at || ""].filter(Boolean).join("/")}`;
@@ -25,13 +24,13 @@ const link = (self, item, at) => `#/${[self?.id, item?.id, at || ""].filter(Bool
 const PLAY = 2550, BREATH = 2400; // 한 번 움직이는 시간과 그 뒤에 가만히 쉬는 시간(ms)
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 const films = {}; // 움직이는 그림은 처음 필요할 때 한 번만 받는다. 못 받았으면 다음에 고를 때 다시 받는다
-const film = (id) => (films[id] ??= fetch(`/assets/me/${id}-loop.avif`).then((r) => r.ok && r.blob()).catch(() => null).then((b) => b || void delete films[id]));
+const film = (id) => (films[id] ??= fetch(id).then((r) => r.ok && r.blob()).catch(() => null).then((b) => b || void delete films[id]));
 const turns = new WeakMap(); // 지금 움직이는 차례인 캐릭터
 
 // 한 번 움직이고, 가만히 선 선명한 그림으로 쉬고, 다시 움직인다. 움직이는 그림은 한 번만 돌므로 그때마다 새 주소를 준다
 async function act(el, once) {
-  if (calm.matches || !el || turns.has(el)) return;
-  const id = el.dataset.toy, turn = {}, mine = () => turns.get(el) === turn, going = () => mine() && el.isConnected && !calm.matches;
+  if (calm.matches || !el?.dataset.film || turns.has(el)) return; // 펼친 화면의 상반신은 눈만 움직인다
+  const id = el.dataset.film, turn = {}, mine = () => turns.get(el) === turn, going = () => mine() && el.isConnected && !calm.matches;
   turns.set(el, turn);
   const blob = await film(id);
   while (going() && blob) {
@@ -57,100 +56,7 @@ function rest(el) {
   el.querySelector(".loop")?.remove();
 }
 
-/* ── 화면 1: 고르기 ── */
-const castView = () => `<section class="cast"><div class="stage"><h1 class="sr">${esc(window.DATA.name)}</h1>
-${selves.map((s) => `<div class="intro" data-for="${s.id}"><h2 class="t1">${esc(s.name)}</h2>${Chips(s.note.split(", "), "wall")}${Btn(link(s), `${s.name} 열기`)}</div>`).join("")}
-<div class="toys">${selves.map((s) => Toy(s.id)).join("")}</div>
-${Bubble(`<p>${clauses(statement)}</p>`, "plain")}
-${selves.map((s) => s.items.length ? `<div class="pile" data-for="${s.id}">${Fan(s.items, link(s))}</div>` : "").join("")}</div>
-<nav class="roster" aria-label="자아 고르기"><ul>${selves.map((s, n) => `<li style="--n:${n}">${Tile(s, link(s))}</li>`).join("")}</ul></nav></section>`;
-
-function pick(id) {
-  const tile = view.querySelector(`.tile[data-self="${id}"]`);
-  if (!tile || tile.matches("[aria-current]")) return;
-  const n = selves.findIndex((s) => s.id === id);
-  tone(id);
-  view.querySelectorAll("[data-for]").forEach((el) => el.classList.toggle("on", el.dataset.for === id));
-  view.querySelectorAll(".toys .toy").forEach((el, i) => { // 앞 번호는 왼쪽으로, 뒷 번호는 오른쪽으로 비켜선다
-    el.style.setProperty("--side", Math.sign(i - n));
-    el.classList.toggle("on", el.dataset.toy === id);
-    el.classList.contains("on") ? view.querySelector(".opening") || act(el) : rest(el);
-  });
-  view.querySelectorAll(".tile").forEach((el, i) => { // 나머지는 고른 쪽을 쳐다본다
-    current(el, el === tile);
-    el.dataset.look = i === n ? "" : i < n ? "right" : "left";
-  });
-}
-
-function startCast(from) {
-  const cast = view.querySelector(".cast"), tiles = view.querySelector(".roster ul");
-  if (!from && !calm.matches) enter(cast);
-  pick(from?.self?.id ?? START);
-  tiles.addEventListener("pointerover", (e) => e.pointerType === "mouse" && pick(e.target.closest(".tile")?.dataset.self));
-  tiles.addEventListener("focusin", (e) => pick(e.target.closest(".tile").dataset.self));
-  let touch = null; // 손가락으로는 한 번 누르면 고르고, 고른 것을 다시 누르면 들어간다. 무대를 옆으로 밀어도 바뀐다
-  cast.addEventListener("pointerdown", (e) => { touch = e.pointerType === "mouse" ? null : { x: e.clientX, y: e.clientY, was: view.querySelector(".tile[aria-current]").dataset.self }; });
-  tiles.addEventListener("click", (e) => {
-    const id = e.target.closest(".tile")?.dataset.self;
-    if (!id || !e.detail || !touch || touch.was === id) return; // detail 0 은 키보드의 Enter
-    e.preventDefault();
-    pick(id);
-  });
-  cast.querySelector(".stage").addEventListener("pointerup", (e) => {
-    const dx = touch ? e.clientX - touch.x : 0;
-    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(e.clientY - touch.y) * 1.5) return;
-    pick(selves[selves.findIndex((s) => s.id === touch.was) - Math.sign(dx)]?.id);
-  });
-}
-
-// 처음 열 때 한 번, 고른 자아가 무대에 내려서고 나머지가 타일에서 머리를 내민다
-function enter(cast) {
-  cast.classList.add("opening", "paused");
-  // 그림이 오기 전에 움직이면 빈 무대만 보인다. 그림을 기다리되 2.5초를 넘기지 않는다
-  const ready = Promise.allSettled([...cast.querySelectorAll(".tile .toy img")].map((i) => i.decode()));
-  Promise.race([ready, pause(2500)]).then(async () => {
-    cast.classList.remove("paused");
-    film(START); // 서 있는 그림 다섯이 먼저 온 뒤에 받는다
-    await pause(1500);
-    cast.classList.remove("opening");
-    act(cast.isConnected && cast.querySelector(".toys .on"));
-  });
-}
-
-/* ── 화면 2: 이름 목록 ── */
-// 아직 넣은 것이 없는 자아는 캐릭터만 가운데에 크게 선다
-const listView = (s) => `<section class="list ${s.id} ${s.items.length ? "" : "bare"}"><div class="stage"><div class="side">${DotBtn("#/", "자아 고르기", "left")}<h1 class="t2" tabindex="-1">${esc(s.name)}</h1>${s.items.length ? "" : Chips(s.note.split(", "), "wall")}</div>
-<figure class="me ${s.id === "gym" ? "two" : ""}">${Toy(s.id)}${s.id === "gym" ? `<span class="toy under">${still("chrome")}</span>` : ""}</figure>
-${s.items.length ? `<div class="works"><ol style="--n:${s.items.length}">${s.items.map((i) => `<li>${Work(i, link(s, i))}</li>`).join("")}</ol></div>` : ""}</div></section>`;
-
-const allView = () => `<section class="list all"><div class="stage"><div class="side">${DotBtn("#/", "자아 고르기", "left")}<h1 class="t2" tabindex="-1">전체 작업</h1></div>
-<ol class="grid">${order.map((id) => { const s = selves.find((x) => byId(x.items, id)), i = byId(s.items, id); return `<li>${Work(i, link(s, i), { tall: true, tone: s.id })}</li>`; }).join("")}</ol></div></section>`;
-
-function startList() {
-  const works = view.querySelector(".works ol"), me = view.querySelector(".me"), toy = me?.querySelector(".toy");
-  const see = (on) => { // 카드에 닿으면 캐릭터는 멈춰서 그쪽을 본다
-    me.dataset.look = on ? "right" : "";
-    on ? rest(toy) : act(toy);
-  };
-  works?.addEventListener("pointerover", (e) => see(e.target.closest(".work")));
-  works?.addEventListener("focusin", () => see(true));
-  works?.addEventListener("pointerleave", () => see(works.contains(document.activeElement)));
-  works?.addEventListener("focusout", (e) => works.contains(e.relatedTarget) || see(false));
-  me?.matches(".two") ? startUnder(me) : act(toy);
-}
-
-function startUnder(me) {
-  const under = me.querySelector(".under"), room = me.parentElement;
-  room.addEventListener("pointermove", (e) => {
-    const r = under.getBoundingClientRect();
-    me.classList.add("held");
-    me.style.setProperty("--x", `${e.clientX - r.left}px`);
-    me.style.setProperty("--y", `${e.clientY - r.top}px`);
-  });
-  room.addEventListener("pointerleave", () => me.classList.remove("held"));
-}
-
-/* ── 화면 3: 펼치기 ── */
+/* ── 펼치기 ── */
 function openView(s, item, at) {
   const scenes = panelsOf(item), next = s.items[(s.items.indexOf(item) + 1) % s.items.length];
   return `<section class="open is-${item.type}"><div class="stage"><aside class="rail"><div class="side">${DotBtn(link(s), `${s.name} 목록`, "left")}${Tag(s)}</div>
@@ -211,7 +117,6 @@ function startOpen(at) {
   const seen = new IntersectionObserver((list) => list.forEach((e) => {
     if (!e.isIntersecting || !here?.item) return;
     const at = Number(e.target.dataset.at);
-    if (at !== here.at) act(view.querySelector(".who .toy"), true); // 장면이 바뀔 때만 한 번 움직인다. 읽는 동안에는 가만히 있는다
     here = { ...here, at };
     mark(at);
     history.replaceState(null, "", link(here.self, here.item, here.at));
@@ -220,21 +125,22 @@ function startOpen(at) {
 }
 
 /* ── 그리기 ── */
-const home = document.querySelector(".home img");
 function tone(id) { // 색 짝 한 벌을 화면 전체에 건다
   body.dataset.tone = id;
-  home.hidden = id === "all";
-  if (id !== "all") home.src = `/assets/me/${id}-prop.avif`;
+}
+
+function settle(self, item) { // 제목, 색, 머리의 얼굴을 지금 보이는 자아에 맞춘다
+  document.title = [item?.title, self?.name, "김은후"].filter(Boolean).join(" | ");
+  document.querySelectorAll(".switch a").forEach((a, n) => current(a, selves[n] === self));
+  tone(self?.id ?? "night");
+  if (!item) here = { self: self ?? undefined, at: 0 };
 }
 
 function draw(to, from) {
-  const { self, item, all, at } = here = to;
-  document.title = [item?.title, self?.name ?? (all && "전체 작업"), "김은후"].filter(Boolean).join(" | ");
-  body.dataset.view = item ? "open" : self || all ? "list" : "cast";
-  document.querySelectorAll(".switch a").forEach((a, n) => current(a, selves[n] === self));
-  if (self || all) tone(self?.id ?? "all");
-  view.innerHTML = item ? openView(self, item, at) : all ? allView() : self ? listView(self) : castView();
-  item ? startOpen(at) : self || all ? startList() : startCast(from);
+  const { self, item, at } = here = to;
+  if (item) { body.dataset.view = "open"; settle(self, item); }
+  view.innerHTML = item ? openView(self, item, at) : roamView();
+  item ? startOpen(at) : startRoam(from, to);
 }
 
 // 같은 작업의 표지와 이름이 화면이 바뀌어도 이어지게 이름을 붙인다. 가려진 것에는 붙이지 않는다
@@ -249,12 +155,10 @@ function move() {
   const next = read(), from = here;
   zoom.close();
   if (from?.item && from.item === next.item) return go(next.at);
+  if (roam && !next.item) return roam.show(next.self?.id);
   const change = () => {
     const to = read(); // 전환을 기다리는 사이에 주소가 또 바뀌었을 수 있다
     draw(to, from);
-    if (!keyed || !from || to.item) return; // 키보드로 돌아오면 떠난 자리에, 새로 들어가면 그 화면의 제목에 초점을 둔다
-    const tile = from.self || !(to.self || to.all); // 고르기로 돌아오면 타일로
-    view.querySelector(from.item ? `[data-item="${from.item.id}"]` : tile ? `.tile[${from.self ? `data-self="${from.self.id}"` : "aria-current"}]` : ".side h1")?.focus({ focusVisible: true });
   };
   if (!from || !document.startViewTransition || calm.matches) return change();
   label();
@@ -276,12 +180,10 @@ document.addEventListener("keydown", (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || zoom.open) return;
   const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
   if (e.target.closest?.("[aria-disabled=true]")) return;
-  if (e.key === "Escape" && (here.self || here.all)) location.hash = here.item ? link(here.self) : "#/";
-  if (!way || (here.item && /Up|Down/.test(e.key) && play().contains(document.activeElement))) return; // 흰 면 안의 ↑↓ 는 브라우저가 넘긴다
+  if (e.key === "Escape" && here.self) location.hash = here.item ? link(here.self) : "#/";
+  if (roam || !way || (here.item && /Up|Down/.test(e.key) && play().contains(document.activeElement))) return; // 흰 면 안의 ↑↓ 는 브라우저가 넘긴다
   e.preventDefault();
-  if (here.item) return go(here.at + way);
-  const all = [...view.querySelectorAll(".tile, .work")], now = all.indexOf(document.activeElement), on = all.findIndex((a) => a.matches("[aria-current]"));
-  all[now < 0 && on < 0 ? 0 : ((now < 0 ? on : now) + way + all.length) % all.length]?.focus();
+  go(here.at + way);
 });
 
 addEventListener("hashchange", move);
