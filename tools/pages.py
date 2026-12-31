@@ -9,9 +9,9 @@ WIDE = 2.1  # 이보다 납작한 그림은 글 옆에 두면 글씨가 안 보�
 SHEETS, SCRIPTS = ("parts.css", "panels.css", "pages.css"), ("pages.js",)
 
 
-def inner(site: dict, *, title: str, desc: str, path: str, body: str, tone: str) -> str:
+def inner(site: dict, *, title: str, desc: str, path: str, body: str, tone: str, css: tuple[str, ...] = SHEETS, js: tuple[str, ...] = SCRIPTS) -> str:
     """첫 화면을 뺀 모든 읽는 쪽. 위에 방 하나가 있고 그 아래로 흰 종이가 이어진다."""
-    return page(site, title=title, desc=desc, path=path, tone=tone, css=SHEETS, js=SCRIPTS,
+    return page(site, title=title, desc=desc, path=path, tone=tone, css=css, js=js,
                 body=f'<main id="main">\n{body}\n</main>\n{foot(site)}')
 
 

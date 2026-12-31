@@ -1,0 +1,93 @@
+/* 읽는 소개 쪽. 가운데 한 줄로 글이 내려가고, 그림은 글 사이에 제목만 달고 놓인다. 색과 글꼴은 parts.css 것을 쓴다. */
+body { --col: 50rem; background: var(--paper); }
+body main { display: block; }
+body .top :is(.home, .out, .switch) { background: var(--wash); }
+
+/* ── 머리 ── */
+.intro { display: grid; justify-items: center; gap: 2.25rem; padding: 4.5rem 0 4rem; text-align: center; }
+.intro h1 { font-size: 3rem; font-weight: 700; line-height: 1.28; letter-spacing: -.045em; }
+.intro dl { display: grid; gap: .75rem; }
+.intro dl div { display: grid; grid-template-columns: 7rem minmax(0, 25rem); gap: 1.25rem; align-items: baseline; }
+.intro dt { color: var(--mid); font-size: var(--t6); }
+.heroes { display: flex; justify-content: center; align-items: flex-start; gap: 4.5rem; height: 40rem; overflow: hidden; border-radius: var(--r1); background: var(--card); }
+.heroes .pic { width: 19rem; flex: none; margin-top: 5.5rem; box-shadow: var(--lift); }
+.heroes .pic:nth-of-type(1) { margin-top: 9.5rem; }
+.heroes .pic:last-of-type { margin-top: 12.5rem; }
+
+/* ── 단 ── 오른쪽 차례는 읽는 동안 따라온다 */
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--col)) minmax(0, 1fr); column-gap: 2.5rem; padding: 2rem 0 5rem; }
+article { grid-area: 1 / 2; min-width: 0; font-size: 1.125rem; line-height: 1.9; }
+.toc { grid-area: 1 / 3; }
+.toc ol { position: sticky; top: 6rem; display: grid; gap: .625rem; margin-top: 5rem; font-size: var(--t6); line-height: 1.45; }
+.toc a { color: color-mix(in srgb, var(--ink) 66%, transparent); transition: color .2s; }
+.toc .l2 { padding-left: .75rem; }
+.toc a[aria-current] { color: var(--ink); font-weight: 700; }
+@media (hover: hover) { .toc a:hover { color: var(--ink); } }
+
+/* ── 글 ── */
+article section { padding-top: 4rem; }
+article section + section { margin-top: 5rem; border-top: 1px solid var(--line); }
+article h2 { font-size: 3rem; line-height: 1.2; letter-spacing: -.045em; }
+article h3 { margin-top: 6rem; font-size: 1.875rem; font-weight: 700; line-height: 1.4; letter-spacing: -.035em; }
+article h2 + h3 { margin-top: 3rem; }
+article h4 { margin-top: 4rem; font-size: 1.375rem; font-weight: 700; line-height: 1.5; letter-spacing: -.03em; }
+article p { margin-top: 1.5rem; }
+article h2 + p { margin-top: 2.5rem; }
+article strong, .claim { font-weight: 700; }
+.claim { font-size: 1.25rem; line-height: 1.75; letter-spacing: -.025em; }
+mark { padding: .1em .2em; margin: 0 -.1em; border-radius: .3em; background: var(--tint); color: inherit; font-weight: 700; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.ask { padding: 1.5rem 1.75rem; border-radius: var(--r3); background: var(--wash); color: var(--mid); font-weight: 700; line-height: 1.7; }
+.quote { margin: 2rem 0; padding: 1.5rem 1.75rem; border-radius: var(--r3); background: var(--wash); }
+.quote p { margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.7; }
+.quote figcaption { margin-top: .375rem; text-align: left; }
+article .links { margin-top: 3.5rem; }
+
+/* ── 그림 ── */
+article figure:not(.quote), .row { margin: 3rem 0; }
+article figcaption { margin-top: .875rem; color: var(--mid); font-size: var(--t6); line-height: 1.5; text-align: center; }
+.pic { display: block; width: 100%; overflow: hidden; border-radius: var(--r3); cursor: zoom-in; }
+.pic img { width: 100%; }
+.narrow .pic { width: 58%; margin-inline: auto; }
+.mid .pic { width: 80%; margin-inline: auto; }
+.phone .pic { width: 40%; margin-inline: auto; }
+.row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; }
+.row figure:not(.quote) { margin: 0; }
+.pic:is(.p-journey, .p-flow, .p-respect, .p-moment, .p-share, .p-home, .p-first-modes, .p-first-record, .p-first-share, .p-vt) { box-shadow: 0 0 0 1px var(--line); }
+.pic.p-vt { padding: 1.5rem; background: #f5f5f3; }
+.pic.p-flow { padding: 1.5rem 1.75rem; background: #fff; }
+.pic:is(.p-hero, .p-pick) { border-radius: 14.7% / 7.05%; }
+.pic:is(.p-respect, .p-home) { border-radius: 8.6% / 3.97%; }
+.pic:is(.p-moment, .p-share) { border-radius: 6% / 2.77%; }
+body .beside-works { margin-top: 1rem; }
+body .beside-works .work { background: var(--wash); }
+body .foot { margin-top: 1rem; }
+
+@media (max-width: 1099.98px) {
+  .cols { grid-template-columns: minmax(0, var(--col)); justify-content: center; }
+  .toc, article { grid-area: auto; }
+  .toc ol { position: static; margin-top: 1.5rem; padding: 1.5rem 1.75rem; border-radius: var(--r2); background: var(--wash); }
+  .heroes { gap: 4%; height: 32rem; }
+  .heroes .pic { width: min(16rem, 27%); }
+}
+@media (max-width: 699.98px) {
+  .intro { gap: 1.75rem; padding: 2.75rem 0 2.5rem; }
+  .intro h1 { font-size: 1.875rem; text-wrap: balance; }
+  .intro h1 br { display: none; }
+  .intro dl { width: 100%; text-align: left; }
+  .intro dl div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; }
+  .heroes { gap: .75rem; height: auto; padding: 1.5rem 1rem; }
+  .heroes .pic, .heroes .pic:nth-of-type(1), .heroes .pic:last-of-type { width: auto; flex: 1 1 0; margin-top: 0; }
+  article, .intro { padding-inline: .5rem; }
+  article { font-size: 1.0625rem; line-height: 1.85; }
+  article section { padding-top: 3rem; }
+  article section + section { margin-top: 3.5rem; }
+  article h2 { font-size: 2.25rem; }
+  article h3 { margin-top: 4rem; font-size: 1.5rem; }
+  article h4 { margin-top: 3rem; font-size: 1.1875rem; }
+  .claim, .quote p { font-size: 1.125rem; }
+  .narrow .pic, .mid .pic { width: 100%; }
+  .phone .pic { width: 64%; }
+  .row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+  .pic.p-flow, .pic.p-vt { padding: .75rem; }
+  .ask, .quote { padding: 1.25rem 1.375rem; }
+}

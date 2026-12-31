@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 
 import pages  # noqa: E402
+import read  # noqa: E402
 import selves  # noqa: E402
 import sheets  # noqa: E402
 
@@ -114,7 +115,8 @@ def main() -> None:
     out = {"index.html": pages.home(site), "activity/index.html": pages.activity(site),
            "projects/retro/index.html": pages.retro(site),
            "portfolio/index.html": sheets.portfolio(site), "cv/index.html": sheets.cv(site),
-           **{f"work/{w['slug']}/index.html": pages.work(site, w) for w in site["works"]}}
+           **{f"work/{w['slug']}/index.html": (read if (read.SOURCES / f"{w['slug']}.md").exists() else pages).work(site, w)
+              for w in site["works"]}}
     for rel, text in out.items():
         path = ROOT / rel
         path.parent.mkdir(parents=True, exist_ok=True)

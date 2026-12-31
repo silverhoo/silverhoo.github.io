@@ -9,6 +9,7 @@
 | 하려는 일 | 고칠 파일 |
 |---|---|
 | 작업 글을 고치거나 새로 쓰기 | `content/work/<이름>.toml` |
+| 작업 소개 쪽을 줄글로 길게 쓰기 | `content/read/<이름>.md` (그림은 `assets/read/<이름>/`). 있으면 소개 쪽만 이 글로 바뀝니다 |
 | 작업의 차례를 바꾸기 | `content/site.toml`의 `works` |
 | 자아의 이름, 자아마다 들어갈 작업 | `content/selves.toml` |
 | 작업을 잠시 내리기 | 그 작업 파일 맨 위에 `hidden = true` |
@@ -43,12 +44,13 @@ assets/parts.css  parts.js                        색, 글자, 부품 열여섯
 assets/panels.css  panels.js                      펼친 내용의 장면
 assets/home.css  home.js  data.js                 첫 화면 (data.js 는 만들어진 파일)
 assets/pages.css  pages.js  print.css             소개·활동·회고 쪽, 포트폴리오와 CV
+assets/read.css  read.js  read/                   줄글로 읽는 소개 쪽과 그 그림
 assets/me/  photo/  work/                         캐릭터, 줄인 사진, 작업 그림
 photo/                                            사진 사이트
 projects/retro/                                   회고 덱 (index.html 은 만들어진 쪽)
 projects/creativity/                              창의성과 AI
 viewer/                                           덱 보기 (PDF.js)
-tools/build.py  parts.py  selves.py  pages.py  sheets.py     쪽을 만드는 도구
+tools/build.py  parts.py  selves.py  pages.py  read.py  sheets.py     쪽을 만드는 도구
 tools/check.py                                    깨진 링크와 없는 그림 찾기
 tools/sync.py                                     맥 폴더의 덱을 projects/ 로 옮기는 도구
 ```
