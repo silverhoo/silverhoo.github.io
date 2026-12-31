@@ -1,0 +1,144 @@
+/* 첫 화면과 방. 사진 스튜디오처럼 종이 배경에 조명이 떨어진다. 바탕(.tint) → 방(.room) → 단추 차례로 겹치고, 자리와 크기는 roam.js 가 정한다 */
+.roam, .tint, .room { position: fixed; inset: 0; }
+.roam { --ink: #1f1d1a; --soft: #6d675e; height: 100dvh !important; overflow: clip; background: radial-gradient(75% 26% at 48% 84%, #fbfaf8, #0000), radial-gradient(70% 90% at 26% 8%, #faf9f6, #0000), #e8e6e1; color: var(--ink); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.roam [data-tone=project], .roam[data-tone=project] { --wall: #cdd4e0; --lamp: #f1f4f8; --ink: #1c2a52; --soft: #55617f; }
+.roam [data-tone=self], .roam[data-tone=self] { --wall: #dfd2cd; --lamp: #f8f3f0; --ink: #54212b; --soft: #81605f; }
+.roam [data-tone=photo], .roam[data-tone=photo] { --wall: #211f1c; --lamp: #57514a; --ink: #f5f1e9; --soft: #b9b1a4; }
+.roam [data-tone=gym], .roam[data-tone=gym] { --wall: #e2d3c5; --lamp: #faf4ec; --ink: #5f2a15; --soft: #87604b; }
+.tint { background: radial-gradient(60% 24% at 44% 78%, color-mix(in srgb, var(--lamp) 85%, transparent), #0000), radial-gradient(70% 95% at 30% 18%, color-mix(in srgb, var(--lamp) 80%, transparent), #0000), var(--wall); opacity: 0; transition: opacity .35s; }
+.inside .tint { opacity: 1; transition-duration: .5s; }
+
+/* 첫 화면: 소개와 네 자아. 가리킨 자아에게 빛이 켜지고 나머지는 물러난다 */
+.intro { position: absolute; left: 4.17%; top: 6.5rem; font-size: 1.75rem; font-weight: 400; line-height: 1.5; letter-spacing: -.045em; }
+.intro span { display: block; }
+.intro, .door { transition: opacity .45s .25s; }
+.inside :is(.intro, .door) { opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.room { pointer-events: none; }
+.beam { position: absolute; width: 34%; height: 76%; bottom: 6%; background: radial-gradient(50% 50% at 50% 50%, #fff, #0000); opacity: 0; transition: opacity .6s; translate: -4.5% 0; }
+.lit .beam { opacity: 1; }
+.roam:not(.inside) :is(.land, .door) { transition: opacity .5s; }
+.some:not(.inside) .room:not(.lit) :is(.land, .door) { opacity: .4; }
+.inside .beam { opacity: 0; transition-duration: .3s; }
+.door { position: absolute; bottom: 0; width: 25%; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 0 2rem 4.17%; color: #1f1d1a; line-height: 1.4; outline-offset: -.5rem; pointer-events: auto; }
+.door b { font-size: 1.5rem; font-weight: 400; letter-spacing: -.045em; }
+.door span { font-size: .9375rem; letter-spacing: -.02em; color: #6d675e; }
+[data-self=self] :is(.door, .beam) { left: 25%; }
+[data-self=photo] :is(.door, .beam) { left: 50%; }
+[data-self=gym] :is(.door, .beam) { left: 75%; }
+
+/* 방 */
+.land { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; transition: opacity .2s; }
+.cut .land { opacity: 0; }
+.land > * { position: absolute; }
+.seat img, .item img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.seat .isle { position: absolute; inset: 0; aspect-ratio: auto; transition: opacity .3s; }
+.seat .isle > .loop { inset: auto; left: var(--ax); top: var(--ay); width: var(--aw); height: var(--ah); }
+.seat.empty .isle { opacity: 0; }
+/* 멈춘 그림과 움직이는 그림의 투명도를 더해서 1 이 되게 잇는다. 그래야 옅은 그림자에 이음선이 없다 */
+.seat .isle { isolation: isolate; --h: linear-gradient(90deg, #0000 calc(var(--ax) + var(--aw) * .01), #000 calc(var(--ax) + var(--aw) * .07), #000 calc(var(--ax) + var(--aw) * .93), #0000 calc(var(--ax) + var(--aw) * .99)); --v: linear-gradient(#0000 calc(var(--ay) + var(--ah) * .01), #000 calc(var(--ay) + var(--ah) * .07), #000 calc(var(--ay) + var(--ah) * .93), #0000 calc(var(--ay) + var(--ah) * .99)); }
+.seat .isle.live > img:first-child { clip-path: none; mask: linear-gradient(#000 0 0), var(--h), var(--v); mask-composite: exclude, intersect; }
+.seat .isle.live > i { opacity: 0; }
+.seat .isle > .loop { clip-path: inset(.8%); mix-blend-mode: plus-lighter; mask: linear-gradient(90deg, #0000 1%, #000 7%, #000 93%, #0000 99%), linear-gradient(#0000 1%, #000 7%, #000 93%, #0000 99%); mask-composite: intersect; }
+.item { opacity: 0; transition: opacity .5s; pointer-events: none; }
+.item::after { content: ""; position: absolute; inset: 8% 25% 10% 12%; } /* 누르는 자리. 그림의 나머지는 그림자다 */
+.inside .item { opacity: 1; transition-delay: .35s; }
+.item img { pointer-events: none; }
+.inside .item::after { pointer-events: auto; }
+.walker { left: calc(var(--u) * -.9); top: calc(var(--u) * -1.55); width: calc(var(--u) * 2.5); height: calc(var(--u) * 2.1); overflow: hidden; transition: opacity .25s; } /* 물건보다 조금 앞을 걷는다 */
+.walker.gone { opacity: 0; }
+.walker img { width: 900%; height: 200%; }
+
+/* 물건 옆에 붙은 글. 앞에 서면 나타난다 */
+.plate { left: calc(var(--u) * (var(--at) + 1.32)); top: calc(var(--u) * -.95); width: min(27rem, var(--u) * 3.15, 50vw - var(--u) * 1.47 - 2.5rem); color: var(--ink); opacity: 0; visibility: hidden; translate: 0 calc(-50% + .75rem); transition: opacity .25s, translate .25s, visibility 0s .25s; }
+.plate.on { opacity: 1; visibility: visible; translate: 0 -50%; transition: opacity .5s .1s, translate .6s .1s var(--ease), visibility 0s; pointer-events: auto; }
+.plate h2 { font-size: min(2.625rem, var(--u) * .27); font-weight: 400; line-height: 1.25; letter-spacing: -.055em; text-wrap: balance; }
+.plate p { margin-top: .75rem; color: var(--soft); font-size: 1.0625rem; line-height: 1.6; letter-spacing: -.03em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.plate .kind { margin: 0 0 .5rem; font-size: .9375rem; }
+.enter { display: inline-flex; align-items: center; gap: .5rem; height: 3rem; margin-top: 1.75rem; padding: 0 1.25rem 0 1.375rem; border-radius: 2rem; background: var(--ink); color: var(--lamp); letter-spacing: -.03em; }
+[data-tone=photo] .enter { color: var(--wall); }
+
+/* 방에 들어서면 보이는 차례 */
+.lobby { --at: 0; left: calc(var(--u) * 1.85); width: min(33rem, var(--u) * 4.3, 50vw - var(--u) * .45 - 2.5rem); }
+.lobby p { margin-top: .25rem; }
+.roster { margin-top: 1.5rem; border-top: 1px solid color-mix(in srgb, var(--ink) 55%, transparent); }
+.roster a { display: flex; align-items: baseline; justify-content: space-between; gap: 1.5rem; padding: .75rem 0; border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); line-height: 1.5; letter-spacing: -.035em; transition: padding .35s var(--ease); }
+.roster b { flex: none; font-size: 1.125rem; font-weight: 400; }
+.roster span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--soft); font-size: .9375rem; }
+
+/* 어디까지 왔는지와 앞뒤로 가는 단추 */
+.pager { position: absolute; left: 50%; bottom: 1.75rem; translate: -50% 0; display: flex; align-items: center; gap: .25rem; color: var(--ink); opacity: 0; visibility: hidden; transition: opacity .4s; }
+.inside .pager:not([hidden]) { opacity: 1; visibility: visible; transition-delay: .3s; }
+.pager button { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; color: inherit; transition: background-color .2s; }
+.pager span { display: flex; }
+.pager a { display: grid; place-items: center; width: 1.375rem; height: 2.75rem; }
+.pager a::before { content: ""; width: .375rem; height: .375rem; border-radius: 1rem; background: currentColor; opacity: .3; transition: width .35s var(--ease), opacity .35s; }
+.pager a[aria-current] { width: 2.25rem; }
+.pager a[aria-current]::before { width: 1.5rem; opacity: 1; }
+.how { position: absolute; right: 2.5rem; bottom: 1.75rem; line-height: 2.75rem; color: var(--soft); font-size: .9375rem; letter-spacing: -.03em; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.inside .how { opacity: 1; transition-delay: .6s; }
+.inside.walked .how { opacity: 0; transition-delay: 0s; }
+.how span + span { display: none; }
+.heard { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* 머리: 방에서는 네 자아를 한 단추에 담고, 지금 자아의 이름을 펼친다 */
+:is([data-view=cast], [data-view=room]) .top { position: relative; z-index: 3; }
+[data-view=cast] .switch { visibility: hidden; }
+[data-view=room] .switch { gap: .125rem; padding: .3125rem; border-radius: 2rem; background: #ffffff80; box-shadow: inset 0 0 0 1px #ffffff80; }
+[data-view=room] .switch a { display: flex; align-items: center; border-radius: 2rem; color: #1f1d1a; }
+[data-view=room] .switch a[aria-current] { padding-right: 1rem; background: #fff; box-shadow: 0 .125rem .5rem #1f1d1a1a; }
+[data-view=room] .switch a[aria-current]::after { content: attr(title); margin-left: .5rem; font-size: .9375rem; letter-spacing: -.035em; }
+[data-view=room][data-tone=photo] .top { --ring: #fff; color: #fff; }
+[data-view=room][data-tone=photo] .switch { background: #ffffff1f; box-shadow: none; }
+
+@media (hover: hover) {
+  [data-view=room] .out a:hover, .pager button:hover { background: #ffffff80; }
+  [data-view=room][data-tone=photo] .out a:hover, [data-tone=photo] .pager button:hover { background: #ffffff24; }
+  .item img { transition: translate .4s var(--ease); }
+  .item:hover img { translate: 0 -2%; }
+  .enter { transition: gap .3s var(--ease); }
+  .enter:hover { gap: .875rem; }
+  .roster a:hover { padding-left: .75rem; }
+  .pager a:hover::before { opacity: .8; }
+}
+@media (pointer: coarse) { .how span { display: none; } .how span + span { display: inline; } }
+
+/* 긴 창에서는 네 자아가 두 줄로 서고, 방의 글은 물건 아래로 내려온다. .tall 은 roam.js 가 붙인다 */
+.tall .intro { left: 1.25rem; top: 5rem; font-size: min(4.6vw, 1.75rem); }
+.tall .door { width: 50%; height: 33%; padding: 0 0 .75rem 1.25rem; }
+.tall .beam { width: 60%; height: 36%; bottom: 1%; }
+.tall [data-self=photo] :is(.door, .beam) { left: 0; }
+.tall :is([data-self=self], [data-self=gym]) :is(.door, .beam) { left: 50%; }
+.tall :is([data-self=project], [data-self=self]) .door { bottom: 33%; }
+.tall :is([data-self=project], [data-self=self]) .beam { bottom: 34%; }
+.tall .door b { font-size: 1.25rem; }
+.tall .door span { font-size: .8125rem; }
+.tall .plate { left: calc(var(--u) * (var(--at) - .5) - 50vw + 1.25rem); top: calc(var(--u) * .5); width: calc(100vw - 2.5rem); translate: 0 .75rem; }
+.tall .lobby { left: calc(var(--u) * .1 - 50vw + 1.25rem); }
+.tall .plate.on { translate: 0 0; }
+.tall .plate h2 { font-size: min(2.25rem, 8vw); }
+.tall .plate p { margin-top: .5rem; font-size: 1rem; }
+.tall .enter { height: 2.75rem; margin-top: 1rem; }
+.tall .roster { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.25rem; margin-top: .75rem; }
+.tall .roster a { min-width: 0; padding: .5rem 0; }
+.tall .roster b { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1rem; }
+.tall .roster span { display: none; }
+.tall .pager { bottom: .5rem; }
+.tall .how { right: auto; left: 1.25rem; bottom: auto; top: 4rem; line-height: 1.5; }
+
+@media (max-width: 899.98px) {
+  .roam:not(.tall) .intro { top: 4.25rem; font-size: 1.125rem; }
+  .roam:not(.tall) .door { padding-bottom: .75rem; }
+  .roam:not(.tall) .door b { font-size: 1.125rem; }
+}
+@media (max-height: 720px) { .tall .roster { margin-top: .375rem; } .tall .roster a { padding: .1875rem 0; } .tall .lobby p { margin-top: 0; } .roam:not(.tall) .roster { margin-top: .875rem; } .roam:not(.tall) .roster a { padding: .4375rem 0; } }
+@media (max-height: 520px) {
+  .door span, .how, .roam:not(.tall) :is(.roster span, .lobby p) { display: none; }
+  .roam:not(.tall) .intro { top: 3.5rem; font-size: 1rem; line-height: 1.4; }
+  .roam:not(.tall) .roster a { padding: .0625rem 0; border: 0; }
+  .roam:not(.tall) .roster b { font-size: .875rem; }
+  .roam:not(.tall) .plate h2 { font-size: 1.375rem; }
+  .roam:not(.tall) .plate p { margin-top: .25rem; font-size: .875rem; -webkit-line-clamp: 2; }
+  .roam:not(.tall) .enter { height: 2.5rem; margin-top: .75rem; }
+  .roam:not(.tall) .pager { bottom: .25rem; }
+}
+@media (prefers-reduced-motion: reduce) { .roam * { transition: none !important; } }
