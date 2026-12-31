@@ -1,42 +1,7 @@
 "use strict";
 // 고른 것 하나를 장면 여러 개로 나눈다. 장면은 { name, cls, html, thumb } 이고, 위의 장면 단추와 아래의 화면이 여기서 함께 나온다.
 
-const WIDE = 2.1; // 이보다 납작한 그림은 글 옆에 두면 글씨가 안 보여 위에 넓게 놓는다
-
-const board = (b, cover) => `<figure class="frame board"><div class="mat" data-cover="${cover}"><p class="t3">${esc(b.title)}</p>
-<ol>${b.steps.map(([a, t]) => `<li><b>${esc(a)}</b>${esc(t)}</li>`).join("")}</ol>
-<ul>${b.cards.map(([a, t]) => `<li><b class="t4">${esc(a)}</b>${esc(t)}</li>`).join("")}</ul></div></figure>`;
-
-const dots = (d) => d ? `<figure class="dots"><span aria-hidden="true">${Array.from({ length: d.total }, (_, i) => `<i${i < d.on ? ' class="on"' : ""}></i>`).join("")}</span>
-<figcaption>${esc(d.note)}</figcaption></figure>` : "";
-
-function point(p) {
-  const s = p.shots[0], cls = !s ? "alone" : s.w / s.h > WIDE ? "above" : "beside";
-  return {
-    name: p.stage, cls: `point ${cls} ${!s && p.dots ? "counted" : ""}`,
-    html: `<h2 class="${s ? "t2" : "t1"}">${esc(p.title)}</h2>${s ? "" : dots(p.dots)}
-${Blocks([["상황", p.situation], ["막힌 곳", p.stuck], ["한 일", p.did]], s ? "" : "cards linked tall")}
-${s ? Frame(s, s.note, { note: s.note }) : ""}
-${Bubble(`<small>알게 된 것</small>${s ? dots(p.dots) : ""}<p class="t4">${esc(p.learned)}</p>`, "tinted")}`,
-  };
-}
-
-const look = (w) => ({
-  name: w.look_back ? "돌아보며" : "바꾼 기준", cls: "look",
-  html: `<h2 class="shift t1"><span><small>처음 기준</small><s>${esc(w.shift[0])}</s></span><span><small>바꾼 기준</small>${esc(w.shift[1])}</span></h2><p class="t4 why">${esc(w.shift_note)}</p>
-${w.look_back ? Blocks([["잘한 점", w.look_back.good], ["부족한 점", w.look_back.lacking], ["보완할 것", w.look_back.next]], "cards tall") : ""}
-<p class="links">${Btn(w.href, "글과 그림 전부 보기")}${w.deck ? Btn(w.deck.href, `회고 ${w.deck.pages}쪽 읽기`, "plain") : ""}</p>`,
-});
-
 const KINDS = {
-  work: (w) => [
-    { name: "한눈에", cls: "first", html: `<div class="txt"><h1 class="t1" data-name="${w.id}">${esc(w.title)}</h1><p class="t4">${esc(w.line)}</p><p>${esc(w.intro)}</p></div>
-${Blocks([["끊긴 곳", w.broken], ["다시 짠 구조", w.rebuilt]], "cards linked")}
-${w.picture ? Frame(w.picture, w.picture.alt, { ...w.picture, cover: w.id }) : board(w.board, w.id)}
-<dl class="facts">${[["어디서", w.kind], ["기간", w.period], ["협업", w.team], ["맡은 일", w.role], ["방법", w.methods], ["결과", w.result]].filter(([, v]) => v).map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` },
-    ...w.points.map(point), look(w),
-  ],
-
   photo: (g) => [
     ...g.photos.map((p, i) => ({
       name: `${i + 1}번째 사진`, thumb: p.thumb, cls: "photo",

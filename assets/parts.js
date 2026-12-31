@@ -22,12 +22,9 @@ const Tag = (s, more = "") => `<span class="tag ${more}">${esc(s.name)}${/note/.
 const Chips = (list, more = "") => { const l = list.filter(Boolean); return l.length ? `<span class="chips ${more}">${l.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</span>` : ""; };
 const Btn = (href, label, more = "", dir = "right") => `<a class="btn ${more}" href="${href}">${esc(label)}<i>${icon(dir)}</i></a>`;
 const DotBtn = (href, label, dir, more = "") => `<a class="dot-btn ${more}" href="${href}" aria-label="${esc(label)}">${icon(dir)}</a>`;
-const Bubble = (html, more = "") => `<div class="bubble ${more}">${html}</div>`;
 const Blocks = (list, more = "") => { const l = list.filter(([, v]) => v); return l.length ? `<dl class="blocks ${more}" style="--n:${l.length}">${l.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>` : ""; };
 
 const image = (a, alt, more = "") => `<img src="${a.src}" width="${a.w}" height="${a.h}" alt="${esc(alt)}" ${more}>`;
-const Frame = (a, alt, { near, stand = "", note, cover } = {}) => `<figure class="frame ${stand ?? ""} ${a.cut ? "tint" : ""}"${a.ground ? ` style="--ground:${a.ground}"${/^#[0-7]/.test(a.ground) ? " data-full" : ""}` : ""}><div class="mat"${cover ? ` data-cover="${cover}"` : ""}>
-<button type="button" class="zoom" data-zoom="${a.src}" aria-label="크게 보기: ${esc(alt)}">${image(near ?? a, "")}</button></div>${note ? `<figcaption>${esc(note)}</figcaption>` : ""}</figure>`;
 
 // 작업을 대신하는 그림. 그림이 없으면 그 작업에 이미 있는 말을 놓는다
 function Cover(i, words) {

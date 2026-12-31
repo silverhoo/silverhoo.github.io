@@ -1,5 +1,5 @@
 "use strict";
-// 화면은 셋이다. 네 자아(#/) → 방(#/자아) → 펼치기(#/자아/작업/장면). 앞의 둘은 roam.js 가 그린다. 주소가 곧 상태라서 뒤로 가기와 링크 보내기가 된다.
+// 화면은 셋이다. 네 자아(#/) → 방(#/자아) → 펼치기(#/자아/회고나 사진/장면). 작업은 펼치지 않고 소개 쪽(/work/)으로 바로 간다. 앞의 둘은 roam.js 가 그린다. 주소가 곧 상태라서 뒤로 가기와 링크 보내기가 된다.
 
 const { selves, statement } = window.DATA;
 const view = document.querySelector("#view"), zoom = document.querySelector("#zoom"), body = document.body;
@@ -16,9 +16,9 @@ function read() {
   const owner = selves.find((s) => byId(s.items, a)); // 예전 첫 화면의 자리(#req, #event)로 들어온 링크
   const self = owner ?? byId(selves, /^(class|field|all)$/.test(a) ? "project" : a), // 수업과 대외활동으로 나뉘어 있던 때의 링크
     item = self && byId(self.items, owner ? a : b);
-  return { self, item, at: item ? Math.min(Math.max(0, Math.trunc(c) || 0), panelsOf(item).length - 1) : 0 };
+  return { self, item, at: item && item.type !== "work" ? Math.min(Math.max(0, Math.trunc(c) || 0), panelsOf(item).length - 1) : 0 };
 }
-const link = (self, item, at) => `#/${[self?.id, item?.id, at || ""].filter(Boolean).join("/")}`;
+const link = (self, item, at) => item?.type === "work" ? item.href : `#/${[self?.id, item?.id, at || ""].filter(Boolean).join("/")}`;
 
 /* ── 캐릭터의 움직임 ── */
 const PLAY = 2550, BREATH = 2400; // 한 번 움직이는 시간과 그 뒤에 가만히 쉬는 시간(ms)
@@ -153,6 +153,7 @@ function label() {
 
 function move() {
   const next = read(), from = here;
+  if (next.item?.type === "work") return location.replace(next.item.href); // 예전 요약 화면으로 들어온 링크
   zoom.close();
   if (from?.item && from.item === next.item) return go(next.at);
   if (roam && !next.item) return roam.show(next.self?.id);

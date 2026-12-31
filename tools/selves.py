@@ -7,13 +7,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
-from parts import ISLES, ROOT, TOYS, asset, deck_href, picture
+from parts import ISLES, ROOT, TOYS, asset, deck_href
 
 LONG_SIDE, THUMB = 1500, 260
 SHOOT = 157  # 「맡은 촬영」의 표지(2025 STadium). 첫 화면에 고른 행사 사진 가운데 하나여야 한다
-KEEP = ("title", "line", "intro", "kind", "period", "team", "role", "methods", "result", "shift", "shift_note", "look_back", "board",
-        "broken", "rebuilt")
-POINT = ("stage", "title", "situation", "stuck", "did", "learned", "dots")
 
 
 def said(site: dict) -> str:
@@ -22,13 +19,8 @@ def said(site: dict) -> str:
 
 
 def work(w: dict) -> dict:
-    p = w.get("picture")
-    shown = p and {**picture(p["file"]), **{k: p.get(k) for k in ("alt", "stand", "cut")}, "near": p.get("near") and picture(p["near"])}
-    points = [{**{k: q.get(k) for k in POINT}, "shots": [{**picture(s["file"]), "note": s["note"], "ground": s.get("ground")} for s in q.get("shot", [])]}
-              for q in w["point"]]
-    deck = w["deck"] and {"href": deck_href(w["deck"], f"/#/{w['self']['id']}/{w['slug']}"), "pages": w["deck"]["item"]["pages"]}
-    return {"id": w["slug"], "type": "work", **{k: w[k] for k in KEEP if w.get(k)}, "picture": shown, "points": points,
-            "deck": deck, "href": f"/work/{w['slug']}/"}
+    """방에 놓이는 작업. 내용은 소개 쪽(/work/)에 있으므로 이름과 한 줄만 담는다."""
+    return {"id": w["slug"], "type": "work", **{k: w[k] for k in ("title", "line", "kind") if w.get(k)}, "href": f"/work/{w['slug']}/"}
 
 
 def photo(p: dict, names: dict, folder: Path) -> dict:

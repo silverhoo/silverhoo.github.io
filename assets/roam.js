@@ -92,6 +92,7 @@ function startRoam(from, now) {
     ticks.querySelectorAll("a").forEach((a) => current(a, a.dataset.stop === s?.id));
     el.querySelectorAll(".plate").forEach((n) => n.classList.toggle("on", n.dataset.note === s?.id));
     if (!s) return;
+    history.replaceState(s.item ? { stop: s.id } : null, ""); // 소개 쪽에서 뒤로 오면 서 있던 것 앞에 다시 선다
     el.querySelector(".heard").textContent = s.item?.title ?? s.room.self.name;
     if (s.seat) act(of(s.id).isle);
   };
@@ -164,7 +165,7 @@ function startRoam(from, now) {
     const way = WAYS[e.code];
     if (way && inside) { e.preventDefault(); held.add(e.code); }
     else if (way) { const all = [...el.querySelectorAll(".door")], n = all.indexOf(document.activeElement); e.preventDefault(); all[n < 0 ? 0 : (n + way + 4) % 4].focus(); }
-    else if (inside && stop?.item && /^(Enter|Space)$/.test(e.code) && !e.target.closest("a, button")) { e.preventDefault(); location.hash = link(stop.room.self, stop.item); }
+    else if (inside && stop?.item && /^(Enter|Space)$/.test(e.code) && !e.target.closest("a, button")) { e.preventDefault(); location.href = link(stop.room.self, stop.item); }
   });
   on(document, "keyup", (e) => held.delete(e.code));
   on(window, "blur", () => held.clear());
@@ -172,6 +173,6 @@ function startRoam(from, now) {
   document.fonts.ready.then(() => el.isConnected && size());
 
   size(); roam = { el, show };
-  show(now.self?.id, from?.item && from.self === now.self ? from.item.id : undefined, true);
+  show(now.self?.id, from?.item && from.self === now.self ? from.item.id : history.state?.stop, true);
   cam ??= aim(); draw(); requestAnimationFrame(loop);
 }

@@ -45,7 +45,7 @@ def work(site: dict, w: dict) -> str:
     left = (f'<h1 class="t1">{esc(w["title"])}</h1><p class="t4">{say(w["line"])}</p>'
             + chips(dict.fromkeys([w["kind"], w.get("period"), w.get("result")]), "wall"))
     body = "\n".join([
-        room(left, big_picture(w) + toy(s["id"]), back=(f"/#/{s['id']}/{w['slug']}", f"{s['name']}에서 보기"), label=tag(s, f"/#/{s['id']}")),
+        room(left, big_picture(w) + toy(s["id"]), back=(f"/#/{s['id']}", f"{s['name']}에서 보기"), label=tag(s, f"/#/{s['id']}")),
         f'<nav class="bar" aria-label="이 쪽의 차례">{steps(scenes)}</nav>',
         f'<section class="panel brief" aria-label="작업 소개"><p class="t4">{say(w["intro"])}</p>'
         + facts([("맡은 일", w.get("role")), ("협업", w.get("team")), ("방법", w.get("methods"))]) + "</section>",
