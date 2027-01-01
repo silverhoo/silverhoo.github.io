@@ -1,6 +1,6 @@
 # silverhoo.github.io
 
-김은후의 개인 사이트입니다. 첫 화면에서 네 자아(프로젝트, 개인 활동, 사진, 헬스) 가운데 하나를 고르면 그 방으로 들어가고, 방 안을 걸어 다니며 작업을 골라 펼쳐 봅니다. GitHub Pages로 배포합니다.
+김은후의 개인 사이트입니다. 첫 페이지에서 Enter를 누르거나 아래로 굴리면 네 자아(프로젝트, 개인 활동, 사진가, 헬스)의 문이 나오고, 프로젝트 문으로 들어가면 작품이 걸린 전시장을 걸으며 봅니다. GitHub Pages로 배포합니다.
 
 ## 고치는 곳
 
@@ -17,7 +17,7 @@
 | 활동, 관심사, 근황, 앞으로 할 것 | `content/activity.toml` |
 | 작업 그림 | `assets/work/`에 넣고 작업 파일의 `file`에 이름을 적습니다 |
 
-작업 파일 하나에서 첫 화면의 카드와 펼친 내용, 소개 쪽, 포트폴리오 한 장, CV 한 줄이 함께 나옵니다. 새 작업을 더할 때는 `content/work/nest.toml`을 베껴 시작하고, `content/site.toml`의 `works`와 `content/selves.toml`의 자아 하나에 이름을 적습니다.
+작업 파일 하나에서 첫 화면의 카드와 펼친 내용, 소개 쪽, 포트폴리오 한 장, CV 한 줄이 함께 나옵니다. 새 작업을 더할 때는 `content/work/nest.toml`을 베껴 시작하고, `content/site.toml`의 `works`와 `content/selves.toml`의 자아 하나에 이름을 적습니다. 전시장에 걸 그림 다섯 장(`<이름>-wide`, `<이름>-tall`, `wide-<이름>`, `tall-<이름>`, `thumb-<이름>`.avif)도 `assets/home/`에 있어야 쪽이 만들어집니다.
 
 첫 화면에서 사진가를 누르면 사진 사이트(`/photo/`)로 바로 갑니다. 사진 장수는 `photo/js/photos.js`에서 읽습니다.
 
@@ -40,9 +40,10 @@
 ```
 index.html  work/  activity/  portfolio/  cv/     만들어진 쪽 (직접 고치지 않습니다)
 content/                                          글
-assets/parts.css  parts.js                        색, 글자, 부품 열여섯
-assets/panels.css  panels.js                      펼친 내용의 장면
-assets/home.css  home.js  data.js                 첫 화면 (data.js 는 만들어진 파일)
+assets/parts.css  panels.css                      색, 글자, 부품
+assets/home.css  home.js  intro.js  data.js       첫 화면 (data.js 는 만들어진 파일)
+assets/home/                                      첫 화면의 그림과 움직임
+assets/parts.js  panels.js  roam.css  roam.js     앞 첫 화면의 파일 (지금은 쓰지 않습니다)
 assets/pages.css  pages.js  print.css             소개·활동·회고 쪽, 포트폴리오와 CV
 assets/read.css  read.js  read/                   줄글로 읽는 소개 쪽과 그 그림
 assets/me/  photo/  work/                         캐릭터, 줄인 사진, 작업 그림

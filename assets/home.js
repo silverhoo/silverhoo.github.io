@@ -1,193 +1,192 @@
-"use strict";
-// 화면은 셋이다. 네 자아(#/) → 방(#/자아) → 펼치기(#/자아/회고나 글/장면). 작업은 펼치지 않고 소개 쪽(/work/)으로 바로 간다. 앞의 둘은 roam.js 가 그린다. 주소가 곧 상태라서 뒤로 가기와 링크 보내기가 된다.
+import * as intro from '/assets/intro.js';
 
-const { selves, statement } = window.DATA;
-const view = document.querySelector("#view"), zoom = document.querySelector("#zoom"), body = document.body;
-const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const byId = (list, id) => list.find((x) => x.id === id);
-const current = (a, on) => (on ? a.setAttribute("aria-current", "true") : a.removeAttribute("aria-current"));
-let here = null, keyed = false; // 지금 화면, 마지막에 쓴 것이 키보드인지
-addEventListener("keydown", () => { keyed = true; }, true);
-addEventListener("pointerdown", () => { keyed = false; }, true);
+// 이름과 작품은 tools/build.py 가 만든 assets/data.js 에서 온다. 네 문의 자리는 렌더링한 그림에 맞춘 값(너비에 대한 %)이다
+const { selves, art } = window.DATA, AT = { project: 16.0, self: 38.6, photo: 61.1, gym: 83.9 };
+const WORKS = selves.find(s => s.id === 'project').items.map(w => [w.id, w.title, w.line, w.kind]);
+const DOORS = selves.map(s => ({ ...s, x: AT[s.id], href: s.href ?? (s.id === 'project' ? '#/project/' + WORKS[0][0] : '') }));
+// 전시장을 렌더링한 카메라의 값(만들기/gallery.py, actor.py)과 같다. 길이는 미터.
+const ROOM = {
+  wide: { w: 5.60, h: 3.50, feet: .8632, at: .118, size: 1, box: [.25714, .09763, .92143, .57505] },
+  tall: { w: 2.30, h: 4.98, feet: .8386, at: .215, size: .78, box: [.0611, .08285, .9389, .51705] },
+};
+const FRAME = { w: 1.40, h: 2.10, feet: .923 };
+const CYCLE = .645;                       // 걸음 한 바퀴에 몸이 나아가는 거리
+const CLIPS = { idle: [48, 14], walkR: [24, 34], walkL: [24, 34], startR: [10, 24], startL: [10, 24], stopR: [12, 26], stopL: [12, 26] };
+const COLS = 8;
 
-/* ── 주소 ── */
-function read() {
-  const [a, b, c] = location.hash.replace(/^#\/?/, "").split("/");
-  const owner = selves.find((s) => byId(s.items, a)); // 예전 첫 화면의 자리(#cup, #retro)로 들어온 링크
-  const self = owner ?? byId(selves, /^(class|field|all)$/.test(a) ? "project" : a), // 수업과 대외활동으로 나뉘어 있던 때의 링크
-    item = self && byId(self.items, owner ? a : b);
-  return { self, item, at: item && item.type !== "work" ? Math.min(Math.max(0, Math.trunc(c) || 0), panelsOf(item).length - 1) : 0 };
+const $ = s => document.querySelector(s);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const front = $('.front'), hall = $('.hall'), track = $('.track'), actor = $('.actor'), thumbs = $('.thumbs');
+
+$('.doors').innerHTML = DOORS.map(d => `<li style="left:${d.x}%">${d.href ? `<a class="door" href="${d.href}" data-id="${d.id}">` : '<div class="door">'}<b>${d.name}</b><span>${d.note}</span>${d.href ? '</a>' : '</div>'}</li>`).join('');
+track.innerHTML = WORKS.map(([id, title, line, kind]) => `<li class="bay" data-id="${id}"><img alt="" draggable="false"><a class="work" href="/work/${id}/" draggable="false"><span class="art"><img alt="" draggable="false"></span><span class="label"><b>${title}</b><em>${kind}</em><span>${line}</span><i>자세히 보기</i></span></a></li>`).join('');
+thumbs.innerHTML = WORKS.map(([id, title]) => `<a href="#/project/${id}" aria-label="${title}" title="${title}"><img src="${art[`thumb-${id}.avif`]}" alt=""></a>`).join('');
+const bays = [...track.children], dots = [...thumbs.children];
+
+// ── 걷는 사람의 그림 ──
+const sheets = {};
+function load(name) {
+  sheets[name] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = no; i.src = art[`${name}.webp`]; });
+  return sheets[name];
 }
-const link = (self, item, at) => !item && self?.href ? self.href : item?.type === "work" ? item.href : `#/${[self?.id, item?.id, at || ""].filter(Boolean).join("/")}`;
 
-/* ── 캐릭터의 움직임 ── */
-const PLAY = 2550, BREATH = 2400; // 한 번 움직이는 시간과 그 뒤에 가만히 쉬는 시간(ms)
-const pause = (ms) => new Promise((r) => setTimeout(r, ms));
-const films = {}; // 움직이는 그림은 처음 필요할 때 한 번만 받는다. 못 받았으면 다음에 고를 때 다시 받는다
-const film = (id) => (films[id] ??= fetch(id).then((r) => r.ok && r.blob()).catch(() => null).then((b) => b || void delete films[id]));
-const turns = new WeakMap(); // 지금 움직이는 차례인 캐릭터
-
-// 한 번 움직이고, 가만히 선 선명한 그림으로 쉬고, 다시 움직인다. 움직이는 그림은 한 번만 돌므로 그때마다 새 주소를 준다
-async function act(el, once) {
-  if (calm.matches || !el?.dataset.film || turns.has(el)) return; // 펼친 화면의 상반신은 눈만 움직인다
-  const id = el.dataset.film, turn = {}, mine = () => turns.get(el) === turn, going = () => mine() && el.isConnected && !calm.matches;
-  turns.set(el, turn);
-  const blob = await film(id);
-  while (going() && blob) {
-    const img = Object.assign(new Image(), { className: "loop", alt: "", decoding: "sync" });
-    img.src = URL.createObjectURL(blob);
-    const read = await img.decode().then(() => true, () => false);
-    if (read && going()) {
-      el.append(img);
-      el.classList.add("live");
-      await pause(PLAY);
-      if (mine()) el.classList.remove("live");
-      img.remove();
+// ── 크기 ──
+let kind, room, unit, bay, view;
+function measure() {
+  const H = innerHeight; view = innerWidth;
+  const k = view / H < 1.36 ? 'tall' : 'wide';
+  room = ROOM[k]; unit = H / room.h; bay = room.w * unit;
+  document.documentElement.style.setProperty('--h', H + 'px');
+  hall.style.setProperty('--bay', bay + 'px');
+  if (k !== kind) {
+    kind = k; const [x0, y0, x1, y1] = room.box;
+    for (const b of bays) {
+      const pics = b.querySelectorAll('img'); pics[0].src = art[`${k}-${b.dataset.id}.avif`]; pics[1].src = art[`${b.dataset.id}-${k}.avif`];
+      b.style.cssText = `--ax:${x0 * 100}%;--ay:${y0 * 100}%;--aw:${(x1 - x0) * 100}%;--ah:${(y1 - y0) * 100}%`;
     }
-    URL.revokeObjectURL(img.src);
-    if (!read || once) break; // 이 형식을 못 읽는 브라우저에서는 가만히 서 있는다
-    await pause(BREATH);
   }
-  if (mine()) turns.delete(el);
-}
-function rest(el) {
-  if (!el || !turns.delete(el)) return;
-  el.classList.remove("live");
-  el.querySelector(".loop")?.remove();
+  const s = room.size * unit; actor.style.width = FRAME.w * s + 'px'; actor.style.height = FRAME.h * s + 'px';
+  for (const c of actor.children) { c.width = 576; c.height = 864; }
+  drawn = ''; paint();
 }
 
-/* ── 펼치기 ── */
-function openView(s, item, at) {
-  const scenes = panelsOf(item), next = s.items[(s.items.indexOf(item) + 1) % s.items.length];
-  return `<section class="open is-${item.type}"><div class="stage"><aside class="rail"><div class="side">${DotBtn(link(s), `${s.name} 목록`, "left")}${Tag(s)}</div>
-<ol class="items">${s.items.map((i) => `<li><a href="${link(s, i)}"${i === item ? ' aria-current="true"' : ` data-name="${i.id}"`}>${esc(i.title)}</a></li>`).join("")}</ol>
-<span class="who" data-look="right">${Toy(s.id)}</span></aside>
-<article class="sheet"><header class="bar">${Steps(scenes, (n) => link(s, item, n))}<div class="turns">${DotBtn("#", "앞 장면", "up", "tinted")}${DotBtn("#", "다음 장면", "down", "tinted")}</div></header>
-<div class="play" tabindex="0" role="region" aria-label="${esc(item.title)}">${scenes.map((p, n) => `<section class="panel ${p.cls}" data-at="${n}">${p.html}${
-    n === scenes.length - 1 && next !== item ? `<a class="next" href="${link(s, next)}"><small>다음</small><b class="t4">${esc(next.title)}</b>${icon("right")}</a>` : ""}</section>`).join("")}</div></article></div></section>`;
+// ── 움직임 ── 사람이 걷고 카메라가 따라간다. 걸음은 서서히 빨라졌다가 멈추기 전에 느려진다
+let now = 0, cam = 0, vel = 0, me = 0, body = 0, clip = 'idle', at = 0, clock = 0, pace = 1, done = 0, last = 0, raf = 0, drawn = '', jump = 0;
+const stepOf = () => CYCLE * room.size / room.w;              // 한 바퀴를 칸 너비로 잰 값
+const START = .24, STOP = .20;                                // 출발과 멈춤이 나아가는 거리(바퀴)
+const FAST = 1.7, SLOW = 30, QUICK = 76, FOLLOW = 7;
+const face = () => clip.endsWith('L') ? -1 : 1;
+const left = () => now - me;
+const hold = v => Math.max(0, Math.min(WORKS.length - 1, v));   // 카메라는 벽의 끝을 넘어가지 않는다
+
+function play(name) { clip = name; at = 0; done = 0; if (name.startsWith('walk')) replan(); }
+function replan() { const go = left() * face() / stepOf() - STOP, n = Math.max(1, Math.round(go / FAST)); pace = Math.min(2, Math.max(.6, go / n)); }
+function stride() {                                           // 이 장면 한 장 동안 나아가는 거리
+  const [n] = CLIPS[clip], s = stepOf();
+  if (clip.startsWith('walk')) return face() * pace * s / n;
+  if (clip.startsWith('start')) return face() * START * s * 2 * (at + 1) / (n * (n + 1));
+  if (clip.startsWith('stop')) return left() * 2 / (n - at + 1);
+  return 0;
+}
+function speed() {
+  if (!clip.startsWith('walk')) return CLIPS[clip][1];
+  const near = Math.min(1, (done + at / CLIPS[clip][0]) / .8, Math.max(0, left() * face() / stepOf() - STOP) / (.9 * FAST));
+  return SLOW + (QUICK - SLOW) * near * (2 - near);
+}
+function advance() {
+  const [n] = CLIPS[clip]; me += stride(); if (++at < n) return;
+  const d = clip.at(-1);
+  if (clip === 'idle') at = 0;
+  else if (clip.startsWith('start')) play('walk' + d);
+  else if (clip.startsWith('stop')) { me = Math.abs(left()) < .05 ? now : me; play('idle'); }
+  else if (left() * face() / stepOf() < STOP + .4) play(left() * face() < -.5 * stepOf() ? 'start' + (d === 'R' ? 'L' : 'R') : 'stop' + d);
+  else { at = 0; done++; replan(); }
+}
+function tick(t) {
+  const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
+  if (clip === 'idle' && Math.abs(left()) > .02) play(left() > 0 ? 'startR' : 'startL');
+  clock += dt * speed(); while (clock >= 1) { clock--; advance(); }
+  const was = hold(body); body = me + stride() * clock; const eye = hold(body);                                                       // 두 장 사이의 자리까지 이어서 잰다
+  if (dt) { vel += ((eye - cam) * FOLLOW * FOLLOW + 2 * FOLLOW * ((eye - was) / dt - vel)) * dt; cam += vel * dt; }
+  place(); raf = requestAnimationFrame(tick);
+}
+const middle = () => view / 2 - bay / 2;
+function place() {
+  track.style.transform = `translate3d(${middle() - cam * bay}px,0,0)`;
+  const s = room.size * unit, x = middle() + (body - cam + room.at) * bay - FRAME.w * s / 2, y = room.feet * room.h * unit - FRAME.feet * FRAME.h * s;
+  actor.style.transform = `translate3d(${x}px,${y}px,0)`; paint();
+}
+const ready = {};
+function paint() {
+  const key = clip + at; if (key === drawn) return;
+  const img = ready[clip]; if (!img) return;
+  drawn = key; const w = img.width / COLS, h = img.height / Math.ceil(CLIPS[clip][0] / COLS);
+  for (const c of actor.children) { const g = c.getContext('2d'); g.clearRect(0, 0, c.width, c.height); g.drawImage(img, at % COLS * w, Math.floor(at / COLS) * h, w, h, 0, 0, c.width, c.height); }
 }
 
-const play = () => view.querySelector(".play");
-const go = (n, smooth = true) => play()?.children[n]?.scrollIntoView({ block: "start", behavior: smooth && !calm.matches ? "smooth" : "instant" });
-
-function mark(n) {
-  const now = view.querySelector(`[data-step="${n}"]`), steps = view.querySelector(".steps"), last = play().children.length - 1;
-  view.querySelectorAll("[data-step]").forEach((a) => current(a, a === now));
-  steps.style.setProperty("--x", `${now.offsetLeft}px`);
-  steps.style.setProperty("--w", `${now.offsetWidth}px`);
-  steps.scrollTo({ left: now.offsetLeft - (steps.clientWidth - now.offsetWidth) / 2, behavior: calm.matches ? "instant" : "smooth" });
-  view.querySelectorAll(".turns a").forEach((a, i) => {
-    const to = n + (i ? 1 : -1), end = to < 0 || to > last;
-    a.setAttribute("aria-disabled", end);
-    a.href = link(here.self, here.item, Math.min(last, Math.max(0, to)));
-  });
+function go(i) {
+  now = Math.max(0, Math.min(WORKS.length - 1, i));
+  bays.forEach((b, k) => { b.toggleAttribute('data-on', k === now); b.querySelector('a').tabIndex = k === now ? 0 : -1; });
+  dots.forEach((d, k) => k === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
+  if (calm.matches) { cam = me = body = now; vel = 0; clip = 'idle'; at = 0; place(); }
 }
+const visit = i => { const k = Math.max(0, Math.min(WORKS.length - 1, i)); if (k !== now) location.hash = '#/project/' + WORKS[k][0]; };
 
-const remark = () => here?.item && mark(here.at); // 글꼴이 늦게 오거나 창 크기가 바뀌면 고른 장면의 자리를 다시 잰다
-document.fonts.addEventListener("loadingdone", remark);
-addEventListener("resize", remark);
-
-// 휠 한 칸, 트랙패드 한 번이 한 장면이다. 브라우저의 붙기만 쓰면 휠 한 칸(100px)은 제자리로 돌아온다
-const REST = 160, TURN = 600, PUSH = 30; // 쉬면 새 손짓(ms), 넘어가는 시간(ms), 넘기는 데 드는 힘(px)
-const STILL = { peak: 0, low: 0, sum: 0 };
-let wheel = { ...STILL, last: 0, until: 0 };
-
-function onWheel(e) {
-  const box = play(), p = box.children[here.at], way = Math.sign(e.deltaY), now = e.timeStamp;
-  const force = Math.abs(e.deltaY) * (e.deltaMode ? 40 : 1);
-  if (!way || e.ctrlKey) return;
-  const above = box.scrollTop - (p.offsetTop - box.offsetTop), below = p.offsetHeight - box.clientHeight - above;
-  const turning = now < wheel.until, inside = !turning && (way > 0 ? below : above) > 2; // 화면보다 긴 장면은 안에서 마저 읽는다
-  if (!inside) e.preventDefault();
-  // 트랙패드는 손을 떼도 잦아드는 신호가 1초쯤 이어진다. 잦아들다가 다시 세지면 새 손짓이다
-  const again = now - wheel.last > REST || (wheel.low < wheel.peak * 0.6 && force > Math.max(20, wheel.low * 1.6));
-  const was = again ? STILL : wheel, sum = inside ? -Infinity : was.sum + force, step = !turning && sum >= PUSH;
-  wheel = {
-    peak: Math.max(was.peak, force), low: force >= was.peak ? force : Math.min(was.low, force),
-    sum: step ? -Infinity : sum, last: now, until: step ? now + TURN : wheel.until,
-  };
-  if (step) go(here.at + way);
-}
-
-function startOpen(at) {
-  go(at, false);
-  mark(at);
-  play().focus({ preventScroll: true, focusVisible: keyed });
-  play().addEventListener("wheel", onWheel, { passive: false });
-  const seen = new IntersectionObserver((list) => list.forEach((e) => {
-    if (!e.isIntersecting || !here?.item) return;
-    const at = Number(e.target.dataset.at);
-    here = { ...here, at };
-    mark(at);
-    history.replaceState(null, "", link(here.self, here.item, here.at));
-  }), { root: play(), rootMargin: "-50% 0px -49% 0px" });
-  [...play().children].forEach((p) => seen.observe(p));
-}
-
-/* ── 그리기 ── */
-function tone(id) { // 색 짝 한 벌을 화면 전체에 건다
-  body.dataset.tone = id;
-}
-
-function settle(self, item) { // 제목, 색, 머리의 얼굴을 지금 보이는 자아에 맞춘다
-  document.title = [item?.title, self?.name, "김은후"].filter(Boolean).join(" | ");
-  document.querySelectorAll(".switch a").forEach((a, n) => current(a, selves[n] === self));
-  tone(self?.id ?? "night");
-  if (!item) here = { self: self ?? undefined, at: 0 };
-}
-
-function draw(to, from) {
-  const { self, item, at } = here = to;
-  if (item) { body.dataset.view = "open"; settle(self, item); }
-  view.innerHTML = item ? openView(self, item, at) : roamView();
-  item ? startOpen(at) : startRoam(from, to);
-}
-
-// 같은 작업의 표지와 이름이 화면이 바뀌어도 이어지게 이름을 붙인다. 가려진 것에는 붙이지 않는다
-function label() {
-  view.querySelectorAll("[data-cover], [data-name]").forEach((el) => {
-    const { cover, name } = el.dataset, off = el.closest("[data-for]:not(.on)") || (here?.at > 0 && el.closest(".panel"));
-    el.style.viewTransitionName = off ? "" : cover ? `c-${cover}` : `n-${name}`;
-  });
-}
-
-function move() {
-  const next = read(), from = here;
-  if (next.item?.type === "work") return location.replace(next.item.href); // 예전 요약 화면으로 들어온 링크
-  if (next.self?.href) return location.replace(next.self.href); // 사진은 방 없이 사진 사이트로 바로 간다
-  zoom.close();
-  if (from?.item && from.item === next.item) return go(next.at);
-  if (roam && !next.item) return roam.show(next.self?.id);
-  const change = () => {
-    const to = read(); // 전환을 기다리는 사이에 주소가 또 바뀌었을 수 있다
-    draw(to, from);
-  };
-  if (!from || !document.startViewTransition || calm.matches) return change();
-  label();
-  document.startViewTransition(() => { change(); label(); });
-}
-
-/* ── 손 ── */
-document.addEventListener("click", (e) => {
-  const big = e.target.closest("[data-zoom]");
-  if (big) {
-    Object.assign(zoom.querySelector("img"), { src: big.dataset.zoom, alt: big.getAttribute("aria-label").replace("크게 보기: ", "") });
-    zoom.showModal();
+// ── 화면 바꾸기 ──
+async function openHall(i) {
+  if (hall.hidden) {
+    hall.hidden = false; measure(); now = i; cam = i; vel = 0; me = body = calm.matches ? i : i - .3; clip = 'idle'; at = 0;
+    const names = calm.matches ? ['idle'] : Object.keys(CLIPS);
+    await Promise.all(names.map(async n => { ready[n] = await load(n); }));
+    last = performance.now(); cancelAnimationFrame(raf); if (!calm.matches) raf = requestAnimationFrame(tick);
   }
-  else if (e.target.closest("#zoom")) zoom.close();
-  else if (e.target.closest("[aria-disabled=true]")) e.preventDefault();
+  else if (!calm.matches && Math.abs(i - me) > 1.6) {                                       // 멀리 건너뛸 때는 벽을 잠깐 가리고 옆 칸에서 걸어온다
+    const mine = ++jump; track.classList.add('skip'); await wait(200); if (mine !== jump) return;
+    me = body = cam = i - Math.sign(i - me) * .8; vel = 0; track.classList.remove('skip');
+  }
+  go(i); document.title = WORKS[i][1] + ' | 김은후'; place();
+}
+function openFront() {
+  cancelAnimationFrame(raf); hall.hidden = true; front.hidden = false; front.classList.remove('leaving'); document.body.dataset.at = 'front'; document.title = '김은후';
+  if (!calm.matches) Object.keys(CLIPS).forEach(n => load(n).catch(() => {}));              // 전시장에 들어가자마자 걸을 수 있게 미리 받는다
+  const v = $('.front video'); calm.matches ? v.pause() : v.play().catch(() => {});       // 자동 재생이 막히면 첫 장면이 그대로 보인다
+}
+const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms));
+let busy = null;                                                                        // 화면이 바뀌는 동안 들어온 이동은 끝난 뒤에 한 번만 따른다
+function route() { busy = (busy ?? Promise.resolve()).then(show).catch(e => console.error('화면을 열지 못했습니다', e)); return busy; }
+async function show() {
+  const id = location.hash.match(/^#\/project\/?(\w*)/)?.[1], was = document.body.dataset.at;
+  if (id === undefined && /^#\/\w/.test(location.hash)) {                                 // #/all, 그리고 앞 사이트의 #/self 같은 주소
+    if (was === 'front') return;
+    if (was === 'intro') { document.body.dataset.at = 'front'; $('.front video').play().catch(() => {}); await intro.unfold(front); }
+    intro.close(); return openFront();
+  }
+  if (id === undefined) {
+    if (was === 'intro') return;
+    document.body.dataset.at = 'intro'; document.title = '김은후'; cancelAnimationFrame(raf); hall.hidden = true;
+    if (was === 'front') await intro.fold(front); else front.hidden = true;
+    return intro.open();
+  }
+  intro.close();
+  const i = Math.max(0, WORKS.findIndex(w => w[0] === id));
+  if (!front.hidden && document.body.dataset.at === 'front') { await lean('project'); }
+  document.body.dataset.at = 'hall'; openHall(i).catch(e => console.error('전시장 그림을 불러오지 못했습니다', e)); front.hidden = true;
+}
+async function lean(id) {                                                               // 고른 문으로 다가간다
+  const d = DOORS.find(q => q.id === id); $('.set').style.transformOrigin = `${(3.1 * d.x - 50) / 2.1}% 52%`; front.classList.add('leaving'); await wait(850);
+}
+front.addEventListener('click', async e => {
+  const a = e.target.closest('a.door'); if (!a || a.dataset.id !== 'photo' || e.metaKey || e.ctrlKey) return;
+  e.preventDefault(); await lean('photo'); location.href = a.href;
+});
+addEventListener('pageshow', e => { if (e.persisted) route(); });
+addEventListener('hashchange', route);
+addEventListener('resize', () => { if (!hall.hidden) { measure(); place(); } else document.documentElement.style.setProperty('--h', innerHeight + 'px'); });
+addEventListener('keydown', e => {
+  const where = document.body.dataset.at, free = !e.target.closest('a, button');
+  if (where === 'intro' && ((e.key === 'Enter' || e.key === ' ') && free || ['ArrowDown', 'PageDown'].includes(e.key))) { e.preventDefault(); location.hash = '#/all'; }
+  if (where === 'front' && ['ArrowUp', 'PageUp', 'Escape'].includes(e.key)) { e.preventDefault(); location.hash = '#/'; }
+  if (where !== 'hall') return;
+  if (e.key === 'ArrowRight') visit(now + 1); else if (e.key === 'ArrowLeft') visit(now - 1); else if (e.key === 'Escape') location.hash = '#/all';
+});
+let rest = 0;
+hall.addEventListener('wheel', e => {
+  e.preventDefault(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, t = performance.now();
+  if (t < rest || Math.abs(d) < 12) return; rest = t + 750; visit(now + Math.sign(d));
+}, { passive: false });
+// 첫 페이지와 네 문 사이는 위아래로 굴리거나 밀어서 오간다
+const turn = d => { const w = document.body.dataset.at; if (w === 'intro' && d > 0) location.hash = '#/all'; if (w === 'front' && d < 0) location.hash = '#/'; };
+addEventListener('wheel', e => { const t = performance.now(); if (!hall.hidden || t < rest || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; rest = t + 1900; turn(e.deltaY); }, { passive: true });
+let touch = null;
+addEventListener('touchstart', e => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+addEventListener('touchend', e => { if (!touch || !hall.hidden) return; const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null; if (Math.abs(y) > 50 && Math.abs(y) > Math.abs(x) * 1.3) turn(-y); }, { passive: true });
+let down = null;
+hall.addEventListener('pointerdown', e => { down = { x: e.clientX, moved: false }; });
+hall.addEventListener('pointerup', e => { if (down && Math.abs(e.clientX - down.x) > 40) { down.moved = true; visit(now + (e.clientX < down.x ? 1 : -1)); } });
+hall.addEventListener('pointercancel', () => { down = null; });
+track.addEventListener('click', e => {
+  const k = bays.indexOf(e.target.closest('.bay')); if (down?.moved || (k >= 0 && k !== now)) { e.preventDefault(); if (!down?.moved) visit(k); }
 });
 
-document.addEventListener("keydown", (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey || zoom.open) return;
-  const way = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-  if (e.target.closest?.("[aria-disabled=true]")) return;
-  if (e.key === "Escape" && here.self) location.hash = here.item ? link(here.self) : "#/";
-  if (roam || !way || (here.item && /Up|Down/.test(e.key) && play().contains(document.activeElement))) return; // 흰 면 안의 ↑↓ 는 브라우저가 넘긴다
-  e.preventDefault();
-  go(here.at + way);
-});
-
-addEventListener("hashchange", move);
-// 앱 안의 브라우저는 크기가 0 인 채로 열 때가 있다. 크기가 생긴 뒤에 그려야 처음 자리가 맞는다
-innerWidth && innerHeight ? move() : addEventListener("resize", move, { once: true });
+document.documentElement.style.setProperty('--h', innerHeight + 'px');
+route();

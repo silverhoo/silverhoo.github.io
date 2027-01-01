@@ -4,6 +4,7 @@ name = "김은후"
 name_en = "EUNHOO KIM"
 url = "https://silverhoo.github.io"
 email = "silverhoo@unist.ac.kr"
+where = "UNIST 디자인학과"  # 첫 페이지 왼쪽에 놓는 소속
 
 # 빗금( / )은 포트폴리오 표지처럼 크게 쓸 때 줄을 바꾸는 자리다.
 statement = "이해관계자 사이의 정보 흐름에서 / 문제를 찾고 정의하며, 이를 시스템 관점에서 / 해결하는 디자이너 김은후입니다."

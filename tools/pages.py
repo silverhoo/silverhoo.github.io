@@ -26,14 +26,34 @@ def room(left: str, right: str, *, back: tuple[str, str], label: str = "", cls: 
 # ── 첫 화면 ──
 
 def home(site: dict) -> str:
-    """화면은 assets/home.js 가 그린다. 자바스크립트가 꺼져 있으면 작업과 쪽의 목록만 보인다."""
+    """첫 페이지, 네 문, 전시장. 이름과 작품은 assets/home.js 가 data.js 에서 채운다. 자바스크립트가 꺼져 있으면 작업과 쪽의 목록만 보인다."""
     works = "".join(f'<li><a href="/work/{w["slug"]}/">{esc(w["title"])}</a>: {say(w["line"])}</li>' for w in site["works"])
-    body = f"""<main id="view"></main>
-<dialog id="zoom" aria-label="크게 보기"><button type="button" autofocus>닫기</button><img alt=""></dialog>
-<noscript><style>body {{ display: block; height: auto; overflow: auto; }} .switch {{ display: none; }} footer a {{ margin-right: 1em; }}</style>
-<h1>{esc(site["name"])}</h1><p>{say(said(site))}</p><ul>{works}</ul>{foot(site)}</noscript>"""
-    return page(site, title=site["name"], desc=said(site), path="/", tone="project", body=body,
-                css=("parts.css", "panels.css", "home.css", "roam.css"), js=("data.js", "parts.js", "panels.js", "roam.js", "home.js"))
+    art = lambda name: asset(f"assets/home/{name}")
+    body = f"""<main>
+<section class="intro" aria-label="소개">
+<img class="wall" src="{art("intro-wall.avif")}" alt=""><i class="disc"></i>
+<div class="me" aria-hidden="true"><canvas></canvas></div>
+<p class="name" aria-hidden="true"><span class="line"></span></p>
+<div class="who"><h1>{say(said(site))}</h1></div>
+<p class="where">{esc(site["where"])}</p>
+<a class="enter" href="#/all">Enter</a>
+</section>
+<section class="front" aria-label="네 가지 활동" hidden>
+<div class="set"><video src="{art("front.mp4")}" poster="{art("front.avif")}" muted loop playsinline aria-hidden="true"></video><ul class="doors"></ul></div>
+</section>
+<section class="hall" aria-label="프로젝트" hidden>
+<ol class="track"></ol>
+<div class="actor" aria-hidden="true"><canvas></canvas></div>
+<nav class="thumbs" aria-label="프로젝트 고르기"></nav>
+</section>
+</main>
+<noscript><style>html, body {{ height: auto; overflow: auto; }} .intro {{ display: none; }} .plain {{ padding: 88px 32px; line-height: 1.8; }} .plain a {{ text-decoration: underline; }} footer a {{ margin-right: 1em; }}</style>
+<div class="plain"><p>{say(said(site))}</p><ul>{works}</ul>{foot(site)}</div></noscript>"""
+    code = f"""<script type="importmap">{{"imports": {{"/assets/intro.js": "{asset("assets/intro.js")}"}}}}</script>
+<script src="{asset("assets/data.js")}" defer></script>
+<script type="module" src="{asset("assets/home.js")}"></script>
+"""
+    return page(site, title=site["name"], desc=said(site), path="/", tone="project", body=body, css=("home.css",), js=(), extra=code)
 
 
 # ── 작업 소개 ──
@@ -176,7 +196,7 @@ def interests(a: dict) -> str:
 def retro(site: dict) -> str:
     s = next(x for x in site["selves"] if "retro" in x.get("extra", []))
     left = f'<h1 class="t1">회고</h1><p class="t4">{say(site["retro"]["line"])}</p>'
-    body = room(left, toy(s["id"]), back=(f"/#/{s['id']}/retro", f"{s['name']}에서 보기"), label=tag(s, f"/#/{s['id']}"), cls="low") + "\n" + "\n".join(
+    body = room(left, toy(s["id"]), back=("/#/all", "첫 화면"), label=tag(s), cls="low") + "\n" + "\n".join(
         deck(site, d) for d in site["decks"])
     return inner(site, title="회고", desc=site["retro"]["line"], path="/projects/retro/", body=body, tone=s["id"])
 

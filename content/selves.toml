@@ -1,6 +1,6 @@
 # 첫 화면의 네 자아. 이름과 들어갈 것을 여기서 고친 뒤 `python3 tools/build.py` 를 돌린다.
 # 작업의 글은 여기에 없다. content/work/<이름>.toml 을 그대로 읽는다.
-# note 는 이름 옆에 붙는 짧은 사실이고, {n} 은 개수로 바뀐다. works 와 extra 가 없는 자아는 캐릭터만 보인다.
+# note 는 이름 옆에 붙는 짧은 사실이고, {n} 은 개수로 바뀐다. works 도 href 도 없는 자아는 문이 열리지 않는다.
 # soon = true 인 자아는 들어갈 것을 적어 두어도 보이지 않는다.
 # href 가 있는 자아는 방을 열지 않고 그 주소로 바로 간다.
 
@@ -13,14 +13,14 @@ works = ["cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anke
 [[self]]
 id = "self"
 name = "개인 활동"
-note = "준비 중"  # 열 때는 "회고, 글, 관심 영역"으로 되돌리고 아래 soon 줄을 지운다
+note = "준비 중"  # 열 때는 갈 곳을 href 에 적는다. 새 첫 화면에서 방이 열리는 자아는 project 뿐이다
 soon = true
 extra = ["retro", "creativity", "interest"]
 
 [[self]]
 id = "photo"
-name = "사진"
-note = "{n}장"
+name = "사진가"
+note = "사진 포트폴리오"
 href = "/photo/"
 
 [[self]]

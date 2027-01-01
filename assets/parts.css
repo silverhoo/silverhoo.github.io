@@ -73,7 +73,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .ic { width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ── 4. 캐릭터 ── 다섯이 같은 카메라로 찍혀서 크기가 같다. 발은 그림 위에서 87.5% 자리에 온다. 눈은 따로 겹쳐서 보는 쪽과 깜박임을 바꾼다 */
-.toy { position: absolute; display: block; width: var(--size); height: var(--size); transform-origin: 50% 87.5%; pointer-events: none; }
+.toy { position: absolute; display: block; width: var(--size); height: var(--size); pointer-events: none; }
 .toy > img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .toy > i { position: absolute; background-size: 100% 400%; animation: blink 5.4s calc(var(--n, 0) * -1.3s) steps(1) infinite; } /* 위부터 앞, 왼쪽, 오른쪽, 감은 눈 */
 [data-look=left] .toy > i { background-position: 0 33.333%; }

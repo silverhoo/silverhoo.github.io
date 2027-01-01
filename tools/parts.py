@@ -1,4 +1,4 @@
-"""컴포넌트를 그리는 함수와 모든 쪽의 틀. 생김새는 assets/parts.css 에 있다. 첫 화면은 같은 이름의 것을 assets/parts.js 가 그린다."""
+"""컴포넌트를 그리는 함수와 모든 쪽의 틀. 생김새는 assets/parts.css 에 있다. 첫 화면만 assets/home.css 를 따로 쓴다."""
 from __future__ import annotations
 
 import hashlib
@@ -10,20 +10,6 @@ from urllib.parse import quote
 ROOT = Path(__file__).resolve().parent.parent
 FONT_HOST = "https://fastly.jsdelivr.net"
 
-# 캐릭터마다 눈의 자리(그림에 대한 %: 왼쪽, 위, 너비, 높이), 눈높이, 머리 위의 빈 높이. 첫 화면도 data.js 로 이 값을 받는다
-TOYS = {
-    "project": {"eyes": [34.894, 52.34, 28.156, 12.766], "level": .519, "head": .16},
-    "self": {"eyes": [36.028, 58.511, 27.943, 10.638], "level": .487, "head": .112},
-    "photo": {"eyes": [38.865, 52.199, 28.085, 12.34], "level": .567, "head": .136},
-    "gym": {"eyes": [36.099, 53.121, 27.801, 11.135], "level": .59, "head": .064},
-}
-# 자리 그림에서 캐릭터가 움직이는 네모와 눈의 자리(그림에 대한 %: 왼쪽, 위, 너비, 높이), 그림의 너비와 높이
-ISLES = {
-    "project": {"act": [27.778, 30.0, 51.19, 63.333], "eyes": [45.052, 51.042, 12.326, 6.667], "size": [3.6, 3.0]},
-    "self": {"act": [26.587, 26.786, 42.361, 52.381], "eyes": [35.069, 50.625, 12.066, 4.688], "size": [3.6, 3.0]},
-    "photo": {"act": [27.183, 27.976, 42.857, 52.024], "eyes": [36.806, 49.271, 12.326, 5.521], "size": [3.6, 3.0]},
-    "gym": {"act": [25.496, 28.81, 43.452, 53.095], "eyes": [35.59, 49.271, 12.153, 5.417], "size": [3.6, 3.0]},
-}
 ICONS = {"right": "M5 12h14M13 6l6 6-6 6", "left": "M19 12H5M11 6l-6 6 6 6", "down": "M12 5v14M6 13l6 6 6-6"}
 LONE = re.compile(r"(^|[\s(‘“])([가-힣]) (?=[가-힣])")
 
@@ -105,15 +91,12 @@ def dot_btn(href: str, label: str) -> str:
 
 
 def toy(key: str) -> str:
-    t = TOYS[key]
-    eyes = ";".join(f"{k}:{v}%" for k, v in zip(("left", "top", "width", "height"), t["eyes"]))
-    return (f'<span class="toy" data-toy="{key}" data-look="right" aria-hidden="true"><img src="{asset(f"assets/me/{key}.avif")}" width="1410" height="1410" alt="">'
-            f'<i style="{eyes};background-image:url({asset(f"assets/me/{key}-eyes.avif")})"></i></span>')
+    return f'<span class="toy" aria-hidden="true"><img src="{asset(f"assets/me/{key}.webp")}" width="1000" height="1000" alt=""></span>'
 
 
 def everyone() -> str:
     """네 캐릭터가 함께 선 그림. 어느 한 자아의 것이 아닌 쪽에 놓는다."""
-    return f'<img class="everyone" src="{asset("assets/me/all.avif")}" width="1824" height="580" alt="">'
+    return f'<img class="everyone" src="{asset("assets/me/all.webp")}" width="1824" height="580" alt="">'
 
 
 def bubble(inner: str, label: str = "") -> str:
@@ -197,12 +180,12 @@ def header(site: dict, path: str, tone: str) -> str:
     here = lambda s: ' aria-current="true"' if s["id"] == tone and path != "/" else ""
     faces = "".join(f'<a href="{s.get("href") or "/#/" + s["id"]}" title="{esc(s["name"])}" aria-label="{esc(s["name"])}"{here(s)}>'
                     f'<img class="face" src="{asset("assets/me/" + s["id"] + "-face.webp")}" width="120" height="120" alt=""></a>' for s in site["selves"])
+    switch = "" if path == "/" else f'<nav class="switch" aria-label="자아">{faces}</nav>\n'  # 첫 화면은 네 문이 이 일을 한다
     outs = "".join(f'<a href="{href}"{" aria-current=page" if href == path else ""}>{label}</a>' for label, href in (
         ("프로젝트", "/#/project"), ("포트폴리오", "/portfolio/"), ("CV", "/cv/"), ("메일", f"mailto:{esc(site['email'])}")))
     return f"""<header class="top">
 <a class="home" href="{"#/" if path == "/" else "/"}">{esc(site["name"])}</a>
-<nav class="switch" aria-label="자아">{faces}</nav>
-<nav class="out" aria-label="바로 가기">{outs}</nav>
+{switch}<nav class="out" aria-label="바로 가기">{outs}</nav>
 </header>"""
 
 
