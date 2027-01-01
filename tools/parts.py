@@ -195,7 +195,7 @@ def steps(rows) -> str:
 def header(site: dict, path: str, tone: str) -> str:
     """모든 쪽의 맨 위. 왼쪽은 이름, 가운데는 자아 넷, 오른쪽은 바로 가기."""
     here = lambda s: ' aria-current="true"' if s["id"] == tone and path != "/" else ""
-    faces = "".join(f'<a href="/#/{s["id"]}" title="{esc(s["name"])}" aria-label="{esc(s["name"])}"{here(s)}>'
+    faces = "".join(f'<a href="{s.get("href") or "/#/" + s["id"]}" title="{esc(s["name"])}" aria-label="{esc(s["name"])}"{here(s)}>'
                     f'<img class="face" src="{asset("assets/me/" + s["id"] + "-face.webp")}" width="120" height="120" alt=""></a>' for s in site["selves"])
     outs = "".join(f'<a href="{href}"{" aria-current=page" if href == path else ""}>{label}</a>' for label, href in (
         ("프로젝트", "/#/project"), ("포트폴리오", "/portfolio/"), ("CV", "/cv/"), ("메일", f"mailto:{esc(site['email'])}")))

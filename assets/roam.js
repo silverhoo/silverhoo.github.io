@@ -7,13 +7,13 @@ const FIRST = 7.4, GAP = 5.5; // 자리에서 첫 물건까지, 물건 사이. �
 const BESIDE = 1.55; // 물건을 가리지 않게 왼쪽에 비켜 선다
 const ME = { project: .36, self: -.02, photo: 0, gym: 0 }; // 자리 안에서 내가 선 곳
 
-// at 은 방 안에서 자리의 x, wide 는 방의 너비, x 는 이어 놓았을 때 방의 왼쪽 끝
+// at 은 방 안에서 자리의 x, wide 는 방의 너비, x 는 이어 놓았을 때 방의 왼쪽 끝. 다른 사이트로 바로 가는 자아(href)는 너비가 0 이라 걸어서는 지나친다
 const ROOMS = window.DATA.selves.reduce((list, s) => {
   const at = s.items.length ? 2.8 : 5, x = list.length ? list.at(-1).x + list.at(-1).wide : 0;
-  return [...list, { id: s.id, self: s, x, at, wide: s.items.length ? at + FIRST + GAP * (s.items.length - 1) + 4.6 : 13 }];
+  return [...list, { id: s.id, self: s, x, at, wide: s.href ? 0 : s.items.length ? at + FIRST + GAP * (s.items.length - 1) + 4.6 : 13 }];
 }, []);
 const END = ROOMS.at(-1).x + ROOMS.at(-1).wide;
-const STOPS = ROOMS.flatMap((r) => [{ id: r.id, room: r, x: r.x + r.at + ME[r.id], seat: true }, ...r.self.items.map((i, n) => ({ id: i.id, room: r, item: i, x: r.x + r.at + FIRST + GAP * n - BESIDE }))]);
+const STOPS = ROOMS.filter((r) => r.wide).flatMap((r) => [{ id: r.id, room: r, x: r.x + r.at + ME[r.id], seat: true }, ...r.self.items.map((i, n) => ({ id: i.id, room: r, item: i, x: r.x + r.at + FIRST + GAP * n - BESIDE }))]);
 const roomAt = (x) => ROOMS.findLast((r) => x >= r.x) ?? ROOMS[0];
 
 const lay = (x, { w, h, aim, off }) => `left:calc(var(--u)*${(x + off - w / 2).toFixed(3)});top:calc(var(--u)*${(-aim - h / 2).toFixed(3)});width:calc(var(--u)*${w});height:calc(var(--u)*${h})`;
@@ -80,7 +80,7 @@ function startRoam(from, now) {
   const enter = (r) => { // 방이 바뀌면 색, 차례, 주소가 따라 바뀐다
     if (r === room) return;
     room = r;
-    const n = ROOMS.indexOf(r); [rooms[n], rooms[n + 1], rooms[n - 1]].forEach(load);
+    const way = rooms.filter((o) => o.wide), n = way.findIndex((o) => o.id === r.id); [way[n], way[n + 1], way[n - 1]].forEach(load);
     ticks.innerHTML = [r.self, ...r.self.items].map((i) => `<a href="${link(r.self, i === r.self ? null : i)}" data-stop="${i.id}" aria-label="${esc(i.title ?? i.name)}"></a>`).join("");
     pager.hidden = !r.self.items.length; el.dataset.tone = r.id; settle(r.self);
     if (read().self !== r.self) history.replaceState(null, "", link(r.self));

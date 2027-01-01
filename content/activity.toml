@@ -66,7 +66,7 @@ work = "AI를 활용한 창의력 교육 15곳을 'AI가 생각을 대신하는�
 
 [[news]]
 when = "2026.12"
-what = "리큐로 UNIST 연구자-예비창업자 팀빌딩 경진대회에서 최우수상을 받았습니다."
+what = "UNIST 연구자-예비창업자 팀빌딩 경진대회에서 최우수상을 받았습니다."
 
 [[news]]
 when = "2026.09.12"
@@ -84,7 +84,7 @@ what = "다섯 프로젝트를 같은 기준으로 다시 본 종합 회고를 �
 [[group]]
 title = "일과 프로젝트"
 items = [
-  { when = "2026.11–12", what = "UNIST 연구자-예비창업자 팀빌딩 경진대회", note = "최우수상, 리큐", work = "req" },
+  { when = "2026.11–12", what = "UNIST 연구자-예비창업자 팀빌딩 경진대회", note = "최우수상" },
   { what = "춘옥컴퍼니 인턴", note = "Vet Fr.ai.day 온보딩 설계", work = "onboarding" },
   { when = "2025.08–2026.02", what = "BTS 실전문제연구팀", note = "디자인 팀, 다회용컵 대시보드", work = "cup" },
 ]
@@ -114,5 +114,4 @@ items = [
 [[award]]
 when = "2026.12"
 what = "최우수상"
-note = "UNIST 연구자-예비창업자 팀빌딩 경진대회, 리큐"
-work = "req"
+note = "UNIST 연구자-예비창업자 팀빌딩 경진대회"

@@ -17,9 +17,9 @@
 | 활동, 관심사, 근황, 앞으로 할 것 | `content/activity.toml` |
 | 작업 그림 | `assets/work/`에 넣고 작업 파일의 `file`에 이름을 적습니다 |
 
-작업 파일 하나에서 첫 화면의 카드와 펼친 내용, 소개 쪽, 포트폴리오 한 장, CV 한 줄이 함께 나옵니다. 새 작업을 더할 때는 `content/work/req.toml`을 베껴 시작하고, `content/site.toml`의 `works`와 `content/selves.toml`의 자아 하나에 이름을 적습니다.
+작업 파일 하나에서 첫 화면의 카드와 펼친 내용, 소개 쪽, 포트폴리오 한 장, CV 한 줄이 함께 나옵니다. 새 작업을 더할 때는 `content/work/nest.toml`을 베껴 시작하고, `content/site.toml`의 `works`와 `content/selves.toml`의 자아 하나에 이름을 적습니다.
 
-사진 장수와 첫 화면에 보이는 사진은 `photo/js/photos.js`와 `photo/js/home.js`에서 읽습니다. 첫 화면에 새 사진을 고르면 `build.py`가 ffmpeg으로 줄인 사진을 `assets/photo/`에 만들고, ffmpeg이 없으면 원본을 씁니다.
+첫 화면에서 사진가를 누르면 사진 사이트(`/photo/`)로 바로 갑니다. 사진 장수는 `photo/js/photos.js`에서 읽습니다.
 
 ## 작업 그림
 

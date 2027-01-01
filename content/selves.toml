@@ -1,12 +1,13 @@
 # 첫 화면의 네 자아. 이름과 들어갈 것을 여기서 고친 뒤 `python3 tools/build.py` 를 돌린다.
 # 작업의 글은 여기에 없다. content/work/<이름>.toml 을 그대로 읽는다.
 # note 는 이름 옆에 붙는 짧은 사실이고, {n} 은 개수로 바뀐다. works 와 extra 가 없는 자아는 캐릭터만 보인다.
+# href 가 있는 자아는 방을 열지 않고 그 주소로 바로 간다.
 
 [[self]]
 id = "project"
 name = "프로젝트"
 note = "수업과 대외활동 {n}개"
-works = ["req", "cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anker"]
+works = ["cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anker"]
 
 [[self]]
 id = "self"
@@ -18,7 +19,7 @@ extra = ["retro", "creativity", "interest"]
 id = "photo"
 name = "사진"
 note = "{n}장"
-extra = ["genres", "shoots"]
+href = "/photo/"
 
 [[self]]
 id = "gym"

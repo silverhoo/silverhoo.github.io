@@ -40,7 +40,7 @@ all('.deck-row').forEach((row) => {
   row.addEventListener('focusout', stop);
 });
 
-// 포트폴리오: 고른 작업을 주소(?p=req,cup)에 남긴다
+// 포트폴리오: 고른 작업을 주소(?p=nest,cup)에 남긴다
 const picks = document.querySelector('.picks');
 if (picks) {
   const boxes = all('input', picks);

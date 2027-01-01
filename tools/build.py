@@ -4,7 +4,7 @@
   python3 tools/build.py
 
 쪽을 다시 만들고, 아직 비어 있는 칸을 '채울 칸'으로 알려 준다.
-표준 라이브러리만 쓴다(파이썬 3.11+). 첫 화면에 새 사진을 고르면 그 사진을 줄일 때만 ffmpeg 을 쓴다.
+표준 라이브러리만 쓴다(파이썬 3.11+).
 tools/sync.py 가 덱을 옮긴 뒤 build.main() 을 부른다.
 """
 from __future__ import annotations
@@ -86,7 +86,7 @@ def load_photos(genres: list[dict]) -> dict:
     for p in photos:
         if p.get("event"):
             events.setdefault(p["event"], []).append(p)
-    return {"genres": out, "events": events, "photo_dir": folder}
+    return {"genres": out, "events": events}
 
 
 def load() -> dict:

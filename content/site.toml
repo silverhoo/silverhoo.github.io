@@ -11,7 +11,7 @@ summary = "이해관계자를 깊게 조사해 문제를 정의하고, 프로젝
 
 # 작업의 차례. content/work/<이름>.toml 하나가 작업 하나다. 어느 자아에 들어가는지는 content/selves.toml 에 적는다.
 # 잠시 내릴 작업은 그 파일 맨 위에 hidden = true 를 적는다.
-works = ["req", "cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anker"]
+works = ["cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anker"]
 
 [[fact]]
 label = "소속"
@@ -27,7 +27,6 @@ work = "onboarding"
 label = "수상"
 value = "최우수상, 2026.12"
 note = "UNIST 연구자-예비창업자 팀빌딩 경진대회"
-work = "req"
 
 # 사진. 장수와 대표 사진은 photo/js 에서 읽는다.
 [[genre]]

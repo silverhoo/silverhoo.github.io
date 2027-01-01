@@ -1,7 +1,7 @@
 """줄글로 읽는 작업 소개. content/read/<이름>.md 가 있으면 그 작업의 소개 쪽을 이 꼴로 만든다.
 
 원고 표시: 머리는 "title: / desc: / meta: / who: / hero:", 차례는 #·##·###, "ask: 이름 = 물음". "- "와 "1. "은 목록, "|"로 시작하면 표(첫 줄이 머리).
-"fig: 그림 … = 제목". 그림 뒤의 "@위-아래"는 그 높이(%)에 테두리를 두르고, 제목 앞의 "AI | "나 "부모 | "는 누가 하는 일인지 붙인다.
+"fig: 그림 … = 제목". 제목 앞의 "AI | "나 "부모 | "는 누가 하는 일인지 붙인다.
 "hero: 장면 = 설명"은 맨 위 그림으로 content/read/<이름>/<장면>.html 을 넣는다.
 "draw: 도식 = 제목"은 content/read/<이름>/<도식>.html 을 그대로 넣는다. "vs: 도식 = 이름 | 제목 | 가치 | 가치"는 맞서는 두 가치.
 "quote: 사람 | 말 / 말 = 자리"의 사람은 머리의 "who: 사람 = 이름표 | 설명"에서 온다.
@@ -58,12 +58,9 @@ class Figures:
                 f'{img} loading="lazy"></div>')
 
     def framed(self, name: str, title: str) -> str:
-        name, _, ring = name.partition("@")
         who, _, title = title.rpartition(" | ")
-        top, _, bottom = ring.partition("-")
-        mark = f'<i class="ring" style="top:{top}%;bottom:{100 - float(bottom):g}%"></i>' if ring else ""
         badge = f'<b class="who {"me" if who == "부모" else "it"}">{esc(who)}</b>' if who else ""
-        return f'<figure><div class="shot">{self.one(name, title)}{mark}</div><figcaption>{badge}{esc(title)}</figcaption></figure>'
+        return f'<figure><div class="shot">{self.one(name, title)}</div><figcaption>{badge}{esc(title)}</figcaption></figure>'
 
     def drawn(self, spec: str) -> str:
         name, _, title = spec.partition(" = ")
@@ -112,7 +109,7 @@ def block(part: str, figs: Figures) -> str:
         name, level, says, when = (w.strip() for w in rest.split(" | "))
         dots = "".join(f'<i{" class=full" if n < int(level) else ""}></i>' for n in range(3))
         return (f'<div class="mode-head"><h4>{esc(name)} 모드</h4><p class="level">{esc(says)} <span aria-hidden="true">{dots}</span></p>'
-                f'<p class="when"><i aria-hidden="true">↓</i>{esc(when)}</p></div>')
+                f'<p class="when">{esc(when)}</p></div>')
     if kind == "fork":
         ask, _, ways = rest.partition(" = ")
         w = [esc(x.strip()) for x in ways.split(" | ")]
@@ -201,7 +198,7 @@ def work(site: dict, w: dict) -> str:
 <dl>{meta}</dl>
 </header>
 <div class="heroes" role="img" aria-label="{esc(hero_alt)}">{hero}</div>
-<div class="cols">
+<div class="cols" data-work="{slug}">
 <nav class="toc" aria-label="차례"><ol>{links}</ol></nav>
 <article>
 {main}
