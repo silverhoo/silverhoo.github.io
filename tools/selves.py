@@ -34,7 +34,7 @@ def script(site: dict) -> str:
     works, more = {w["slug"]: work(w) for w in site["works"]}, extras(site)
     selves = []
     for s in site["selves"]:
-        items = [works[i] for i in s.get("works", []) if i in works] + [x for k in s.get("extra", []) for x in more[k]]
+        items = [] if s.get("soon") else [works[i] for i in s.get("works", []) if i in works] + [x for k in s.get("extra", []) for x in more[k]]
         n = sum(g["total"] for g in site["genres"]) if s["id"] == "photo" else len(items)
         selves.append({"id": s["id"], "name": s["name"], "note": s["note"].format(n=n), **({"href": s["href"]} if s.get("href") else {}), "items": items})
     data = {"name": site["name"], "statement": site["statement"].split(" / "), "selves": selves, "toys": TOYS, "isles": ISLES,
