@@ -51,21 +51,9 @@ body .top :is(.home, .out, .switch) { background: var(--wash); }
 /* 다회용컵: 판에 그림만 둔다. 작은 화면 조각은 원래 크기보다 키우지 않는다 */
 .stack .p-gauge { width: min(100%, 22rem); margin-inline: auto; }
 .stack :is(.p-asset, .p-talk) { width: min(100%, 38rem); margin-inline: auto; }
-/* 온보딩: 예시 환자 한 명의 진료 */
-.s-onboarding { display: grid; place-items: center; background: linear-gradient(200deg, #0f5c66, #0a3c49 70%); }
-.visit { width: min(76rem, 90cqw); color: #fff; }
-.visit p { display: flex; align-items: baseline; gap: .75rem; margin: 0 0 2.25rem; }
-.visit p b { font-size: 2.5rem; font-weight: 700; letter-spacing: -.04em; }
-.visit :is(small, span) { color: #b9dadd; font-size: 1.0625rem; }
-.visit ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.visit li { display: grid; grid-template-rows: auto 1fr auto; gap: .25rem; min-height: 17rem; padding: 1.75rem; border-radius: 1.25rem; background: rgb(255 255 255 / .1); line-height: 1.5; }
-.visit li b { margin-top: auto; padding-top: 3rem; font-size: 1.75rem; font-weight: 700; letter-spacing: -.03em; }
-.visit i { width: 2rem; height: 2rem; border: 2px solid #7fb6bb; border-radius: 50%; }
-.visit .done i { border-color: #ffd27a; background: #ffd27a; }
-.visit svg { fill: none; stroke: #0a3c49; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.visit .now { background: #fff; color: #0a3c49; }
-.visit .now i { border-color: #0f5c66; border-width: 9px; }
-.visit .now span { color: #40666d; }
+/* 온보딩: 최종 시안의 실제 화면 한 장. 바탕은 제품 화면의 초록과 파랑 */
+.s-onboarding { display: grid; place-items: center; background: linear-gradient(200deg, #cfe3f3, #e6f3ea 52%, #b9dfc8); }
+.s-onboarding img { position: static; width: auto; max-width: 88cqw; height: auto; max-height: 86cqh; border-radius: 1rem; box-shadow: 0 2.5rem 4rem -2rem rgb(20 60 70 / .4); }
 /* 책임 있는 인수: 신문의 펼친 두 쪽 전체. 바탕은 신문 도식처럼 위는 지금(빨강), 아래는 제안(초록) */
 .s-surrender { display: grid; place-items: center; background: linear-gradient(#f6cdc8, #f7f3ee 48%, #bfe0ca); }
 .s-surrender img { position: static; width: auto; max-width: 92cqw; height: auto; max-height: 90cqh; border-radius: 0; }
@@ -368,13 +356,6 @@ body .foot { margin-top: 1rem; }
   .result { grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .875rem; padding-right: 1rem; }
   .result img { height: 5.5rem; }
   .heroes { height: 25rem; border-radius: var(--r2); background: radial-gradient(12rem 15rem at 50% 46%, #fff4cd, #ffe5a3 26%, rgb(255 212 160 / .55) 48%, transparent 78%), linear-gradient(200deg, #b4eed3, #c9f1dd 50%, #97e3bf); }
-  .visit p { margin-bottom: 1.25rem; flex-wrap: wrap; }
-  .visit p b { font-size: 1.625rem; }
-  .visit ol { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  .visit li { grid-template: auto auto / 1.75rem auto; justify-content: start; align-items: center; gap: 0 .75rem; min-height: 0; padding: .75rem 1rem; }
-  .visit li b { margin: 0; padding: 0; font-size: 1.125rem; }
-  .visit li span { grid-column: 2; font-size: .9375rem; }
-  .visit i { width: 1.625rem; height: 1.625rem; }
   .phone { height: 88%; }
   .chart { width: 9.5rem; left: 3%; top: 1.75rem; border-radius: .625rem; }
   .icons { display: none; }
