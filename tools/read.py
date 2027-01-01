@@ -1,6 +1,6 @@
 """줄글로 읽는 작업 소개. content/read/<이름>.md 가 있으면 그 작업의 소개 쪽을 이 꼴로 만든다.
 
-원고 표시: 머리는 "title: / desc: / meta: / who: / hero:", 차례는 #·##·###, "ask: 이름 = 물음". "- "와 "1. "은 목록, "|"로 시작하면 표(첫 줄이 머리).
+원고 표시: 머리는 "title: / desc: / meta: / who: / hero:", 차례는 #·##·###, "ask: 이름 = 물음", "link: 단추 글 = 주소". "- "와 "1. "은 목록, "|"로 시작하면 표(첫 줄이 머리).
 "fig: 그림 … = 제목". 제목 앞의 "AI | "나 "부모 | "는 누가 하는 일인지 붙인다.
 "hero: 장면 = 설명"은 맨 위 그림으로 content/read/<이름>/<장면>.html 을 넣는다.
 "draw: 도식 = 제목"은 content/read/<이름>/<도식>.html 을 그대로 넣는다. "vs: 도식 = 이름 | 제목 | 가치 | 가치"는 맞서는 두 가치.
@@ -18,7 +18,7 @@ import html
 import re
 
 from pages import SCRIPTS, SHEETS, beside, inner
-from parts import ROOT, asset, btn, deck_href, esc, webp_size
+from parts import ROOT, asset, btn, deck_href, esc, icon, webp_size
 
 SOURCES = ROOT / "content/read"
 
@@ -120,6 +120,9 @@ def block(part: str, figs: Figures) -> str:
     if kind == "ask":
         name, _, question = rest.partition(" = ")
         return f'<p class="ask"><b>{inline(name)}</b>{inline(question)}</p>'
+    if kind == "link":
+        label, _, href = rest.partition(" = ")
+        return f'<p class="links">{btn(href, label)}</p>'
     if kind == "vs":
         pic, _, words = rest.partition(" = ")
         name, title, one, other = (esc(w.strip()) for w in words.split("|"))
@@ -178,6 +181,16 @@ def article(text: str, figs: Figures) -> tuple[str, list[tuple[int, str, str]]]:
     return flow(text) + "\n</section>", toc
 
 
+def result(slug: str, line: str) -> str:
+    """머리의 result 한 줄(종류 | 제목 | 설명 = 주소 = 그림 이름)을 새 창으로 여는 카드로 만든다."""
+    words, href, pic = line.split(" = ")
+    kind, title, about = words.split(" | ")
+    rel = f"assets/read/{slug}/{pic}.webp"
+    w, h = webp_size(ROOT / rel)
+    return (f'<a class="result" href="{esc(href)}" target="_blank" rel="noopener"><img src="{asset(rel)}" width="{w}" height="{h}" alt="">'
+            f'<span><small>{esc(kind)}</small><strong>{esc(title)}</strong><em>{esc(about)}</em></span>{icon("right")}</a>')
+
+
 def work(site: dict, w: dict) -> str:
     slug = w["slug"]
     head, _, text = (SOURCES / f"{slug}.md").read_text(encoding="utf-8").partition("\n# ")
@@ -191,12 +204,16 @@ def work(site: dict, w: dict) -> str:
     assert not re.search(r"\*\*|==|:::|\b(?:fig|draw|lead|ask|vs|flow|fork|mode|quote): ", main), f"content/read/{slug}.md 에 풀리지 않은 표시가 남았다"
     links = "".join(f'<li class="l{level}"><a href="#{key}">{esc(title)}</a></li>' for level, key, title in toc)
     meta = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>" for k, v in (v.split(" = ") for key, v in fields if key == "meta"))
+    results = "".join(result(slug, v) for key, v in fields if key == "result")
+    more, _, more_href = one.get("more", "").partition(" = ")
+    opener = f'<section class="results" aria-labelledby="results"><h2 id="results">결과물 바로 보기</h2><a class="all" href="{esc(more_href)}" target="_blank" rel="noopener">{esc(more)}</a>{results}</section>' if results else ""
     title = one["title"].split(" | ")
     deck = btn(deck_href(w["deck"], f"/work/{slug}/"), f'회고 {w["deck"]["item"]["pages"]}쪽 읽기') if w["deck"] else ""
     body = f"""<header class="intro">
 <h1>{" <br>".join(map(esc, title))}</h1>
 <dl>{meta}</dl>
 </header>
+{opener}
 <div class="heroes" role="img" aria-label="{esc(hero_alt)}">{hero}</div>
 <div class="cols" data-work="{slug}">
 <nav class="toc" aria-label="차례"><ol>{links}</ol></nav>

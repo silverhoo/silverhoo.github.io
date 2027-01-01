@@ -48,7 +48,7 @@ window.DATA = {
      "id": "surrender",
      "type": "work",
      "title": "책임 있는 인수",
-     "line": "개를 버리기 전에 맡길 수 있게 하는 제도 제안",
+     "line": "반려견 유기를 예방하는 상담과 인계 제도의 제안",
      "kind": "시스템 디자인 수업",
      "href": "/work/surrender/"
     },

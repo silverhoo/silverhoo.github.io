@@ -13,6 +13,17 @@ body .top :is(.home, .out, .switch) { background: var(--wash); }
 .intro dl { display: grid; gap: .75rem; }
 .intro dl div { display: grid; grid-template-columns: 7rem minmax(0, 25rem); gap: 1.25rem; align-items: baseline; }
 .intro dt { color: var(--mid); font-size: var(--t6); }
+/* 결과물 바로 보기: 맨 위 그림보다 먼저 실제 결과물을 새 창으로 연다 */
+.results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .875rem; margin-bottom: 1.5rem; font-size: .9rem; }
+.results h2 { font-size: 1.125rem; font-weight: 700; letter-spacing: -.03em; }
+.results .all { justify-self: end; align-self: center; color: var(--mid); text-decoration: underline; text-underline-offset: .25em; }
+.result { display: grid; grid-template-columns: 11rem minmax(0, 1fr) auto; gap: 1.5rem; align-items: center; padding: .875rem 1.5rem .875rem .875rem; border-radius: var(--r2); background: var(--wash); }
+.result img { width: 100%; height: 7.25rem; object-fit: cover; object-position: top; border-radius: var(--r4); background: #fff; }
+.result span { display: grid; gap: .375rem; line-height: 1.45; }
+.result small, .result em { color: var(--mid); font-size: max(12px, .8rem); font-style: normal; }
+.result strong { font-size: 1.125rem; letter-spacing: -.03em; }
+.result svg { width: 1.125rem; transition: translate .3s var(--ease); }
+@media (hover: hover) { .result:hover svg { translate: .1875rem 0; } .results .all:hover { color: var(--ink); } }
 /* 맨 위 그림: 늦은 밤의 은은한 불빛 앞, 휴대폰(시안-읽는소개-2026-12-31/만들기/nest-scene)과 화면에서 꺼낸 조각 */
 .heroes { position: relative; height: 40rem; overflow: hidden; border-radius: var(--r1); background: radial-gradient(33rem 27rem at 50% 44%, #fff4cd, #ffe5a3 24%, rgb(255 212 160 / .6) 44%, transparent 74%), radial-gradient(42rem 32rem at calc(50% - 26rem) 100%, #86dfb6, transparent 72%), radial-gradient(42rem 32rem at calc(50% + 28rem) 0, #a3e9ca, transparent 72%), #c9f1dd; }
 .phone { position: absolute; left: 50%; bottom: 0; width: auto; max-width: none; height: 100%; translate: -50% 0; }
@@ -37,8 +48,10 @@ body .top :is(.home, .out, .switch) { background: var(--wash); }
 .s-cup .screen img { position: static; display: block; width: 100%; border-radius: .9cqw; box-shadow: none; }
 .s-cup .a { width: 17cqw; left: 6cqw; bottom: 9cqh; }
 .s-cup .b { width: 34cqw; right: 4cqw; bottom: 9cqh; }
-/* 온보딩: 예시 환자 한 명의 진료. 지나온 상황에는 체크, 지금 할 상황만 밝은 판 */
-.heroes:has(.s-onboarding) { background: #0a3c49; }
+/* 다회용컵: 판에 그림만 둔다. 작은 화면 조각은 원래 크기보다 키우지 않는다 */
+.stack .p-gauge { width: min(100%, 22rem); margin-inline: auto; }
+.stack :is(.p-asset, .p-talk) { width: min(100%, 38rem); margin-inline: auto; }
+/* 온보딩: 예시 환자 한 명의 진료 */
 .s-onboarding { display: grid; place-items: center; background: linear-gradient(200deg, #0f5c66, #0a3c49 70%); }
 .visit { width: min(76rem, 90cqw); color: #fff; }
 .visit p { display: flex; align-items: baseline; gap: .75rem; margin: 0 0 2.25rem; }
@@ -349,7 +362,19 @@ body .foot { margin-top: 1rem; }
   .intro h1 br { display: none; }
   .intro dl { width: 100%; text-align: left; }
   .intro dl div { grid-template-columns: 5.5rem minmax(0, 1fr); gap: .75rem; }
+  .results { grid-template-columns: minmax(0, 1fr); }
+  .results .all { grid-row: 4; justify-self: start; min-height: 2.75rem; padding: .5rem; }
+  .results h2 { padding-inline: .5rem; }
+  .result { grid-template-columns: 6.5rem minmax(0, 1fr) auto; gap: .875rem; padding-right: 1rem; }
+  .result img { height: 5.5rem; }
   .heroes { height: 25rem; border-radius: var(--r2); background: radial-gradient(12rem 15rem at 50% 46%, #fff4cd, #ffe5a3 26%, rgb(255 212 160 / .55) 48%, transparent 78%), linear-gradient(200deg, #b4eed3, #c9f1dd 50%, #97e3bf); }
+  .visit p { margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .visit p b { font-size: 1.625rem; }
+  .visit ol { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .visit li { grid-template: auto auto / 1.75rem auto; justify-content: start; align-items: center; gap: 0 .75rem; min-height: 0; padding: .75rem 1rem; }
+  .visit li b { margin: 0; padding: 0; font-size: 1.125rem; }
+  .visit li span { grid-column: 2; font-size: .9375rem; }
+  .visit i { width: 1.625rem; height: 1.625rem; }
   .phone { height: 88%; }
   .chart { width: 9.5rem; left: 3%; top: 1.75rem; border-radius: .625rem; }
   .icons { display: none; }
@@ -405,13 +430,6 @@ body .foot { margin-top: 1rem; }
   .d-loop p::before { content: none; }
   .d-loop p span { position: static; }
   .d-loop p span::before { content: "↺ "; }
-  .visit p { margin-bottom: 1.25rem; flex-wrap: wrap; }
-  .visit p b { font-size: 1.625rem; }
-  .visit ol { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
-  .visit li { grid-template: auto auto / 1.75rem auto; justify-content: start; align-items: center; gap: 0 .75rem; min-height: 0; padding: .75rem 1rem; }
-  .visit li b { margin: 0; padding: 0; font-size: 1.125rem; }
-  .visit li span { grid-column: 2; font-size: .9375rem; }
-  .visit i { width: 1.625rem; height: 1.625rem; }
   .s-upward .say { display: none; }
   /* 화면 네 개는 옆으로 넘긴다 */
   .quad { grid-template-columns: repeat(4, 62%); gap: 0 1.125rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 1.25rem; }
