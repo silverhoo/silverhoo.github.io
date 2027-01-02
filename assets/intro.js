@@ -12,6 +12,15 @@ const ONE = '김은후 — EUNHOO KIM — ', line = $('.line'); let span = 1, dr
 function lay() { line.textContent = ONE; span = line.offsetWidth || 1; line.textContent = ONE.repeat(Math.ceil(innerWidth / span) + 2); drift %= span; }
 addEventListener('resize', () => { if (!intro.hidden) lay(); });
 
+// 왼쪽 벽의 작은 그림은 프로젝트를 차례로 보인다
+const hung = $('.latest'), works = window.DATA.selves.find(s => s.id === 'project').items; let nth = 0;
+function change() {
+  if (intro.hidden || hung.matches(':hover, :focus-visible') || calm.matches || document.hidden) return;
+  const w = works[nth = (nth + 1) % works.length], img = new Image(); img.alt = ''; img.src = window.DATA.art[`${w.id}-wide.avif`];
+  img.decode().then(() => { const box = hung.querySelector('span'); box.append(img); img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 700, easing: 'ease' }).finished.then(() => { while (box.children.length > 1) box.firstChild.remove(); }); hung.querySelector('b').textContent = w.title; hung.href = '/#/project/' + w.id; }, () => {});
+}
+setInterval(change, 4500);
+
 let pics, want = .5, at = .5, last = 0, raf = 0, nextBlink = 2.4, clock = 0, moved = -9, drawn = '';
 
 function paint() {
@@ -35,7 +44,7 @@ addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; wa
 
 const EASE = 'cubic-bezier(.22, 1, .36, 1)', AWAY = 'cubic-bezier(.5, 0, .75, 0)', OPEN = 'cubic-bezier(.7, 0, .2, 1)';
 const play = (el, frames, o) => el.animate(frames, { fill: 'both', ...o, duration: calm.matches ? 0 : o.duration, delay: calm.matches ? 0 : o.delay || 0 }).finished;
-const letters = [$('.line')], words = [...document.querySelectorAll('.who, .where, .enter')], me = $('.me');
+const letters = [$('.line')], words = [...document.querySelectorAll('.who, .where, .latest, .enter')], me = $('.me');
 
 function rise(from) {
   letters.forEach((l, k) => play(l, [{ translate: '0 110%' }, { translate: '0 0' }], { duration: 1000, delay: from + 90 * k, easing: EASE }));

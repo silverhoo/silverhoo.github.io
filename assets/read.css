@@ -421,3 +421,11 @@ body .foot { margin-top: 1rem; }
   tbody tr { display: block; padding: 1rem 0; border-top: 1px solid var(--line); }
   tbody td::before { content: attr(data-h) ": "; color: var(--mid); font-weight: 400; }
 }
+
+/* ── 머리 ── 전시장에서 보던 벽에 제목과 그림이 그대로 걸려 있고, 그림의 아래쪽부터 흰 종이가 시작된다 */
+.hung { position: relative; isolation: isolate; color: #fffaf2; }
+.hung::before { content: ""; position: absolute; z-index: -1; inset: 0 0 15rem; border-radius: var(--r1); background: var(--wall) 50% 34% / cover #5f6d70; }
+.hung .intro { padding-top: 3.75rem; text-shadow: 0 1px 10px #0003; } .hung .intro dt { color: #fffaf2d9; }
+.hung .heroes { width: min(100% - 7rem, 78rem); margin: 0 auto; view-transition-name: piece; border: 1rem solid #f6f1e6; border-radius: 1.75rem; box-shadow: 0 .5rem .75rem #0000001f, 0 2rem 3.5rem #00000033, inset 0 .25rem .5rem #0003; }
+@media screen and (max-width: 899.98px) { .hung::before { inset: 0 0 10rem; } .hung .intro { padding: 2.25rem 1.25rem 2rem; } .hung .heroes { width: calc(100% - 1.5rem); border-width: .5rem; border-radius: 1.125rem; } }
+@media print { .hung { color: inherit; } .hung::before { display: none; } }

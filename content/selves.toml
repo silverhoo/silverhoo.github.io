@@ -12,7 +12,7 @@ works = ["cup", "onboarding", "nest", "healthcare", "surrender", "upward", "anke
 
 [[self]]
 id = "self"
-name = "개인 활동"
+name = "자기 이해"
 note = "준비 중"  # 열 때는 갈 곳을 href 에 적는다. 새 첫 화면에서 방이 열리는 자아는 project 뿐이다
 soon = true
 extra = ["retro", "creativity", "interest"]

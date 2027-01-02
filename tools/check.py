@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, unquote, urljoin, urlsplit
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).parent.parent).resolve()
 SITE = "https://silverhoo.github.io"
-MADE = ["index.html", "activity/index.html", "projects/retro/index.html", "portfolio/index.html", "cv/index.html"]
+MADE = ["index.html", "404.html", "activity/index.html", "projects/retro/index.html", "portfolio/index.html", "cv/index.html"]
 
 
 class Page(HTMLParser):
@@ -58,7 +58,7 @@ def strings(value) -> list[str]:
 
 def screens() -> set[str]:
     """첫 화면 안의 자리. #/ 뒤에 자아, 작업이 온다."""
-    return {"/", "/all"} | {p for s in data()["selves"] for p in (f"/{s['id']}", *(f"/{s['id']}/{i['id']}" for i in s["items"]))}
+    return {"/", "/all", "/project/end"} | {p for s in data()["selves"] for p in (f"/{s['id']}", *(f"/{s['id']}/{i['id']}" for i in s["items"]))}
 
 
 def check(rel: str) -> list[str]:

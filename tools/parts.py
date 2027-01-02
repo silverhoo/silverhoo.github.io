@@ -180,7 +180,7 @@ def header(site: dict, path: str, tone: str) -> str:
     here = lambda s: ' aria-current="true"' if s["id"] == tone and path != "/" else ""
     faces = "".join(f'<a href="{s.get("href") or "/#/" + s["id"]}" title="{esc(s["name"])}" aria-label="{esc(s["name"])}"{here(s)}>'
                     f'<img class="face" src="{asset("assets/me/" + s["id"] + "-face.webp")}" width="120" height="120" alt=""></a>' for s in site["selves"])
-    switch = "" if path == "/" else f'<nav class="switch" aria-label="자아">{faces}</nav>\n'  # 첫 화면은 네 문이 이 일을 한다
+    switch = f'<nav class="switch" aria-label="자아">{faces}</nav>\n'
     outs = "".join(f'<a href="{href}"{" aria-current=page" if href == path else ""}>{label}</a>' for label, href in (
         ("프로젝트", "/#/project"), ("포트폴리오", "/portfolio/"), ("CV", "/cv/"), ("메일", f"mailto:{esc(site['email'])}")))
     return f"""<header class="top">

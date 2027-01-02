@@ -209,12 +209,12 @@ def work(site: dict, w: dict) -> str:
     opener = f'<section class="results" aria-labelledby="results"><h2 id="results">결과물 바로 보기</h2><a class="all" href="{esc(more_href)}" target="_blank" rel="noopener">{esc(more)}</a>{results}</section>' if results else ""
     title = one["title"].split(" | ")
     deck = btn(deck_href(w["deck"], f"/work/{slug}/"), f'회고 {w["deck"]["item"]["pages"]}쪽 읽기') if w["deck"] else ""
-    body = f"""<header class="intro">
+    body = f"""<div class="hung" style="--wall:url({asset(f"assets/home/wall-{slug}.avif")})"><header class="intro">
 <h1>{" <br>".join(map(esc, title))}</h1>
 <dl>{meta}</dl>
 </header>
 {opener}
-<div class="heroes" role="img" aria-label="{esc(hero_alt)}">{hero}</div>
+<div class="heroes" role="img" aria-label="{esc(hero_alt)}">{hero}</div></div>
 <div class="cols" data-work="{slug}">
 <nav class="toc" aria-label="차례"><ol>{links}</ol></nav>
 <article>

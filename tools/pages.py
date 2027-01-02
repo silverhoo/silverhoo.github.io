@@ -4,6 +4,7 @@ from __future__ import annotations
 from parts import (asset, blocks, board, btn, bubble, card, chips, cover, deck_href, dot_btn, dots, esc, everyone, facts, flow, foot,
                    frame, header, image, page, picture, say, steps, tag, toy)
 from selves import said
+import rooms
 
 WIDE = 2.1  # 이보다 납작한 그림은 글 옆에 두면 글씨가 안 보여 위에 넓게 놓는다. assets/panels.js 와 같은 값이다
 SHEETS, SCRIPTS = ("parts.css", "panels.css", "pages.css"), ("pages.js",)
@@ -36,6 +37,7 @@ def home(site: dict) -> str:
 <p class="name" aria-hidden="true"><span class="line"></span></p>
 <div class="who"><h1>{say(said(site))}</h1></div>
 <p class="where">{esc(site["where"])}</p>
+<a class="latest" href="/#/project/{site["works"][0]["slug"]}"><span><img src="{art(site["works"][0]["slug"] + "-wide.avif")}" alt=""></span><em>프로젝트</em><b>{esc(site["works"][0]["title"])}</b></a>
 <a class="enter" href="#/all">Enter</a>
 </section>
 <section class="front" aria-label="네 가지 활동" hidden>
@@ -46,6 +48,8 @@ def home(site: dict) -> str:
 <div class="actor" aria-hidden="true"><canvas></canvas></div>
 <nav class="thumbs" aria-label="프로젝트 고르기"></nav>
 </section>
+{rooms.study(site)}
+{rooms.gym()}
 </main>
 <noscript><style>html, body {{ height: auto; overflow: auto; }} .intro {{ display: none; }} .plain {{ padding: 88px 32px; line-height: 1.8; }} .plain a {{ text-decoration: underline; }} footer a {{ margin-right: 1em; }}</style>
 <div class="plain"><p>{say(said(site))}</p><ul>{works}</ul>{foot(site)}</div></noscript>"""
@@ -54,6 +58,11 @@ def home(site: dict) -> str:
 <script type="module" src="{asset("assets/home.js")}"></script>
 """
     return page(site, title=site["name"], desc=said(site), path="/", tone="project", body=body, css=("home.css",), js=(), extra=code)
+
+
+def lost(site: dict) -> str:
+    """없는 주소를 열었을 때 GitHub Pages 가 보여 주는 쪽."""
+    return page(site, title="없는 쪽", desc="이 주소에는 쪽이 없습니다.", path="/404.html", tone="all", body=rooms.lost(), css=("home.css",), js=()).replace("<body ", '<body data-at="lost" ')
 
 
 # ── 작업 소개 ──
@@ -123,19 +132,15 @@ def look_back(w: dict) -> str:
 
 
 def beside(site: dict, w: dict) -> str:
-    """이전 작업과 다음 작업. 마지막 작업 다음은 사진이다."""
+    """글을 다 읽으면 전시장의 다음 그림 앞에 선다. 마지막 작품 다음은 전시장의 끝이다."""
     works, at = site["works"], site["works"].index(w)
-    rows = [("이전 작업", works[at - 1])] if at else []
-    rows += [("다음 작업", works[at + 1])] if at + 1 < len(works) else []
-    cards = "".join(f'<li data-tone="{x["self"]["id"]}"><p class="t6">{label}</p>'
-                    + card(f"/work/{x['slug']}/", cover(x), x["title"], x["line"], [x["kind"], x.get("period")]) + "</li>" for label, x in rows)
-    if at + 1 == len(works):
-        g = site["genres"][0]
-        first = g["photos"][0]
-        pic = f'<span class="cover pic"><img src="/photo/{first["thumb"]}" width="{first["w"]}" height="{first["h"]}" alt="" loading="lazy"></span>'
-        cards += (f'<li data-tone="all"><p class="t6">다음은 사진</p>'
-                  + card(f"/photo/?genre={g['slug']}", pic, g["title"], g.get("line", ""), [f"{g['total']}장"]) + "</li>")
-    return f'<nav class="beside-works" aria-label="이전과 다음"><ul>{cards}</ul></nav>'
+    last = at + 1 == len(works)
+    slug, name, line, kind = ("end", "전시장의 끝", "메일, 포트폴리오, CV", "") if last else [works[at + 1][k] for k in ("slug", "title", "line", "kind")]
+    art = "" if last else f'<span class="art"><img src="{asset(f"assets/home/{slug}-wide.avif")}" alt="" loading="lazy"></span>'
+    href = "/#/project/end" if last else f"/work/{slug}/"
+    before = f'<a class="before" href="/work/{works[at - 1]["slug"]}/">이전 작품<b>{esc(works[at - 1]["title"])}</b></a>' if at else '<a class="before" href="/#/project/cup">전시장으로</a>'
+    return f"""<nav class="onward" aria-label="이전과 다음"><a class="bay" href="{href}"><img src="{asset(f"assets/home/wide-{slug}.avif")}" alt="" loading="lazy">{art}
+<img class="walker" src="{asset("assets/home/walker.webp")}" alt="" loading="lazy"><span class="label"><small>{"" if last else "다음 작품"}</small><b>{esc(name)}</b><span>{say(line)}</span><em>{esc(kind)}</em></span></a>{before}</nav>"""
 
 
 # ── 활동 ──
@@ -147,7 +152,7 @@ def activity(site: dict) -> str:
     coming = f'<section class="panel rows"><h2 class="t2">앞으로 할 것</h2><ul>{"".join(f"<li><b>{say(t)}</b></li>" for t in a["next"])}</ul></section>' if a["next"] else ""
     news = "".join(f'<li><span class="chip">{esc(n["when"])}</span><b>{say(n["what"])}</b></li>' for n in a["news"])
     body = "\n".join([
-        room(left, everyone(), back=("/", "첫 화면"), cls="low"),
+        room(left, "", back=("/#/all", "첫 화면"), cls="low scene people"),
         f'<section class="panel rows"><h2 class="t2">수상</h2>{done(site, a["award"])}</section>',
         f'<section class="panel rows"><h2 class="t2">해 온 일</h2><h3 class="t4">{esc(projects["title"])}</h3>{done(site, projects["items"])}'
         f'<div class="jobs">{"".join(group(site, g) for g in photos)}</div></section>',
@@ -196,7 +201,7 @@ def interests(a: dict) -> str:
 def retro(site: dict) -> str:
     s = next(x for x in site["selves"] if "retro" in x.get("extra", []))
     left = f'<h1 class="t1">회고</h1><p class="t4">{say(site["retro"]["line"])}</p>'
-    body = room(left, toy(s["id"]), back=("/#/all", "첫 화면"), label=tag(s), cls="low") + "\n" + "\n".join(
+    body = room(left, "", back=("/#/self", "자기 이해"), label=tag(s), cls="low scene notes") + "\n" + "\n".join(
         deck(site, d) for d in site["decks"])
     return inner(site, title="회고", desc=site["retro"]["line"], path="/projects/retro/", body=body, tone=s["id"])
 

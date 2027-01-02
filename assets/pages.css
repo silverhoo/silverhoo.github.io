@@ -163,3 +163,33 @@ main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); }
   .room, .turn, .point, .deck-row, .back { break-inside: avoid; }
   .frame[data-full] .zoom img { -webkit-mask: none; mask: none; } /* 사파리는 종이에 찍을 때 가장자리를 흐린 그림을 검게 칠한다 */
 }
+
+/* ── 머리의 장면 ── 첫 화면과 같은 집의 벽이다. 왼쪽은 글이 놓일 빈 벽, 오른쪽에 사람이 서 있다 */
+.scene { color: #2b2620; background: var(--pic) right bottom / cover; }
+.scene.people { --pic: url(home/band-people.avif); --top: #dfd2c3; } .scene.works { --pic: url(home/band-works.avif); --top: #dfd2c3; } .scene.notes { --pic: url(home/band-notes.avif); --top: #c3966b; }
+.room.low.scene { min-height: calc((100vw - 2rem) * .294); }
+@media screen and (max-width: 1399.98px) { .scene { background: linear-gradient(var(--top), #0000 22%) 0 100% / 100% calc((100vw - 2rem) * .302) no-repeat, var(--pic) 100% 100% / 100% auto no-repeat var(--top); } } /* 글이 길어 머리가 높아져도 사람은 커지지 않는다 */
+@media screen and (max-width: 899.98px) {
+  .room.low.scene { min-height: 0; padding-bottom: 54vw; background: linear-gradient(var(--top), #0000 30%) 0 100% / 100% 56vw no-repeat, var(--pic) 100% 100% / auto 56vw no-repeat var(--top); }
+  .room.scene .side { padding-right: 0; }
+}
+
+/* ── 다음 작품 ── 전시장의 한 칸을 그대로 놓는다 */
+.onward { margin-top: 5rem; }
+.onward .bay { position: relative; display: block; overflow: hidden; border-radius: var(--r1); color: #fffaf2; aspect-ratio: 16 / 9; background: #333; }
+.onward .bay > img:first-child { position: absolute; left: 0; bottom: 0; width: 100%; aspect-ratio: 16 / 10; }
+.onward .bay::before { content: none; }
+.onward .in { position: absolute; }
+.onward .art { position: absolute; left: 25.714%; width: 66.429%; bottom: 47.2%; height: 53.0%; overflow: hidden; border-radius: 1.25% / 2.6%; }
+.onward .art img { width: 100%; height: 100%; object-fit: cover; transition: scale .9s cubic-bezier(.22, 1, .36, 1); }
+.onward .bay:hover .art img { scale: 1.025; }
+.onward .walker { position: absolute; left: -.7%; width: 25%; bottom: 10.06%; --fade: linear-gradient(90deg, #0000, #000 11%, #000 89%, #0000), linear-gradient(0deg, #0000, #000 6%); -webkit-mask: var(--fade); -webkit-mask-composite: source-in; mask: var(--fade); mask-composite: intersect; }
+.onward .label { position: absolute; left: 25.714%; right: 7.857%; bottom: 20%; display: grid; grid-template-columns: 1fr auto; column-gap: 2rem; align-items: end; text-shadow: 0 1px 10px #0003; }
+.onward small { grid-column: 1 / -1; font-size: .875rem; } .onward b { font-size: 2rem; letter-spacing: -.02em; line-height: 1.3; } .onward em { font-style: normal; font-size: .9375rem; grid-area: 2 / 2; } .onward .label span { grid-column: 1; }
+.before { display: inline-flex; align-items: center; gap: .75rem; min-height: 3rem; padding: .5rem 1rem; color: var(--mid); } .onward .before b { font-size: 1rem; color: var(--ink); } .before:hover b { text-decoration: underline; text-underline-offset: .25em; }
+@media screen and (max-width: 899.98px) {
+  .onward { margin-top: 1rem; } .before { padding-inline: .5rem; }
+  .onward .bay { aspect-ratio: auto; padding-top: 62.5%; background: none; color: var(--ink); border-radius: var(--r2); } .onward .bay > img:first-child { bottom: auto; top: 0; border-radius: var(--r2); } .onward .art { bottom: auto; top: 0; height: 0; padding-top: 29.84%; margin-top: 6.1%; } .onward .art img { position: absolute; inset: 0; } .onward .walker { bottom: auto; top: 0; margin-top: 19.3%; }
+  .onward .label { position: static; padding: 1rem .5rem 0; text-shadow: none; grid-template-columns: 1fr; } .onward b { font-size: 1.375rem; } .onward em { grid-area: auto; color: var(--mid); }
+}
+@media print { .onward { display: none; } }

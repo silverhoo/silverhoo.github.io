@@ -3,7 +3,8 @@ import * as intro from '/assets/intro.js';
 // 이름과 작품은 tools/build.py 가 만든 assets/data.js 에서 온다. 네 문의 자리는 렌더링한 그림에 맞춘 값(너비에 대한 %)이다
 const { selves, art } = window.DATA, AT = { project: 16.0, self: 38.6, photo: 61.1, gym: 83.9 };
 const WORKS = selves.find(s => s.id === 'project').items.map(w => [w.id, w.title, w.line, w.kind]);
-const DOORS = selves.map(s => ({ ...s, x: AT[s.id], href: s.href ?? (s.id === 'project' ? '#/project/' + WORKS[0][0] : '') }));
+const DOORS = selves.map(s => ({ ...s, x: AT[s.id], href: s.href ?? (s.id === 'project' ? '#/project/' + WORKS[0][0] : '#/' + s.id) }));
+WORKS.push(['end', '전시장의 끝', '', '']);                     // 마지막 작품 다음의 저녁 창가
 // 전시장을 렌더링한 카메라의 값(만들기/gallery.py, actor.py)과 같다. 길이는 미터.
 const ROOM = {
   wide: { w: 5.60, h: 3.50, feet: .8632, at: .118, size: 1, box: [.25714, .09763, .92143, .57505] },
@@ -19,7 +20,8 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
 const front = $('.front'), hall = $('.hall'), track = $('.track'), actor = $('.actor'), thumbs = $('.thumbs');
 
 $('.doors').innerHTML = DOORS.map(d => `<li style="left:${d.x}%">${d.href ? `<a class="door" href="${d.href}" data-id="${d.id}">` : '<div class="door">'}<b>${d.name}</b><span>${d.note}</span>${d.href ? '</a>' : '</div>'}</li>`).join('');
-track.innerHTML = WORKS.map(([id, title, line, kind]) => `<li class="bay" data-id="${id}"><img alt="" draggable="false"><a class="work" href="/work/${id}/" draggable="false"><span class="art"><img alt="" draggable="false"></span><span class="label"><b>${title}</b><em>${kind}</em><span>${line}</span><i>자세히 보기</i></span></a></li>`).join('');
+const MAIL = 'silverhoo@unist.ac.kr', END = `<li class="bay" data-id="end"><img alt="" draggable="false"><a class="post" href="mailto:${MAIL}" aria-label="메일 쓰기" draggable="false"></a><div class="label last"><span>프로젝트는 여기까지입니다.</span><b><a href="mailto:${MAIL}">${MAIL}</a></b><nav><a href="/portfolio/">포트폴리오</a><a href="/cv/">CV</a><a href="#/all">네 문으로</a></nav></div></li>`;
+track.innerHTML = WORKS.map(([id, title, line, kind]) => id === 'end' ? END : `<li class="bay" data-id="${id}"><img alt="" draggable="false"><a class="work" href="/work/${id}/" draggable="false"><span class="art"><img alt="" draggable="false"></span><span class="label"><b>${title}</b><em>${kind}</em><span>${line}</span><i>자세히 보기</i></span></a></li>`).join('');
 thumbs.innerHTML = WORKS.map(([id, title]) => `<a href="#/project/${id}" aria-label="${title}" title="${title}"><img src="${art[`thumb-${id}.avif`]}" alt=""></a>`).join('');
 const bays = [...track.children], dots = [...thumbs.children];
 
@@ -41,7 +43,7 @@ function measure() {
   if (k !== kind) {
     kind = k; const [x0, y0, x1, y1] = room.box;
     for (const b of bays) {
-      const pics = b.querySelectorAll('img'); pics[0].src = art[`${k}-${b.dataset.id}.avif`]; pics[1].src = art[`${b.dataset.id}-${k}.avif`];
+      const pics = b.querySelectorAll('img'); pics[0].src = art[`${k}-${b.dataset.id}.avif`]; if (pics[1]) pics[1].src = art[`${b.dataset.id}-${k}.avif`];
       b.style.cssText = `--ax:${x0 * 100}%;--ay:${y0 * 100}%;--aw:${(x1 - x0) * 100}%;--ah:${(y1 - y0) * 100}%`;
     }
   }
@@ -106,7 +108,7 @@ function paint() {
 
 function go(i) {
   now = Math.max(0, Math.min(WORKS.length - 1, i));
-  bays.forEach((b, k) => { b.toggleAttribute('data-on', k === now); b.querySelector('a').tabIndex = k === now ? 0 : -1; });
+  bays.forEach((b, k) => { b.toggleAttribute('data-on', k === now); b.querySelectorAll('a').forEach(a => { a.tabIndex = k === now ? 0 : -1; a.style.viewTransitionName = ''; }); const pic = b.querySelector('.art'); if (pic) pic.style.viewTransitionName = k === now ? 'piece' : ''; });
   dots.forEach((d, k) => k === now ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current'));
   if (calm.matches) { cam = me = body = now; vel = 0; clip = 'idle'; at = 0; place(); }
 }
@@ -135,7 +137,10 @@ const wait = ms => new Promise(r => setTimeout(r, calm.matches ? 0 : ms));
 let busy = null;                                                                        // 화면이 바뀌는 동안 들어온 이동은 끝난 뒤에 한 번만 따른다
 function route() { busy = (busy ?? Promise.resolve()).then(show).catch(e => console.error('화면을 열지 못했습니다', e)); return busy; }
 async function show() {
-  const id = location.hash.match(/^#\/project\/?(\w*)/)?.[1], was = document.body.dataset.at;
+  const id = location.hash.match(/^#\/project\/?(\w*)/)?.[1], was = document.body.dataset.at, door = location.hash.match(/^#\/(self|gym)\b/)?.[1];
+  document.querySelectorAll('.switch a').forEach(a => a.toggleAttribute('data-here', a.hash === '#/' + (door ?? (id === undefined ? '-' : 'project'))));
+  if (door) return enter(door, was);
+  rooms.forEach(r => { r.hidden = true; });
   if (id === undefined && /^#\/\w/.test(location.hash)) {                                 // #/all, 그리고 앞 사이트의 #/self 같은 주소
     if (was === 'front') return;
     if (was === 'intro') { document.body.dataset.at = 'front'; $('.front video').play().catch(() => {}); await intro.unfold(front); }
@@ -145,12 +150,28 @@ async function show() {
     if (was === 'intro') return;
     document.body.dataset.at = 'intro'; document.title = '김은후'; cancelAnimationFrame(raf); hall.hidden = true;
     if (was === 'front') await intro.fold(front); else front.hidden = true;
+
     return intro.open();
   }
   intro.close();
   const i = Math.max(0, WORKS.findIndex(w => w[0] === id));
   if (!front.hidden && document.body.dataset.at === 'front') { await lean('project'); }
   document.body.dataset.at = 'hall'; openHall(i).catch(e => console.error('전시장 그림을 불러오지 못했습니다', e)); front.hidden = true;
+}
+// 자기 이해와 헬스의 방
+const rooms = [...document.querySelectorAll('.room')];
+async function enter(door, was) {
+  if (was === 'front') await lean(door);
+  intro.close(); cancelAnimationFrame(raf); hall.hidden = front.hidden = true; document.body.dataset.at = door;
+  rooms.forEach(r => { r.hidden = r.dataset.room !== door; }); document.title = selves.find(s => s.id === door).name + ' | 김은후';
+}
+for (const r of rooms) {                                                                // 책에 손을 대면 아래의 글이 그 책의 것으로 바뀐다
+  const head = r.querySelector('.told h2'), line = r.querySelector('.told p'), rest = [head.textContent, line.textContent];
+  const tell = ([a, b]) => { head.textContent = a; line.textContent = b; };
+  r.querySelectorAll('.books a').forEach(a => {
+    for (const on of ['pointerenter', 'focus']) a.addEventListener(on, () => tell([a.dataset.title, a.dataset.line]));
+    for (const off of ['pointerleave', 'blur']) a.addEventListener(off, () => tell(rest));
+  });
 }
 async function lean(id) {                                                               // 고른 문으로 다가간다
   const d = DOORS.find(q => q.id === id); $('.set').style.transformOrigin = `${(3.1 * d.x - 50) / 2.1}% 52%`; front.classList.add('leaving'); await wait(850);
@@ -166,6 +187,7 @@ addEventListener('keydown', e => {
   const where = document.body.dataset.at, free = !e.target.closest('a, button');
   if (where === 'intro' && ((e.key === 'Enter' || e.key === ' ') && free || ['ArrowDown', 'PageDown'].includes(e.key))) { e.preventDefault(); location.hash = '#/all'; }
   if (where === 'front' && ['ArrowUp', 'PageUp', 'Escape'].includes(e.key)) { e.preventDefault(); location.hash = '#/'; }
+  if (['self', 'gym'].includes(where) && ['ArrowUp', 'Escape'].includes(e.key)) { e.preventDefault(); location.hash = '#/all'; }
   if (where !== 'hall') return;
   if (e.key === 'ArrowRight') visit(now + 1); else if (e.key === 'ArrowLeft') visit(now - 1); else if (e.key === 'Escape') location.hash = '#/all';
 });
@@ -176,7 +198,7 @@ hall.addEventListener('wheel', e => {
 }, { passive: false });
 // 첫 페이지와 네 문 사이는 위아래로 굴리거나 밀어서 오간다
 const turn = d => { const w = document.body.dataset.at; if (w === 'intro' && d > 0) location.hash = '#/all'; if (w === 'front' && d < 0) location.hash = '#/'; };
-addEventListener('wheel', e => { const t = performance.now(); if (!hall.hidden || t < rest || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; rest = t + 1900; turn(e.deltaY); }, { passive: true });
+addEventListener('wheel', e => { const t = performance.now(); if (!hall.hidden || rooms.some(r => !r.hidden) || t < rest || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; rest = t + 1900; turn(e.deltaY); }, { passive: true });
 let touch = null;
 addEventListener('touchstart', e => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
 addEventListener('touchend', e => { if (!touch || !hall.hidden) return; const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null; if (Math.abs(y) > 50 && Math.abs(y) > Math.abs(x) * 1.3) turn(-y); }, { passive: true });

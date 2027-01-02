@@ -112,7 +112,7 @@ def blanks(site: dict) -> list[str]:
 def main() -> None:
     site = load()
     (ROOT / "assets/data.js").write_text(selves.script(site), encoding="utf-8")  # 쪽이 이 파일의 내용에서 주소를 뽑으므로 먼저 쓴다
-    out = {"index.html": pages.home(site), "activity/index.html": pages.activity(site),
+    out = {"index.html": pages.home(site), "404.html": pages.lost(site), "activity/index.html": pages.activity(site),
            "projects/retro/index.html": pages.retro(site),
            "portfolio/index.html": sheets.portfolio(site), "cv/index.html": sheets.cv(site),
            **{f"work/{w['slug']}/index.html": (read if (read.SOURCES / f"{w['slug']}.md").exists() else pages).work(site, w)

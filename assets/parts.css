@@ -93,7 +93,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .isle.live > img:first-child { --cl: calc(var(--ax) + .8%); --ct: calc(var(--ay) + .8%); --cr: calc(var(--ax) + var(--aw) - .8%); --cb: calc(var(--ay) + var(--ah) - .8%); clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--cl) var(--ct), var(--cl) var(--cb), var(--cr) var(--cb), var(--cr) var(--ct), var(--cl) var(--ct)); }
 
 /* ── 6. 얼굴 ── 작은 자리에서 자아를 가리킨다 */
-.face { flex: none; width: 2.5rem; height: 2.5rem; border-radius: 50%; }
+.face { display: block; flex: none; width: 2.125rem; height: 2.5rem; object-fit: cover; object-position: 50% 30%; border-radius: inherit; }
 
 /* ── 7. 알게 된 것 ── */
 .bubble { position: relative; padding: 1.375rem 1.625rem; border-radius: var(--r2); background: var(--paper); color: var(--ink); }
@@ -185,7 +185,7 @@ a, button { -webkit-tap-highlight-color: transparent; }
 .out a { display: flex; align-items: center; height: 2.5rem; padding: 0 1rem; border-radius: var(--round); transition: background-color .2s; }
 .out a[aria-current] { font-weight: 700; }
 .switch { display: flex; gap: .375rem; grid-column: 2; grid-row: 1; padding: .25rem; }
-.switch a { border-radius: 50%; transition: scale .3s var(--spring); }
+.switch a { border-radius: 1.0625rem 1.0625rem .1875rem .1875rem; transition: scale .3s var(--spring); }
 .switch a[aria-current] { box-shadow: 0 0 0 .125rem var(--paper), 0 0 0 .25rem var(--key); }
 
 /* ── 15. 방 ── 자아의 색이 깔린 면. 첫 화면의 셋과 안쪽 쪽의 머리가 같은 방이다 */
@@ -245,3 +245,6 @@ a, button { -webkit-tap-highlight-color: transparent; }
   .top .home { white-space: nowrap; padding-inline: .75rem; }
   .top .out a { padding-inline: .375rem; }
 }
+
+@view-transition { navigation: auto; }
+::view-transition-group(piece) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }

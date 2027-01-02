@@ -25,7 +25,7 @@ def portfolio(site: dict) -> str:
     picks = "".join(f'<label><input type="checkbox" value="{w["slug"]}" checked><span class="chip">{esc(w["title"])}</span></label>' for w in site["works"])
     left = f"""<h1 class="t1">포트폴리오</h1><p>넣을 작업을 고르면 주소에 남습니다. 그 주소를 보내거나 PDF로 저장합니다.</p>
 <fieldset class="chips picks"><legend class="sr">넣을 작업</legend>{picks}</fieldset>{PRINT}"""
-    body = room(left, everyone(), back=("/", "첫 화면"), cls="low") + f"""
+    body = room(left, "", back=("/#/all", "첫 화면"), cls="low scene works") + f"""
 <div class="sheets">
 {front(site)}
 {"".join(sheet(w) for w in site["works"])}
