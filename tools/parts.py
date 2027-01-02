@@ -204,6 +204,7 @@ def page(site: dict, *, title: str, desc: str, path: str, body: str, tone: str, 
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<style>@view-transition {{ navigation: auto; }}</style>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{esc(full)}</title>
 <meta name="description" content="{esc(desc)}">

@@ -28,7 +28,7 @@ const bays = [...track.children], dots = [...thumbs.children];
 // ── 걷는 사람의 그림 ──
 const sheets = {};
 function load(name) {
-  sheets[name] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = no; i.src = art[`${name}.webp`]; });
+  sheets[name] ??= new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), no); i.onerror = no; i.src = art[`${name}.webp`]; }).catch(e => { delete sheets[name]; throw e; });      // 못 받은 그림은 다음에 다시 받는다
   return sheets[name];
 }
 
@@ -116,14 +116,15 @@ const visit = i => { const k = Math.max(0, Math.min(WORKS.length - 1, i)); if (k
 
 // ── 화면 바꾸기 ──
 async function openHall(i) {
+  const mine = ++jump;
   if (hall.hidden) {
-    hall.hidden = false; measure(); now = i; cam = i; vel = 0; me = body = calm.matches ? i : i - .3; clip = 'idle'; at = 0;
+    hall.hidden = false; track.classList.remove('skip'); measure(); now = i; cam = i; vel = 0; me = body = calm.matches ? i : i - .3; clip = 'idle'; at = 0;
     const names = calm.matches ? ['idle'] : Object.keys(CLIPS);
-    await Promise.all(names.map(async n => { ready[n] = await load(n); }));
+    names.forEach(n => load(n).then(pic => { ready[n] = pic; drawn = ''; paint(); }, () => console.warn('걷는 그림을 받지 못했습니다', n)));      // 기다리지 않는다. 늦게 와도 벽과 이름은 먼저 쓸 수 있다
     last = performance.now(); cancelAnimationFrame(raf); if (!calm.matches) raf = requestAnimationFrame(tick);
   }
   else if (!calm.matches && Math.abs(i - me) > 1.6) {                                       // 멀리 건너뛸 때는 벽을 잠깐 가리고 옆 칸에서 걸어온다
-    const mine = ++jump; track.classList.add('skip'); await wait(200); if (mine !== jump) return;
+    track.classList.add('skip'); await wait(200); if (mine !== jump || hall.hidden) return;
     me = body = cam = i - Math.sign(i - me) * .8; vel = 0; track.classList.remove('skip');
   }
   go(i); document.title = WORKS[i][1] + ' | 김은후'; place();
@@ -151,7 +152,7 @@ async function show() {
     document.body.dataset.at = 'intro'; document.title = '김은후'; cancelAnimationFrame(raf); hall.hidden = true;
     if (was === 'front') await intro.fold(front); else front.hidden = true;
 
-    return intro.open();
+    intro.open(); return;                                                               // 그림을 받는 동안에도 다음 이동을 받는다
   }
   intro.close();
   const i = Math.max(0, WORKS.findIndex(w => w[0] === id));
@@ -160,12 +161,16 @@ async function show() {
 }
 // 자기 이해와 헬스의 방
 const rooms = [...document.querySelectorAll('.room')];
-const live = r => r.querySelectorAll('.live').forEach(v => { if (r.hidden || calm.matches) v.pause(); else v.play().catch(() => {}); });      // 막히면 멈춘 그림이 보인다
+const live = r => r.querySelectorAll('.live').forEach(v => {
+  if (r.hidden || getComputedStyle(v).display === 'none') return v.pause();
+  v.play().catch(() => {});
+});      // 막히면 멈춘 그림이 보인다
 async function enter(door, was) {
   if (was === 'front') await lean(door);
   intro.close(); cancelAnimationFrame(raf); hall.hidden = front.hidden = true; document.body.dataset.at = door;
   rooms.forEach(r => { r.hidden = r.dataset.room !== door; live(r); }); document.title = selves.find(s => s.id === door).name + ' | 김은후';
 }
+for (const m of [calm, matchMedia('(max-aspect-ratio: 1/1)')]) m.addEventListener('change', () => rooms.forEach(live));
 for (const r of rooms) {                                                                // 책에 손을 대면 아래의 글이 그 책의 것으로 바뀐다
   const head = r.querySelector('.told h2'), line = r.querySelector('.told p'), rest = [head.textContent, line.textContent];
   const tell = ([a, b]) => { head.textContent = a; line.textContent = b; };
@@ -185,6 +190,7 @@ addEventListener('pageshow', e => { if (e.persisted) route(); });
 addEventListener('hashchange', route);
 addEventListener('resize', () => { if (!hall.hidden) { measure(); place(); } else document.documentElement.style.setProperty('--h', innerHeight + 'px'); });
 addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;                                        // 브라우저의 단축키
   const where = document.body.dataset.at, free = !e.target.closest('a, button');
   if (where === 'intro' && ((e.key === 'Enter' || e.key === ' ') && free || ['ArrowDown', 'PageDown'].includes(e.key))) { e.preventDefault(); location.hash = '#/all'; }
   if (where === 'front' && ['ArrowUp', 'PageUp', 'Escape'].includes(e.key)) { e.preventDefault(); location.hash = '#/'; }
@@ -194,21 +200,23 @@ addEventListener('keydown', e => {
 });
 let rest = 0;
 hall.addEventListener('wheel', e => {
+  if (e.ctrlKey) return;                                                                // 화면 확대
   e.preventDefault(); const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY, t = performance.now();
   if (t < rest || Math.abs(d) < 12) return; rest = t + 750; visit(now + Math.sign(d));
 }, { passive: false });
 // 첫 페이지와 네 문 사이는 위아래로 굴리거나 밀어서 오간다
 const turn = d => { const w = document.body.dataset.at; if (w === 'intro' && d > 0) location.hash = '#/all'; if (w === 'front' && d < 0) location.hash = '#/'; };
-addEventListener('wheel', e => { const t = performance.now(); if (!hall.hidden || rooms.some(r => !r.hidden) || t < rest || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; rest = t + 1900; turn(e.deltaY); }, { passive: true });
+addEventListener('wheel', e => { const t = performance.now(); if (e.ctrlKey || !hall.hidden || rooms.some(r => !r.hidden) || t < rest || Math.abs(e.deltaY) < 12 || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; rest = t + 1900; turn(e.deltaY); }, { passive: true });
 let touch = null;
-addEventListener('touchstart', e => { touch = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
+addEventListener('touchstart', e => { touch = e.touches.length > 1 ? null : [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true });
 addEventListener('touchend', e => { if (!touch || !hall.hidden) return; const x = e.changedTouches[0].clientX - touch[0], y = e.changedTouches[0].clientY - touch[1]; touch = null; if (Math.abs(y) > 50 && Math.abs(y) > Math.abs(x) * 1.3) turn(-y); }, { passive: true });
 let down = null;
 hall.addEventListener('pointerdown', e => { down = { x: e.clientX, moved: false }; });
 hall.addEventListener('pointerup', e => { if (down && Math.abs(e.clientX - down.x) > 40) { down.moved = true; visit(now + (e.clientX < down.x ? 1 : -1)); } });
 hall.addEventListener('pointercancel', () => { down = null; });
 track.addEventListener('click', e => {
-  const k = bays.indexOf(e.target.closest('.bay')); if (down?.moved || (k >= 0 && k !== now)) { e.preventDefault(); if (!down?.moved) visit(k); }
+  const k = bays.indexOf(e.target.closest('.bay')), dragged = e.detail && down?.moved;      // detail 이 0 이면 키보드로 누른 것
+  if (dragged || (k >= 0 && k !== now)) { e.preventDefault(); if (!dragged) visit(k); }
 });
 
 document.documentElement.style.setProperty('--h', innerHeight + 'px');

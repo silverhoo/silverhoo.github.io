@@ -35,13 +35,18 @@ def place(slug: str) -> str:
     return f"--corners:polygon({corners});" + ";".join(f"--{k}x:{a};--{k}y:{b};--{k}w:{c - a:.4f};--{k}h:{d - b:.4f}" for k, (a, b, c, d) in sides)
 
 
-def scene(name: str, auto: bool = False) -> str:
-    """멈춘 그림 위에 사람이 움직이는 자리만 영상으로 덮는다. 방이 열리면 home.js 가 틀고, 스크립트가 없는 쪽은 auto 로 스스로 튼다"""
+# 사파리는 숨은 방에서 <source media> 를 늘 안 맞음으로 보고 다시 고르지 않는다. 그래서 조건을 달지 않고, 보이는 영상만 스크립트가 튼다
+PLAY = ("<script>{const play = () => document.querySelectorAll('.live').forEach(v => getComputedStyle(v).display === 'none' ? v.pause() : v.play().catch(() => {}));"
+        "play(); matchMedia('(max-aspect-ratio: 1/1)').addEventListener('change', play);}</script>")
+
+
+def scene(name: str) -> str:
+    """멈춘 그림 위에 사람이 움직이는 자리만 영상으로 덮는다. 방이 열리면 home.js 가 틀고, 그것이 없는 쪽은 PLAY 를 붙인다"""
     clips = ""
-    for kind, media, (a, b, c, d) in zip(("wide", "tall"), ("not all and (max-aspect-ratio: 1/1)", "(max-aspect-ratio: 1/1)"), LIVE[name]):
+    for kind, (a, b, c, d) in zip(("wide", "tall"), LIVE[name]):
         edge = "".join(f";--{side}:0%" for side, at_edge in (("ml", a == 0), ("mt", b == 0), ("mr", c == 1), ("mb", d == 1)) if at_edge)     # 그림 끝에 닿은 쪽은 흐리지 않는다
         clips += (f'<video class="live {kind}" style="left:{a:.1%};top:{b:.1%};width:{c - a:.1%};height:{d - b:.1%}{edge}" muted loop playsinline aria-hidden="true" '
-                  f'{"autoplay" if auto else 'preload="none"'}><source media="{media}" src="{asset(f"assets/home/{name}-{kind}.mp4")}" type="video/mp4"></video>')
+                  f'preload="none"><source src="{asset(f"assets/home/{name}-{kind}.mp4")}" type="video/mp4"></video>')
     return (f'<div class="stage"><picture><source media="(max-aspect-ratio: 1/1)" srcset="{asset(f"assets/home/{name}-tall.avif")}">'
             f'<img src="{asset(f"assets/home/{name}-wide.avif")}" alt="" loading="lazy"></picture>{clips}</div>')
 
@@ -66,5 +71,5 @@ def gym() -> str:
 
 
 def lost() -> str:
-    return (f'<main><section class="room" data-room="lost" aria-label="없는 쪽"><div class="set">{scene("lost", auto=True)}'
-            '<div class="empty"><h1>이 주소에는 걸린 그림이 없습니다.</h1><p><a href="/#/project">프로젝트 보기</a><a href="/">첫 화면</a></p></div></div></section></main>')
+    return (f'<main><section class="room" data-room="lost" aria-label="없는 쪽"><div class="set">{scene("lost")}'
+            '<div class="empty"><h1>이 주소에는 걸린 그림이 없습니다.</h1><p><a href="/#/project">프로젝트 보기</a><a href="/">첫 화면</a></p></div></div></section></main>' + PLAY)

@@ -123,7 +123,6 @@ a.door:hover b, a.door:focus-visible b { background-size: 100% 2px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
 
 /* ── 위의 작은 문 넷 ── 첫 페이지와 네 문에서는 숨긴다 */
-@view-transition { navigation: auto; }
 ::view-transition-group(piece) { animation-duration: .55s; animation-timing-function: cubic-bezier(.22, 1, .36, 1); }
 .top .switch { position: absolute; left: 50%; translate: -50% 0; gap: 7px; transition: opacity .4s; }
 .top .switch a { padding: 0; line-height: 0; border-radius: 17px 17px 3px 3px; transition: translate .35s var(--out); }
@@ -152,6 +151,7 @@ a.door:hover b, a.door:focus-visible b { background-size: 100% 2px; }
 /* 사람이 움직이는 자리만 덮는 영상. 가장자리를 흐려 멈춘 그림과 잇는다 */
 .room .live { position: absolute; object-fit: fill; -webkit-mask: linear-gradient(90deg, #0000, #000 var(--ml, 7%) calc(100% - var(--mr, 7%)), #0000), linear-gradient(#0000, #000 var(--mt, 7%) calc(100% - var(--mb, 7%)), #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 var(--ml, 7%) calc(100% - var(--mr, 7%)), #0000), linear-gradient(#0000, #000 var(--mt, 7%) calc(100% - var(--mb, 7%)), #0000); mask-composite: intersect; }
 .live.tall { display: none; }
+video::-webkit-media-controls-start-playback-button { display: none !important; }     /* 아이폰 절전 모드에서 뜨는 재생 단추 */
 .room .set { transform-origin: 50% 100%; animation: arrive 1.8s var(--out); }
 @keyframes arrive { from { scale: 1.07; } }
 @media (prefers-reduced-motion: reduce) { .room .live { display: none; } }

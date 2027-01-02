@@ -65,18 +65,24 @@ function hole() {
   return [`circle(${r.width / 2 - 2}px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`];
 }
 
+const LATE = 2500, FONT = '400 100px "LINE Seed KR"';                            // 이만큼 기다려도 안 오면 이름부터 보인다(ms)
+const pause = ms => new Promise(r => setTimeout(r, ms));
+[canvas.width, canvas.height] = BODY; let turn = 0;
+const films = () => Promise.all(['me-body.webp', 'me-head.webp', 'me-eyes.webp'].map(f => load(window.DATA.art[f]))).then(p => { pics = p; drawn = ''; paint(); }, e => console.warn('캐릭터 그림을 받지 못했습니다', e));
 export async function open() {
-  intro.hidden = false; cancelAnimationFrame(raf);
-  if (!pics) {
-    pics = await Promise.all(['me-body.webp', 'me-head.webp', 'me-eyes.webp'].map(f => load(window.DATA.art[f])));
-    [canvas.width, canvas.height] = BODY; await document.fonts.load('400 100px "LINE Seed KR"', ONE).catch(() => {}); lay(); intro.classList.add('ready'); rise(0);
+  const mine = ++turn; intro.hidden = false; cancelAnimationFrame(raf);
+  const face = pics ? null : films();
+  if (!intro.classList.contains('ready')) {
+    const type = document.fonts.load(FONT, ONE).then(() => { if (!intro.hidden) lay(); }, () => {});
+    await Promise.race([Promise.all([face, type]), pause(LATE)]); if (mine !== turn) return;
+    intro.classList.add('ready'); rise(0);
   }
-  drawn = ''; paint(); last = performance.now(); if (!calm.matches) raf = requestAnimationFrame(tick);
+  lay(); drawn = ''; paint(); last = performance.now(); if (!calm.matches) raf = requestAnimationFrame(tick);
 }
-export function close() { cancelAnimationFrame(raf); intro.hidden = true; }
+export function close() { turn++; cancelAnimationFrame(raf); intro.hidden = true; }
 /** 첫 페이지에서 다음 화면으로 */
 export async function unfold(next) {
-  center(next); await sink(); const [small, big] = hole(); next.hidden = false;
+  turn++; center(next); await sink(); const [small, big] = hole(); next.hidden = false;
   play(next, [{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'linear' });
   play(next.querySelector('.set'), [{ scale: tiny() }, { scale: '1' }], { duration: 1150, easing: OPEN });
   await play(next, [{ clipPath: small }, { clipPath: big }], { duration: 1150, easing: OPEN });
