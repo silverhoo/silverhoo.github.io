@@ -140,7 +140,7 @@ async function show() {
   const id = location.hash.match(/^#\/project\/?(\w*)/)?.[1], was = document.body.dataset.at, door = location.hash.match(/^#\/(self|gym)\b/)?.[1];
   document.querySelectorAll('.switch a').forEach(a => a.toggleAttribute('data-here', a.hash === '#/' + (door ?? (id === undefined ? '-' : 'project'))));
   if (door) return enter(door, was);
-  rooms.forEach(r => { r.hidden = true; });
+  rooms.forEach(r => { r.hidden = true; live(r); });
   if (id === undefined && /^#\/\w/.test(location.hash)) {                                 // #/all, 그리고 앞 사이트의 #/self 같은 주소
     if (was === 'front') return;
     if (was === 'intro') { document.body.dataset.at = 'front'; $('.front video').play().catch(() => {}); await intro.unfold(front); }
@@ -160,10 +160,11 @@ async function show() {
 }
 // 자기 이해와 헬스의 방
 const rooms = [...document.querySelectorAll('.room')];
+const live = r => r.querySelectorAll('.live').forEach(v => { if (r.hidden || calm.matches) v.pause(); else v.play().catch(() => {}); });      // 막히면 멈춘 그림이 보인다
 async function enter(door, was) {
   if (was === 'front') await lean(door);
   intro.close(); cancelAnimationFrame(raf); hall.hidden = front.hidden = true; document.body.dataset.at = door;
-  rooms.forEach(r => { r.hidden = r.dataset.room !== door; }); document.title = selves.find(s => s.id === door).name + ' | 김은후';
+  rooms.forEach(r => { r.hidden = r.dataset.room !== door; live(r); }); document.title = selves.find(s => s.id === door).name + ' | 김은후';
 }
 for (const r of rooms) {                                                                // 책에 손을 대면 아래의 글이 그 책의 것으로 바뀐다
   const head = r.querySelector('.told h2'), line = r.querySelector('.told p'), rest = [head.textContent, line.textContent];

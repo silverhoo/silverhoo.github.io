@@ -142,13 +142,19 @@ a.door:hover b, a.door:focus-visible b { background-size: 100% 2px; }
 @media (max-aspect-ratio: 1/1), (max-height: 520px) { .latest { display: none; } }
 
 /* ── 방 ── 그림의 바닥을 화면 바닥에 맞춘다. 창이 그림과 다른 비율이면 물건을 자르지 않고 벽과 바닥을 같은 색으로 잇는다 */
-.room { --r: 1.6; --l: #735540; --e: #1a201b; --g: #6d574a; --b: #573320; --rw: min(100vw, calc(var(--h) * var(--r) * 1.08)); --fl: calc(var(--rw) / var(--r) * .19); position: fixed; inset: 0; overflow: hidden; color: var(--paper); animation: enter .8s var(--out);
+.room { --r: 1.6; --l: #63442e; --e: #0c1413; --g: #33261f; --b: #3c2215; --rw: min(100vw, calc(var(--h) * var(--r) * 1.08)); --fl: calc(var(--rw) / var(--r) * .19); position: fixed; inset: 0; overflow: hidden; color: var(--paper); animation: enter .8s var(--out);
   background: linear-gradient(0deg, var(--b), var(--g) calc(var(--fl) * .8), #0000 calc(var(--fl) * 1.7)), linear-gradient(90deg, var(--l), var(--e)); }
-.room[data-room="gym"] { --l: #331e13; --e: #583324; --g: #211a18; --b: #241b18; } .room[data-room="lost"] { --l: #323f58; --e: #1a212e; --g: #1d2534; --b: #313d50; }
+.room[data-room="gym"] { --l: #26140c; --e: #573824; --g: #221813; --b: #221612; } .room[data-room="lost"] { --l: #1e2a3e; --e: #19202d; --g: #161c28; --b: #212c3d; }
 .room[hidden] { display: none; }
 .room .set { position: absolute; left: 50%; top: auto; bottom: 0; width: var(--rw); aspect-ratio: var(--r); margin: 0; translate: -50% 0; transition: none; }
-.room picture img { width: 125%; max-width: none; height: 100%; margin-left: -12.5%; display: block; }
-.room picture img { -webkit-mask: var(--edge, none); mask: var(--edge, none); }
+.stage { position: absolute; inset: 0 -12.5%; -webkit-mask: var(--edge, none); mask: var(--edge, none); }
+.stage img { width: 100%; height: 100%; display: block; }
+/* 사람이 움직이는 자리만 덮는 영상. 가장자리를 흐려 멈춘 그림과 잇는다 */
+.room .live { position: absolute; object-fit: fill; -webkit-mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 7% 93%, #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 7% 93%, #0000), linear-gradient(#0000, #000 7% 93%, #0000); mask-composite: intersect; }
+.live.tall { display: none; }
+.room .set { transform-origin: 50% 100%; animation: arrive 1.8s var(--out); }
+@keyframes arrive { from { scale: 1.07; } }
+@media (prefers-reduced-motion: reduce) { .room .live { display: none; } }
 @media (min-aspect-ratio: 200/100) { .room { --edge: linear-gradient(90deg, #0000, #000 14% 86%, #0000); } }
 @media (max-aspect-ratio: 16/10) { .room { --edge: linear-gradient(#0000, #000 3%); } }
 :is([data-at="self"], [data-at="gym"], [data-at="lost"]) .top { color: var(--paper); text-shadow: 0 1px 8px #0006; }
@@ -179,7 +185,7 @@ a.door:hover b, a.door:focus-visible b { background-size: 100% 2px; }
 
 @media (max-aspect-ratio: 1/1) {
   .top .switch { display: none; }
-  .room { --r: .5; --rw: calc(var(--h) * var(--r)); --edge: none; --l: #352017; --e: #3b2012; --g: #421d08; --b: #3d1e0e; } .room[data-room="gym"] { --l: #663f2a; --e: #9a5c42; --g: #271e1b; --b: #241a18; } .room[data-room="lost"] { --l: #56617a; --e: #253249; --g: #30394a; --b: #2b3547; } .room picture img { width: 100%; margin-left: 0; }
+  .room { --r: .5; --rw: calc(var(--h) * var(--r)); --edge: none; --l: #352017; --e: #3b2012; --g: #421d08; --b: #3d1e0e; } .room[data-room="gym"] { --l: #5d351e; --e: #844c30; --g: #261913; --b: #271a14; } .room[data-room="lost"] { --l: #4b556b; --e: #1d293d; --g: #212938; --b: #1f2838; } .stage { inset: 0; } .live.wide { display: none; } .live.tall { display: block; }
   @media (min-aspect-ratio: 1/2) { .room { --edge: linear-gradient(90deg, #0000, #000 7% 93%, #0000); } }
   .books li { --x: var(--tx); --y: var(--ty); --bw: var(--tw); --bh: var(--th); --iw: 1; --clip: none; } .books i { background-image: var(--tall); }
   .told { left: 55%; right: 9%; top: 57.5%; bottom: auto; height: auto; grid-template-columns: minmax(0, 1fr); row-gap: 8px; }

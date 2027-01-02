@@ -21,15 +21,28 @@ SPOTS = {
 LIFTS = (("스쿼트", ""), ("벤치프레스", ""), ("데드리프트", ""))
 
 
+# 방마다 움직이는 영상이 덮는 자리(그림에 대한 비율: 왼쪽, 위, 오른쪽, 아래). 가로 그림과 세로 그림의 값이다
+LIVE = {
+    "gym": ([0.015, 0.28, 0.6, 0.95], [0, 0.5, 1, 0.87]),
+    "study": ([0.31, 0.13, 0.45, 0.7], [0.06, 0.57, 0.52, 0.9]),
+    "lost": ([0.31, 0.39, 0.5, 0.9], [0.16, 0.53, 0.5, 0.85]),
+}
+
+
 def place(slug: str) -> str:
     *boxes, corners = SPOTS[slug]
     sides = zip("wt", boxes)
     return f"--corners:polygon({corners});" + ";".join(f"--{k}x:{a};--{k}y:{b};--{k}w:{c - a:.4f};--{k}h:{d - b:.4f}" for k, (a, b, c, d) in sides)
 
 
-def scene(name: str) -> str:
-    return (f'<picture><source media="(max-aspect-ratio: 1/1)" srcset="{asset(f"assets/home/{name}-tall.avif")}">'
-            f'<img src="{asset(f"assets/home/{name}-wide.avif")}" alt="" loading="lazy"></picture>')
+def scene(name: str, auto: bool = False) -> str:
+    """멈춘 그림 위에 사람이 움직이는 자리만 영상으로 덮는다. 방이 열리면 home.js 가 틀고, 스크립트가 없는 쪽은 auto 로 스스로 튼다"""
+    clips = ""
+    for kind, media, (a, b, c, d) in zip(("wide", "tall"), ("not all and (max-aspect-ratio: 1/1)", "(max-aspect-ratio: 1/1)"), LIVE[name]):
+        clips += (f'<video class="live {kind}" style="left:{a:.1%};top:{b:.1%};width:{c - a:.1%};height:{d - b:.1%}" muted loop playsinline aria-hidden="true" '
+                  f'{"autoplay" if auto else 'preload="none"'}><source media="{media}" src="{asset(f"assets/home/{name}-{kind}.mp4")}" type="video/mp4"></video>')
+    return (f'<div class="stage"><picture><source media="(max-aspect-ratio: 1/1)" srcset="{asset(f"assets/home/{name}-tall.avif")}">'
+            f'<img src="{asset(f"assets/home/{name}-wide.avif")}" alt="" loading="lazy"></picture>{clips}</div>')
 
 
 def told(title: str, line: str, links) -> str:
@@ -52,5 +65,5 @@ def gym() -> str:
 
 
 def lost() -> str:
-    return (f'<main><section class="room" data-room="lost" aria-label="없는 쪽"><div class="set">{scene("lost")}'
+    return (f'<main><section class="room" data-room="lost" aria-label="없는 쪽"><div class="set">{scene("lost", auto=True)}'
             '<div class="empty"><h1>이 주소에는 걸린 그림이 없습니다.</h1><p><a href="/#/project">프로젝트 보기</a><a href="/">첫 화면</a></p></div></div></section></main>')
