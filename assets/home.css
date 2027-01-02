@@ -151,10 +151,11 @@ a.door:hover b, a.door:focus-visible b { background-size: 100% 2px; }
 /* 사람이 움직이는 자리만 덮는 영상. 가장자리를 흐려 멈춘 그림과 잇는다 */
 .room .live { position: absolute; object-fit: fill; -webkit-mask: linear-gradient(90deg, #0000, #000 var(--ml, 7%) calc(100% - var(--mr, 7%)), #0000), linear-gradient(#0000, #000 var(--mt, 7%) calc(100% - var(--mb, 7%)), #0000); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, #0000, #000 var(--ml, 7%) calc(100% - var(--mr, 7%)), #0000), linear-gradient(#0000, #000 var(--mt, 7%) calc(100% - var(--mb, 7%)), #0000); mask-composite: intersect; }
 .live.tall { display: none; }
+.live[data-act] { opacity: 0; transition: opacity .9s ease-in-out; } .live[data-on] { opacity: 1; }     /* 동작이 여럿인 방: 하나가 물러나며 다음이 나온다 */
 video::-webkit-media-controls-start-playback-button { display: none !important; }     /* 아이폰 절전 모드에서 뜨는 재생 단추 */
 .room .set { transform-origin: 50% 100%; animation: arrive 1.8s var(--out); }
 @keyframes arrive { from { scale: 1.07; } }
-@media (prefers-reduced-motion: reduce) { .room .live { display: none; } }
+@media (prefers-reduced-motion: reduce) { .room .live:not([data-act]) { display: none; } .live[data-act] { transition: none; } }
 @media (min-aspect-ratio: 200/100) { .room { --edge: linear-gradient(90deg, #0000, #000 14% 86%, #0000); } }
 @media (max-aspect-ratio: 16/10) { .room { --edge: linear-gradient(#0000, #000 3%); } }
 :is([data-at="self"], [data-at="gym"], [data-at="lost"]) .top { color: var(--paper); text-shadow: 0 1px 8px #0006; }

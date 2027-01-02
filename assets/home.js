@@ -161,10 +161,28 @@ async function show() {
 }
 // 자기 이해와 헬스의 방
 const rooms = [...document.querySelectorAll('.room')];
-const live = r => r.querySelectorAll('.live').forEach(v => {
-  if (r.hidden || getComputedStyle(v).display === 'none') return v.pause();
-  v.play().catch(() => {});
-});      // 막히면 멈춘 그림이 보인다
+// 한 방에서 하는 일이 여럿이면 STAY 만큼 하고 다음 것으로 바꾼다. 헬스는 아무거나, 자기 이해는 내려와 걸어서 자리를 옮기는 순서가 있다
+const STAY = 11000, FADE = 900, later = new Map();
+const acts = r => [...r.querySelectorAll('.live[data-act]')].filter(v => getComputedStyle(v).display !== 'none');
+function live(r) {
+  clearTimeout(later.get(r)); const all = acts(r);
+  r.querySelectorAll('.live').forEach(v => { if (r.hidden || !all.includes(v)) { v.pause(); delete v.dataset.on; } });
+  if (r.hidden || !all.length) return;
+  const loops = all.filter(v => v.loop), on = all.find(v => 'on' in v.dataset);
+  act(r, on ?? (calm.matches ? loops[0] : loops[Math.floor(Math.random() * loops.length)]));
+}
+function act(r, v) {
+  const all = acts(r), still = () => { v.poster ||= v.dataset.still; };
+  const next = r.dataset.room === 'gym' ? pick(all.filter(x => x !== v)) : all[(all.indexOf(v) + 1) % all.length];
+  const show = () => { if (r.hidden || !acts(r).includes(v)) return; for (const x of all) if (x !== v && 'on' in x.dataset) { delete x.dataset.on; setTimeout(() => { if (!('on' in x.dataset)) x.pause(); }, FADE); } v.dataset.on = ''; };
+  const after = (f, ms) => { clearTimeout(later.get(r)); later.set(r, setTimeout(() => { if (!r.hidden) f(); }, ms)); }, turn = ms => after(() => act(r, next), ms);
+  still(); if (calm.matches) { v.pause(); return show(); }
+  if (!v.loop) v.currentTime = 0;
+  const frozen = () => { show(); turn(STAY); }; after(frozen, 2500);                      // 영상을 못 받거나 늦으면 멈춘 모습부터 보인다
+  v.play().then(() => { show(); next.preload = 'auto'; next.poster ||= next.dataset.still; if (v.loop) turn(STAY); else { v.onended = () => turn(0); turn(6000); } },
+    () => { if (!r.hidden) frozen(); });
+}
+const pick = a => a[Math.floor(Math.random() * a.length)];
 async function enter(door, was) {
   if (was === 'front') await lean(door);
   intro.close(); cancelAnimationFrame(raf); hall.hidden = front.hidden = true; document.body.dataset.at = door;
