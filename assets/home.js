@@ -11,8 +11,8 @@ const ROOM = {
   tall: { w: 2.30, h: 4.98, feet: .8386, at: .215, size: .78, box: [.0611, .08285, .9389, .51705] },
 };
 const FRAME = { w: 1.40, h: 2.10, feet: .923 };
-const CYCLE = .645;                       // 걸음 한 바퀴에 몸이 나아가는 거리
-const CLIPS = { idle: [48, 14], walkR: [24, 34], walkL: [24, 34], startR: [10, 24], startL: [10, 24], stopR: [12, 26], stopL: [12, 26] };
+const CYCLE = .742;                       // 걸음 한 바퀴에 몸이 나아가는 거리. 만들기/gait.py 와 같아야 발이 미끄러지지 않는다
+const CLIPS = { idle: [48, 14], walkR: [48], walkL: [48], startR: [16, 32], startL: [16, 32], stopR: [18, 34], stopL: [18, 34], stopR2: [18, 34], stopL2: [18, 34] };      // [장 수, 1초에 몇 장]. stop…2 는 반대 발로 멈춘다
 const COLS = 8;
 
 const $ = s => document.querySelector(s);
@@ -53,36 +53,41 @@ function measure() {
 }
 
 // ── 움직임 ── 사람이 걷고 카메라가 따라간다. 걸음은 서서히 빨라졌다가 멈추기 전에 느려진다
-let now = 0, cam = 0, vel = 0, me = 0, body = 0, clip = 'idle', at = 0, clock = 0, pace = 1, done = 0, last = 0, raf = 0, drawn = '', jump = 0;
+let now = 0, cam = 0, vel = 0, me = 0, body = 0, clip = 'idle', at = 0, clock = 0, pace = 1, done = 0, brake = 0, last = 0, raf = 0, drawn = '', jump = 0;
 const stepOf = () => CYCLE * room.size / room.w;              // 한 바퀴를 칸 너비로 잰 값
-const START = .24, STOP = .20;                                // 출발과 멈춤이 나아가는 거리(바퀴)
-const FAST = 1.7, SLOW = 30, QUICK = 76, FOLLOW = 7;
-const face = () => clip.endsWith('L') ? -1 : 1;
+const START = .24, STOP = .26;                                // 출발과 멈춤이 나아가는 거리(바퀴)
+const SLOW = 43, QUICK = 94, FOLLOW = 7;                       // 걷는 그림은 48장이 한 바퀴다. 1초에 두 바퀴를 넘기지 않는다
+const face = () => clip.includes('L') ? -1 : 1;
 const left = () => now - me;
+const togo = () => left() * face() / stepOf();                // 남은 거리를 바퀴로 잰 값. 지나쳤으면 음수다
 const hold = v => Math.max(0, Math.min(WORKS.length - 1, v));   // 카메라는 벽의 끝을 넘어가지 않는다
 
-function play(name) { clip = name; at = 0; done = 0; if (name.startsWith('walk')) replan(); }
-function replan() { const go = left() * face() / stepOf() - STOP, n = Math.max(1, Math.round(go / FAST)); pace = Math.min(2, Math.max(.6, go / n)); }
+function play(name) { clip = name; at = 0; }
+function walkOn() {                                           // 반 바퀴마다, 더 걸을지 멈출지 정한다. 발이 미끄러지지 않게 반 바퀴의 배수로 나눠 걷는다
+  const go = togo() - STOP, d = face() < 0 ? 'L' : 'R';
+  if (go < .25) { brake = Math.abs(go) < .25 ? left() : face() * STOP * stepOf(); play('stop' + d + (clip.startsWith('walk') && at === CLIPS[clip][0] / 2 ? '2' : '')); return; }      // 지나쳤으면 멈춰 선 뒤에 돌아간다
+  pace = Math.min(1.25, Math.max(.8, go / Math.max(.5, Math.round(go * 2) / 2)));
+  if (clip.startsWith('walk')) at %= CLIPS[clip][0]; else { play('walk' + d); done = 0; }
+}
 function stride() {                                           // 이 장면 한 장 동안 나아가는 거리
   const [n] = CLIPS[clip], s = stepOf();
   if (clip.startsWith('walk')) return face() * pace * s / n;
   if (clip.startsWith('start')) return face() * START * s * 2 * (at + 1) / (n * (n + 1));
-  if (clip.startsWith('stop')) return left() * 2 / (n - at + 1);
+  if (clip.startsWith('stop')) return brake * 2 * (n - at) / (n * (n + 1));
   return 0;
 }
 function speed() {
   if (!clip.startsWith('walk')) return CLIPS[clip][1];
-  const near = Math.min(1, (done + at / CLIPS[clip][0]) / .8, Math.max(0, left() * face() / stepOf() - STOP) / (.9 * FAST));
+  const near = Math.min(1, done + .1, Math.max(0, togo() - STOP));      // 첫 바퀴에서 빨라지고 마지막 바퀴에서 느려진다
   return SLOW + (QUICK - SLOW) * near * (2 - near);
 }
 function advance() {
-  const [n] = CLIPS[clip]; me += stride(); if (++at < n) return;
-  const d = clip.at(-1);
+  const [n] = CLIPS[clip]; me += stride(); at++;
+  if (clip.startsWith('walk')) { done += 1 / n; if (at % (n / 2) === 0) walkOn(); return; }
+  if (at < n) return;
   if (clip === 'idle') at = 0;
-  else if (clip.startsWith('start')) play('walk' + d);
-  else if (clip.startsWith('stop')) { me = Math.abs(left()) < .05 ? now : me; play('idle'); }
-  else if (left() * face() / stepOf() < STOP + .4) play(left() * face() < -.5 * stepOf() ? 'start' + (d === 'R' ? 'L' : 'R') : 'stop' + d);
-  else { at = 0; done++; replan(); }
+  else if (clip.startsWith('start')) walkOn();
+  else { if (Math.abs(left()) < .02) me = now; play('idle'); }
 }
 function tick(t) {
   const dt = Math.min(.05, (t - last) / 1000 || 0); last = t;
@@ -118,14 +123,14 @@ const visit = i => { const k = Math.max(0, Math.min(WORKS.length - 1, i)); if (k
 async function openHall(i) {
   const mine = ++jump;
   if (hall.hidden) {
-    hall.hidden = false; track.classList.remove('skip'); measure(); now = i; cam = i; vel = 0; me = body = calm.matches ? i : i - .3; clip = 'idle'; at = 0;
+    hall.hidden = false; track.classList.remove('skip'); measure(); now = i; cam = i; vel = 0; me = body = calm.matches ? i : i - 1.5 * stepOf(); clip = 'idle'; at = 0;
     const names = calm.matches ? ['idle'] : Object.keys(CLIPS);
     names.forEach(n => load(n).then(pic => { ready[n] = pic; drawn = ''; paint(); }, () => console.warn('걷는 그림을 받지 못했습니다', n)));      // 기다리지 않는다. 늦게 와도 벽과 이름은 먼저 쓸 수 있다
     last = performance.now(); cancelAnimationFrame(raf); if (!calm.matches) raf = requestAnimationFrame(tick);
   }
   else if (!calm.matches && Math.abs(i - me) > 1.6) {                                       // 멀리 건너뛸 때는 벽을 잠깐 가리고 옆 칸에서 걸어온다
     track.classList.add('skip'); await wait(200); if (mine !== jump || hall.hidden) return;
-    me = body = cam = i - Math.sign(i - me) * .8; vel = 0; track.classList.remove('skip');
+    me = body = cam = i - Math.sign(i - me) * 4 * stepOf(); vel = 0; track.classList.remove('skip');
   }
   go(i); document.title = WORKS[i][1] + ' | 김은후'; place();
 }
