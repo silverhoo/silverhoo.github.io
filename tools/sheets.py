@@ -1,8 +1,11 @@
 """보내는 쪽. 포트폴리오와 CV. 화면에서 보고 그대로 PDF 로 저장한다."""
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 from pages import big_picture, room
-from parts import chips, esc, everyone, flow, foot, icon, page, say, tag
+from parts import asset, chips, esc, everyone, flow, foot, icon, page, say, tag
 from selves import said
 
 PRINT = f'<button type="button" class="btn" data-print>PDF로 저장<i>{icon("down")}</i></button>'
@@ -64,31 +67,27 @@ def sheet(w: dict) -> str:
 
 # ── CV ──
 
+CV_PDF = "cv/CV_EunhooKim.pdf"
+
+
 def cv(site: dict) -> str:
-    a = site["activity"]
-    facts = {f["label"]: f for f in site["fact"]}
-    host, mail = site["url"].removeprefix("https://"), esc(site["email"])
-    works = "".join(line(w.get("period", ""), f'<a href="/work/{w["slug"]}/">{esc(w["title"])}</a>', say(w["line"]),
-                         f'{say(w["kind"])}{small(say(w.get("role")))}') for w in site["works"])
-    photo = "".join(f'<div><h3>{esc(g["title"].removeprefix("사진, "))}</h3><ul>'
-                    + "".join(line(x.get("when", ""), say(x["what"]), say(x.get("note"))) for x in g["items"]) + "</ul></div>" for g in a["group"][1:])
-    body = f"""<article class="cv">
-<header><h1 class="t1">{esc(site["name"])}<small lang="en">{esc(site["name_en"])}</small></h1>
-<p class="t4">{say(said(site))}</p>
-<p class="who"><a href="mailto:{mail}">{mail}</a><a href="{site["url"]}">{esc(host)}</a>{PRINT}</p></header>
-<section><h2>소속</h2><ul>{line("", say(facts["소속"]["value"]))}</ul></section>
-<section><h2>경력</h2><ul>{line("", say(facts["이력"]["value"]), say(facts["이력"].get("note")))}</ul></section>
-<section><h2>수상</h2><ul>{"".join(line(x["when"], say(x["what"]), say(x.get("note"))) for x in a["award"])}</ul></section>
-<section><h2>작업</h2><ul class="works">{works}</ul></section>
-<section><h2>사진</h2><div class="halves">{photo}</div></section>
+    """으누가 확정한 영어 CV. 글은 content/cv.json, 같은 글의 PDF 는 cv/ 에 있다."""
+    c = json.loads((Path(__file__).parent.parent / "content/cv.json").read_text())
+    mail, host = esc(site["email"]), esc(site["url"].removeprefix("https://"))
+    parts = "".join(f'<section><h2>{esc(s["name"])}</h2><ul>{"".join(entry(e) for e in s["entries"])}</ul></section>' for s in c["sections"])
+    body = f"""<div class="cv-bar"><a class="btn" href="{asset(CV_PDF)}" download>PDF 받기<i>{icon("down")}</i></a></div>
+<article class="cv" lang="en">
+<header><h1>{esc(c["name"])}</h1><p>{esc(c["role"])}</p><p class="who"><a href="mailto:{mail}">{mail}</a><a href="{site["url"]}">{host}</a></p></header>
+{parts}
+<p class="date">Updated {esc(c["updated"])}</p>
 </article>"""
     return paper(site, title="CV", path="/cv/", size="A4; margin: 0", body=body)
 
 
-def small(text: str) -> str:
-    return f"<small>{text}</small>" if text else ""
-
-
-def line(when: str, what: str, note: str = "", more: str = "") -> str:
-    """때, 한 일, 덧붙이는 말. 넘기는 글은 이미 HTML 이다."""
-    return f"<li><time>{esc(when)}</time><span>{what}{small(note)}</span>{f'<span>{more}</span>' if more else ''}</li>"
+def entry(e: dict) -> str:
+    if "text" in e: return f"<li><div>{esc(e['text'])}</div></li>"
+    name = esc(e["bold"]) or ""
+    name = f'<a href="/work/{e["work"]}/">{name}</a>' if "work" in e else name
+    role = f'<p><i>{esc(e["role"])}</i>{" · " + esc(e["more"]) if e.get("more") else ""}</p>' if e.get("role") or e.get("more") else ""
+    items = f'<ul>{"".join(f"<li>{esc(i)}</li>" for i in e["items"])}</ul>' if e.get("items") else ""
+    return f'<li><time>{esc(e["when"])}</time><div><b>{name}</b>{esc(e["rest"])}{role}{items}</div><span>{esc(e["place"])}</span></li>'

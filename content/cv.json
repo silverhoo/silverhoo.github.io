@@ -1,0 +1,264 @@
+{
+ "updated": "January 1, 2027",
+ "name": "Eunhoo Kim",
+ "role": "Undergraduate in Design, Ulsan National Institute of Science and Technology (UNIST)",
+ "sections": [
+  {
+   "name": "Profile",
+   "entries": [
+    {
+     "text": "I find and define problems in the way information flows between stakeholders, and solve them at the level of the system. I am interested in how people share context with AI, make sense of what they read, and pass that understanding on to others."
+    }
+   ]
+  },
+  {
+   "name": "Education",
+   "entries": [
+    {
+     "when": "2024–Present",
+     "bold": "Ulsan National Institute of Science and Technology (UNIST)",
+     "rest": "",
+     "place": "Ulsan, Korea",
+     "role": "B.S. in Design",
+     "more": "GPA 3.88/4.30 (as of Nov 2025)"
+    }
+   ]
+  },
+  {
+   "name": "Research Experience",
+   "entries": [
+    {
+     "when": "Jan–Oct 2026",
+     "bold": "Design Futures Lab",
+     "rest": ", UNIST",
+     "place": "Ulsan, Korea",
+     "role": "Research Intern",
+     "more": ""
+    },
+    {
+     "when": "2026",
+     "bold": "Agent Crossing",
+     "rest": ", AI Challengers Program (AICP), UNIST",
+     "place": "Ulsan, Korea",
+     "role": "Student Researcher, team of six",
+     "more": "with Prof. Dajung Kim",
+     "items": [
+      "Studied how a UX designer’s intent changes while building an AI agent. Each member built one idea twice, on a node-based and a prompt-based platform, and the team analyzed the process through autoethnography.",
+      "Took part in the experiment, topic development, and thematic analysis, and edited the research video.",
+      "Presented at the 2026 UNIST Pioneers Festival."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Internships",
+   "entries": [
+    {
+     "when": "Jul–Sep 2026",
+     "bold": "CHOONOK COMPANY",
+     "rest": ", veterinary AI service Vet Fr.ai.day",
+     "place": "",
+     "role": "Design Intern, through the UNIST Student AI Consulting Program",
+     "more": "",
+     "items": [
+      "Designed the onboarding of a clinical AI that answers veterinarians’ questions from papers and guidelines, from planning and user research to screens and a working prototype.",
+      "Tested it with three veterinarians, found that they reach for features by the flow of a consultation, and rearranged the whole onboarding to follow that flow.",
+      "Exhibited the result at WAVE 2026."
+     ],
+     "work": "onboarding"
+    },
+    {
+     "when": "2025–2026",
+     "bold": "BTS Practical Problem Research Program",
+     "rest": ", UNIST",
+     "place": "Ulsan, Korea",
+     "role": "Design Research Intern, Team EX",
+     "more": "Aug 2025 – Feb 2026",
+     "items": [
+      "Interviewed municipal officials and service operators about a reusable cup program, and found that its data was used for reporting but not for decisions.",
+      "Broke the officials’ work into jobs to be done and designed the information architecture of a dashboard that shows status, evidence, and next action on one screen."
+     ],
+     "work": "cup"
+    }
+   ]
+  },
+  {
+   "name": "Leadership",
+   "entries": [
+    {
+     "when": "2025",
+     "bold": "Director of Academic Affairs",
+     "rest": ", Department of Design, UNIST",
+     "place": "Ulsan, Korea"
+    }
+   ]
+  },
+  {
+   "name": "Honors and Awards",
+   "entries": [
+    {
+     "when": "Dec 2026",
+     "bold": "Top Excellence Award",
+     "rest": ", UNIST Researcher and Pre-Entrepreneur Team Building Program",
+     "place": ""
+    },
+    {
+     "when": "Nov 2026",
+     "bold": "Design Category Award",
+     "rest": ", IST-TECH IT ARENA Hackathon",
+     "place": ""
+    },
+    {
+     "when": "Aug 2024",
+     "bold": "2nd Place",
+     "rest": ", ICISTS Hackafair 2024",
+     "place": ""
+    },
+    {
+     "when": "Jul 2024",
+     "bold": "Winning Team",
+     "rest": ", 6G Ubiquitous Navigation Workshop (UTokyo DLX Design Lab, UNIST)",
+     "place": ""
+    },
+    {
+     "when": "Jun 2024",
+     "bold": "Excellence Award",
+     "rest": ", Ulsan University Student Content Contest (BadaEnergy), webtoon",
+     "place": ""
+    },
+    {
+     "when": "Feb 2024",
+     "bold": "Winner",
+     "rest": ", Pre-UNISTAR Team Project, study on the ethics of biological robots",
+     "place": ""
+    }
+   ]
+  },
+  {
+   "name": "Projects",
+   "entries": [
+    {
+     "when": "Sep–Dec 2026",
+     "bold": "Responsible Intake",
+     "rest": ", a system for giving up a dog responsibly",
+     "place": "",
+     "role": "Systems Thinking for Designers, UNIST",
+     "more": "Team of two",
+     "items": [
+      "Mapped the stakeholders and feedback loops behind dog abandonment, and proposed that owners get counseling and prepare the dog for a new home before handing it over. Published in the class newspaper as an article and diagrams."
+     ],
+     "work": "surrender"
+    },
+    {
+     "when": "Nov 2026",
+     "bold": "Primo",
+     "rest": ", library guide that leads to the exact shelf slot",
+     "place": "",
+     "role": "IST-TECH IT ARENA Hackathon",
+     "more": "Designer with four developers",
+     "items": [
+      "Designed a web app that narrows a book’s location from floor to bookcase, side, and slot. It searches real books at the POSTECH Tae-Joon Park Digital Library."
+     ]
+    },
+    {
+     "when": "Apr–Jun 2026",
+     "bold": "Nest Guide AI",
+     "rest": ", parenting AI that adapts to the parent",
+     "place": "",
+     "role": "Responsible AI, UNIST",
+     "more": "Team of three",
+     "items": [
+      "Redesigned a baby-tracking app so that parents choose how far the AI steps in, and revised all three designs after two interviews with parents."
+     ],
+     "work": "nest"
+    },
+    {
+     "when": "Sep–Dec 2025",
+     "bold": "UNIST Healthcare Center Counseling",
+     "rest": ", service redesign",
+     "place": "",
+     "role": "Service Design Fundamentals, UNIST",
+     "more": "Team leader, team of four",
+     "items": [
+      "Found that high-risk students waited in the same line as everyone else, 38 days on average, and proposed a 25-minute screening that leads each student to one of three levels of care."
+     ],
+     "work": "healthcare"
+    },
+    {
+     "when": "Mar–Aug 2025",
+     "bold": "Yousime",
+     "rest": ", chatbot for social comparison on Instagram",
+     "place": "",
+     "role": "Human-Centered AI & Design, UNIST",
+     "more": "Team of four",
+     "items": [
+      "Interviewed 40 users briefly and four in depth, and designed a chatbot that turns upward comparison into motivation by pointing out similarities. Wrote it up as an ACM-format paper."
+     ],
+     "work": "upward"
+    },
+    {
+     "when": "Mar–Jul 2025",
+     "bold": "Plygg",
+     "rest": ", modular travel charging kit",
+     "place": "",
+     "role": "UX Design Research Method, UNIST",
+     "more": "Team of four",
+     "items": [
+      "Studied short-term travelers with personal inventories, emotion cards, and collages, set five design principles, and built 3D-printed magnetic modules with a service and app."
+     ],
+     "work": "anker"
+    },
+    {
+     "when": "Mar–Jun 2025",
+     "bold": "Bodeum",
+     "rest": ", service design for senior welfare centers",
+     "place": "",
+     "role": "Service Design Studio, UNIST",
+     "more": "",
+     "items": [
+      "Interviewed seniors and managers, and proposed a board game rotation service in underused spaces for seniors left out of full programs."
+     ]
+    },
+    {
+     "when": "Aug 2024",
+     "bold": "Portable Survival Toilet",
+     "rest": ", sanitation for civilians in conflict zones",
+     "place": "",
+     "role": "ICISTS Hackafair 2024, Daejeon",
+     "more": "Designer and project manager, international team"
+    },
+    {
+     "when": "Jul 2024",
+     "bold": "TEMARIE",
+     "rest": ", robotic guide for pet walks using 6G navigation",
+     "place": "",
+     "role": "6G Ubiquitous Navigation Workshop, Ulsan",
+     "more": "Designer"
+    }
+   ]
+  },
+  {
+   "name": "Skills",
+   "entries": [
+    {
+     "when": "Research",
+     "bold": "",
+     "rest": "Interviews, affinity diagrams, journey maps, service blueprints, thematic analysis",
+     "place": ""
+    },
+    {
+     "when": "Design",
+     "bold": "",
+     "rest": "Figma, HTML prototyping, 3D printing",
+     "place": ""
+    },
+    {
+     "when": "Language",
+     "bold": "",
+     "rest": "English, TOEIC 790 (Jul 2025)",
+     "place": ""
+    }
+   ]
+  }
+ ]
+}
